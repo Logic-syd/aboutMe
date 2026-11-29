@@ -186,6 +186,8 @@ Two further owner-supplied photographs appear together in the Gallery: `snowy-la
 
 The About outdoor section also includes the owner-supplied `snowy-river.jpg` (960 × 1280), captioned “By a snowy river”, alongside the existing snowy trail and lake photographs. `west-lake-portrait.jpg` (1280 × 1280) accompanies the West Lake city story, as requested by the owner. Both retain their complete compositions and unchanged original files, with lazy-loaded WebP display copies, declared dimensions and original-image dialogs. Their captions are available in English, German and Chinese; the existing city introduction and memory are unchanged.
 
+The owner-supplied `xixi-wetland.jpg` (2880 × 3840) accompanies the Xixi Wetland story, captioned “Xixi Wetland · Hangzhou” with German and Chinese translations. The complete composition and original file are preserved; the lazy-loaded WebP display copy is 1500 × 2000, and clicking the photo opens the original. The existing Xixi introduction and memory remain unchanged.
+
 Language levels come directly from the owner: Mandarin Chinese (Native), English (C1), German (A2) and Cantonese (B2). `lib/profile.ts` supplies the visible language list and the Person schema's `knowsLanguage` entries. These are self-reported abilities, not certificate claims. The website remains in English; language abilities do not imply translated versions of every page.
 
 The eighth Gallery photograph, `laptop-portrait.jpg` (853 × 1280), is the owner's unchanged image of herself using a sticker-covered laptop. Its caption is “At my laptop”; no employer, project, location or date is inferred. A lazy-loaded WebP display copy retains the full portrait composition, and the photo dialog opens the original.

@@ -218,6 +218,7 @@ Object.assign(translations, {
   'By a snowy mountain lake': { de: 'An einem verschneiten Bergsee', zh: '雪山湖畔' },
   'By a snowy river': { de: 'Am verschneiten Flussufer', zh: '雪中的河边' },
   'By West Lake · Hangzhou': { de: 'Am Westsee · Hangzhou', zh: '西湖边 · 杭州' },
+  'Xixi Wetland · Hangzhou': { de: 'Xixi-Feuchtgebiet · Hangzhou', zh: '西溪湿地 · 杭州' },
   'Sunshine in the snow': { de: 'Sonnenschein im Schnee', zh: '雪地里的阳光' },
   'At the summit · 5,895 m': { de: 'Am Gipfel · 5.895 m', zh: '在顶峰 · 5,895 米' },
   'Uhuru Peak · Mount Kilimanjaro · 5,895 m': { de: 'Uhuru Peak · Kilimandscharo · 5.895 m', zh: '乌呼鲁峰 · 乞力马扎罗 · 5,895 米' },

@@ -154,6 +154,8 @@ test('portrait keywords move independently, share pause controls and remain read
     requestAnimationFrame(next);
   }));
 
+  // Let hydration finish its initial homepage scroll reset before moving away.
+  await expect(hero).toHaveAttribute('data-framed', 'false');
   await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const pause = ribbon.getByRole('button', { name: 'Pause motion', exact: true });
   await expect(pause).toBeInViewport();

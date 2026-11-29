@@ -33,6 +33,7 @@ export const cityPhotos: Record<string, PersonalPhoto> = {
   sungrow: { src: '/images/personal/allianz-matchday.jpg', alt: 'Watching football at Allianz Arena in Munich', caption: 'Match day · Allianz Arena', shortCaption: 'Allianz Arena', width: 959, height: 1280, position: '63% 35%' },
   berlin: { src: '/images/personal/berlinale-red-carpet.jpg', alt: 'Yidan on the red carpet in front of the blue Berlinale festival backdrop', caption: 'At a Berlinale premiere · Berlin', shortCaption: 'Berlinale · cropped view', width: 959, height: 1280, previewCrop: { x: 260, y: 380, width: 600, height: 900 } },
   longshine: { src: '/images/personal/west-lake-portrait.jpg', alt: 'Yidan beside West Lake in Hangzhou', caption: 'By West Lake · Hangzhou', width: 1280, height: 1280, fit: 'contain' },
+  fingard: { src: '/images/personal/xixi-wetland.jpg', alt: 'Water, a stone bridge and buildings reflected beneath a blue sky at Xixi Wetland', caption: 'Xixi Wetland · Hangzhou', width: 2880, height: 3840, fit: 'contain' },
 };
 
 export const coursework: string[] = ['Data Structures & Algorithms', 'Operating Systems', 'Databases', 'Computer Networks', 'Software Engineering'];
