@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { projects } from '../../lib/projects';
-import { siteUrl } from '../../lib/profile';
+import { coreTechnologies, siteUrl } from '../../lib/profile';
 import { heroPhoto } from '../../lib/about';
 
 async function expectCompleteScreens(page: Page) {
@@ -260,8 +260,10 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   await expect(portrait).toBeVisible();
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(hero.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport({ ratio: 0.99 });
-  await expect(hero.getByLabel('Core technologies')).toBeVisible();
-  await expect(hero.getByText('Three.js', { exact: true })).toBeVisible();
+  const portraitKeywords = page.getByRole('complementary', { name: 'Portrait keywords', exact: true });
+  await expect(portraitKeywords.getByRole('list')).toBeVisible();
+  await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI language learning', 'Browser extensions', 'Three.js & maps', 'Real-time interfaces', 'Games for hiking breaks']);
+  for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
   await expect(page.getByText('I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.', { exact: true })).toBeVisible();
   const workBuilding = page.getByRole('button', { name: 'Explore Commercial work', exact: true });
