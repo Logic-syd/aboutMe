@@ -30,10 +30,14 @@ export function LifePhotos() {
 
   function move(direction: number) {
     const element = track.current;
-    const first = element?.firstElementChild;
-    if (!element || !first) return;
-    const step = first.getBoundingClientRect().width + parseFloat(getComputedStyle(element).columnGap);
-    element.scrollBy({ left: direction * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!element) return;
+    const current = element.scrollLeft;
+    const maximum = element.scrollWidth - element.clientWidth;
+    const left = element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft);
+    const stops = [0, ...Array.from(element.children, photo => Math.max(0, Math.min(maximum, photo.getBoundingClientRect().left - left + current))), maximum];
+    const ordered = [...new Set(stops)].sort((a, b) => a - b);
+    const target = direction > 0 ? ordered.find(position => position > current + 2) ?? maximum : ordered.findLast(position => position < current - 2) ?? 0;
+    element.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   return <section id="life-outside-work" className="life-outside-work" aria-labelledby="life-outside-work-title">
@@ -49,7 +53,7 @@ export function LifePhotos() {
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="life-interest-photo" sizes="(max-width: 800px) min(72vw, 280px), clamp(180px, calc(75svh - 270px), 320px)" />)}
+      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="life-interest-photo" sizes="(max-width: 800px) min(72vw, 280px), clamp(176px, calc(75svh - 307.5px), 320px)" />)}
     </div>
   </section>;
 }

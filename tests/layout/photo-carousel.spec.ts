@@ -16,12 +16,50 @@ test('life photographs belong to their stories and still open the original', asy
   const next = outsideWork.getByRole('button', { name: 'Next photos', exact: true });
   await expect(previous).toBeDisabled();
   await expect(next).toBeEnabled();
-  await next.click();
-  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+
+  async function movePhotos(direction: 'next' | 'previous') {
+    const before = await track.evaluate(el => el.scrollLeft);
+    await (direction === 'next' ? next : previous).click();
+    if (direction === 'next') {
+      await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(before);
+    } else {
+      await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeLessThan(before);
+    }
+    const bounds = await track.evaluate(el => ({ position: el.scrollLeft, end: el.scrollWidth - el.clientWidth }));
+    expect(bounds.position).toBeGreaterThanOrEqual(0);
+    expect(bounds.position).toBeLessThanOrEqual(bounds.end + 1);
+    if (bounds.position <= 1) await expect(previous).toBeDisabled();
+    else await expect(previous).toBeEnabled();
+    if (bounds.end - bounds.position <= 1) await expect(next).toBeDisabled();
+    else await expect(next).toBeEnabled();
+  }
+
+  // Move across multiple differently sized photographs, unless the end is already reached.
+  let forwardSteps = 0;
+  for (; forwardSteps < 2 && await next.isEnabled(); forwardSteps++) await movePhotos('next');
+  expect(forwardSteps).toBeGreaterThan(0);
   await expect(previous).toBeEnabled();
-  await previous.click();
+  for (let step = 0; step < forwardSteps; step++) await movePhotos('previous');
   await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeLessThan(1);
   await expect(previous).toBeDisabled();
+
+  const photoCount = await track.locator('.personal-photo').count();
+  for (let step = 0; step < photoCount && await next.isEnabled(); step++) await movePhotos('next');
+  await expect(next).toBeDisabled();
+  await expect.poll(() => track.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(1);
+  const lastFrame = await track.locator('.personal-photo-trigger').last().boundingBox();
+  const endTrack = await track.boundingBox();
+  expect(lastFrame!.x).toBeGreaterThanOrEqual(endTrack!.x - 1);
+  expect(lastFrame!.x + lastFrame!.width).toBeLessThanOrEqual(endTrack!.x + endTrack!.width + 1);
+
+  for (let step = 0; step < photoCount && await previous.isEnabled(); step++) await movePhotos('previous');
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeLessThan(1);
+  const firstFrame = await track.locator('.personal-photo-trigger').first().boundingBox();
+  const startTrack = await track.boundingBox();
+  expect(firstFrame!.x).toBeGreaterThanOrEqual(startTrack!.x - 1);
+  expect(firstFrame!.x + firstFrame!.width).toBeLessThanOrEqual(startTrack!.x + startTrack!.width + 1);
 
   // Gallery previews share portrait frames, while the originals keep their own proportions.
   for (const frame of await about.locator('.life-graduation .personal-photo-trigger, .life-outside-work .personal-photo-trigger').all()) {

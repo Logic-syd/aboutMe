@@ -14,13 +14,13 @@ export const waterfallPhoto: PersonalPhoto = { src: '/images/personal/waterfall-
 export const stoneWallPhoto: PersonalPhoto = { src: '/images/personal/stone-wall-portrait.jpg', alt: 'Yidan in a red-and-white checked outfit beside a wooden railing, with stone walls and flags behind her', caption: 'By the stone walls', width: 960, height: 1280, fit: 'contain' };
 export const outdoorPhotos: PersonalPhoto[] = [
   { src: '/images/personal/snowy-lake.jpg', alt: 'Yidan at a table beside a lake, with snow-covered hills behind her', caption: 'By a snowy mountain lake', width: 1280, height: 960, fit: 'contain', previewCrop: { x: 420, y: 0, width: 720, height: 960 } },
-  { src: '/images/personal/snowy-trail.jpg', alt: 'Yidan holding a plush toy on a sunny, snowy hillside', caption: 'Sunshine in the snow', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/snowy-trail.jpg', alt: 'Yidan holding a plush toy on a sunny, snowy hillside near Tegernsee', caption: 'Sunshine in the snow · Tegernsee', shortCaption: 'Tegernsee', width: 960, height: 1280, fit: 'contain' },
   { src: '/images/personal/evening-portrait.jpg', alt: 'Yidan beside illuminated stone arches at night', caption: 'After dark', width: 960, height: 1280, fit: 'contain' },
   { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow', caption: 'By a snowy river', width: 960, height: 1280, fit: 'contain' },
 ];
 export const museumPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind in a museum hall, wearing pink and carrying a turquoise tote bag', caption: 'At the museum', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
-  { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture in a museum', caption: 'An orange sculpture', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind in a museum hall in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'At a museum in Tallinn · A Tenet filming location', shortCaption: 'Tallinn · Tenet', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
+  { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture in a museum in Vienna', caption: 'At a museum in Vienna', width: 960, height: 1280, fit: 'contain' },
 ];
 export const personalPhotos: PersonalPhoto[] = [
   { src: '/images/personal/graduation-portrait.jpg', alt: 'Graduation portrait at Jilin University', caption: 'Graduation day · Jilin University', shortCaption: 'Jilin University', width: 1280, height: 960, position: '65% 50%', previewCrop: { x: 360, y: 0, width: 720, height: 960 } },
