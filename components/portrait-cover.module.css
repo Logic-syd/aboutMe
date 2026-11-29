@@ -1,9 +1,15 @@
-.cover { --portrait-progress: 0; --header-height: 80px; --scene-height: calc(100svh - 80px); --portrait-width: min(38vw, calc((var(--scene-height) - 200px) * .8)); --portrait-height: calc(var(--scene-height) - 200px); height: calc(var(--scene-height) + 44svh); position: relative; }
+.cover { --portrait-progress: 0; --signature-size: clamp(96px, 12vw, 172px); --header-height: 80px; --scene-height: calc(100svh - 80px); --portrait-width: min(38vw, calc((var(--scene-height) - 200px) * .8)); --portrait-height: calc(var(--scene-height) - 200px); height: calc(var(--scene-height) + 44svh); position: relative; }
 .scene { height: var(--scene-height); min-height: 480px; position: sticky; top: var(--header-height); overflow: hidden; isolation: isolate; background: #eff2ec; }
 .scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(#2b614526 .8px, transparent .9px); background-size: 21px 21px; opacity: var(--portrait-progress); pointer-events: none; }
-.nameBackdrop { position: absolute; inset: 25% -20% auto; z-index: -1; font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(80px, 14vw, 220px); line-height: 1.12; letter-spacing: -.04em; white-space: nowrap; color: #1c2d24; opacity: var(--portrait-progress); transform: translateX(calc(var(--portrait-progress) * -2vw)); }
-.nameBackdrop > div:nth-child(2) { margin-left: -16%; }
-.nameBackdrop span { color: transparent; -webkit-text-stroke: 1px #263e30; }
+.nameBackdrop { position: absolute; inset: 50% 0 auto; z-index: -1; display: flex; flex-direction: column; gap: clamp(16px, 3.5svh, 40px); transform: translateY(-50%); font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(64px, 11vw, 144px); line-height: .95; letter-spacing: -.025em; white-space: nowrap; color: #1c2d24; opacity: var(--name-opacity, 0); pointer-events: none; user-select: none; }
+.nameTrack { display: flex; width: max-content; animation: nameMarquee 24s linear infinite; animation-play-state: paused; }
+.nameTrack:nth-child(2) { animation-direction: reverse; }
+.nameSequence { display: flex; justify-content: space-around; gap: .18em; min-width: 100vw; flex-shrink: 0; }
+.namePair { padding-inline-end: .18em; }
+.nameTrack:first-child .namePair > span:nth-child(2), .nameTrack:nth-child(2) .namePair > span:first-child { color: transparent; -webkit-text-stroke: 2px #263e30; }
+.nameSeparator { color: #263e30; }
+.cover[data-name-running='true'][data-name-exposed='true'][data-name-paused='false'] .nameTrack { animation-play-state: running; }
+@keyframes nameMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .photograph { position: absolute; top: calc(var(--portrait-progress) * 85px); left: 50%; transform: translateX(-50%); width: calc(100% - (100% - var(--portrait-width)) * var(--portrait-progress)); height: calc(100% - (100% - var(--portrait-height)) * var(--portrait-progress)); overflow: hidden; border-radius: calc(24px * var(--portrait-progress)); }
 .photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 79% 43%; transform: scale(calc(1.65 - .65 * var(--portrait-progress))) translateX(calc(-9% * (1 - var(--portrait-progress)))); transform-origin: 75% 42%; }
 .photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
@@ -15,7 +21,7 @@
 .roleCard small, .educationCard small { font-size: 12px; }
 .languageCard { position: absolute; right: 7%; bottom: 27%; padding: 8px 16px; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392e99; color: #fff; font-size: 13px; rotate: -5deg; opacity: calc(1 - var(--portrait-progress)); }
 .identity { position: absolute; top: 60%; left: 50%; width: max-content; max-width: 94%; transform: translate(-50%, -20%); text-align: center; pointer-events: none; }
-.identity h1 { font-family: var(--handwritten), cursive; font-size: clamp(80px, 10vw, 144px); font-weight: 400; line-height: .9; letter-spacing: -.04em; color: #fff8ee; text-shadow: 0 2px 20px #152d2538; }
+.identity h1 { font-family: var(--handwritten), cursive; font-size: calc(var(--signature-size) * (1 - var(--portrait-progress)) + var(--portrait-width) * .25 * var(--portrait-progress)); font-weight: 400; line-height: .9; letter-spacing: 0; color: #fff8ee; text-shadow: 0 2px 20px #152d2538; }
 .identity > p { margin-top: 16px; font-size: clamp(17px, 1.7vw, 24px); color: #fff; text-shadow: 0 1px 8px #102c24b3; }
 .cover[data-framed='true'] .identity h1 { color: #265a3e; text-shadow: 0 1px 2px #ffffff99; }
 .cover[data-framed='true'] .identity > p { color: #173b29; background: #f3f5eef2; border-radius: 5px; width: max-content; max-width: 100%; padding: 4px 10px; margin-inline: auto; font-size: 17px; text-shadow: none; }
@@ -26,14 +32,18 @@
 .skills { position: absolute; inset: auto 5% 14px; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 12px; color: #fff; text-shadow: 0 1px 8px #173224; }
 .cover[data-framed='true'] .skills { color: #304c3b; text-shadow: none; }
 .skills ul { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; margin: 0; list-style: none; }
-.skills > a { white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.skillsActions { display: flex; align-items: center; gap: 12px; }
+.skillsActions > a { white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.nameMotionControl { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border: 1px solid #304c3b40; border-radius: 50%; padding: 8px; color: inherit; background: transparent; cursor: pointer; visibility: hidden; }
+.nameMotionControl svg { width: 14px; height: 14px; fill: currentColor; }
+.cover[data-name-exposed='true'] .nameMotionControl { visibility: visible; }
+.nameMotionControl:focus-visible { outline: 3px solid #c47f96; outline-offset: 3px; }
 .cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
 @media (max-width: 800px) {
  .cover { --header-height: 112px; --scene-height: calc(100svh - 112px); --portrait-width: min(65vw, 420px); --portrait-height: calc(var(--scene-height) - 200px); }
  .roleCard { top: 23%; left: 4%; padding: 10px 14px; }
  .educationCard { top: 36%; right: 4%; padding: 10px 14px; }
  .roleCard span, .educationCard span { font-size: 22px; }
- .nameBackdrop { font-size: 22vw; }
  .skills { inset-inline: 24px; }
 }
 @media (max-width: 520px) {
@@ -46,19 +56,21 @@
  .roleCard small, .educationCard small { font-size: 10px; }
  .languageCard { display: none; }
  .identity { top: 61%; }
- .identity h1 { font-size: 80px; }
+ .cover { --signature-size: clamp(80px, 24vw, 96px); }
  .identity > p { font-size: 16px; }
  .actions { bottom: 76px; }
  .actions a { padding: 10px 19px; font-size: 13px; }
  .skills { inset: auto 22px 14px; align-items: end; font-size: 11px; }
  .skills ul { gap: 7px 14px; max-width: 230px; }
- .nameBackdrop { top: 30%; font-size: 28vw; line-height: 1.4; }
+ .nameBackdrop { font-size: 24vw; }
+ .nameTrack:first-child .namePair > span:nth-child(2), .nameTrack:nth-child(2) .namePair > span:first-child { -webkit-text-stroke-width: 1px; }
+ .skillsActions { gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .cover { --portrait-progress: 1; height: var(--scene-height); } .scene { position: relative; top: 0; } }
+@media (prefers-reduced-motion: reduce) { .cover { --portrait-progress: 1; --name-opacity: 1; height: var(--scene-height); } .scene { position: relative; top: 0; } .nameTrack { animation: none; } .nameMotionControl { display: none; } }
 
 .cover[data-framed='true'] .roleCard, .cover[data-framed='true'] .educationCard, .cover[data-framed='true'] .languageCard { visibility: hidden; }
 
-@media (min-width: 801px) and (max-height: 760px) { .identity { top: 54%; } .identity h1 { font-size: clamp(72px, 8vw, 104px); } .identity > p { margin-top: 10px; } }
+@media (min-width: 801px) and (max-height: 760px) { .identity { top: 54%; } .cover { --signature-size: clamp(84px, 10vw, 124px); } .identity > p { margin-top: 10px; } }
 @media (max-width: 520px) {
  .roleCard, .educationCard { top: 9%; max-width: calc(50% - 22px); padding: 9px 12px; }
  .roleCard span, .educationCard span { font-size: 16px; }

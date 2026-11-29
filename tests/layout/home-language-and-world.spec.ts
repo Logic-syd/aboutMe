@@ -75,7 +75,7 @@ test('projects without a town building do not highlight an unrelated building', 
   await expect(highlightedBuildings).toHaveCount(0);
 });
 
-test('portrait shrinks into the name composition and reduced motion shows a static cover', async ({ page }) => {
+test('portrait shrinks, name rows scroll in opposite directions and reduced motion stays static', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
@@ -85,15 +85,43 @@ test('portrait shrinks into the name composition and reduced motion shows a stat
   await page.evaluate(() => {
     const hero = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"]')!;
     const scene = hero.querySelector<HTMLElement>('[data-portrait-scene]')!;
+    window.scrollTo({ top: (hero.offsetHeight - scene.offsetHeight) * .3, behavior: 'instant' });
+  });
+  // A visitor who stops halfway through the reveal can already pause the names.
+  await expect(hero.getByRole('button', { name: 'Pause name animation', exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    const hero = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"]')!;
+    const scene = hero.querySelector<HTMLElement>('[data-portrait-scene]')!;
     window.scrollTo({ top: hero.offsetHeight - scene.offsetHeight, behavior: 'instant' });
   });
   await expect.poll(async () => (await portrait.boundingBox())!.width).toBeLessThan(initial.width * .8);
   await expect(hero.getByRole('heading', { name: 'Yidan Shao' })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toBeInViewport();
   await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
+  // Names must keep moving while the visitor is not scrolling the page.
+  const tracks = hero.locator('[data-name-track]');
+  const positions = () => tracks.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().x));
+  const start = await positions();
+  const scroll = await page.evaluate(() => window.scrollY);
+  await expect.poll(async () => {
+    const current = await positions();
+    return current[0] < start[0] - 4 && current[1] > start[1] + 4;
+  }).toBe(true);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  await hero.getByRole('button', { name: 'Pause name animation', exact: true }).click();
+  const paused = await positions();
+  await page.evaluate(() => new Promise<void>(resolve => {
+    let frames = 0;
+    const next = () => ++frames === 12 ? resolve() : requestAnimationFrame(next);
+    requestAnimationFrame(next);
+  }));
+  expect(await positions()).toEqual(paused);
+  await hero.getByRole('button', { name: 'Resume name animation', exact: true }).click();
+  await expect.poll(async () => (await positions())[0]).toBeLessThan(paused[0] - 4);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   expect((await hero.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await expect(hero.getByRole('heading', { name: 'Yidan Shao' })).toBeInViewport();
+  expect(await tracks.evaluateAll(elements => elements.flatMap(element => element.getAnimations()).filter(animation => animation.playState === 'running').length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

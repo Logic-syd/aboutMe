@@ -448,6 +448,8 @@ Object.assign(translations, {
 });
 Object.assign(translations, {
   'Close preview': { de: 'Vorschau schließen', zh: '关闭预览' },
+  'Pause name animation': { de: 'Namensanimation pausieren', zh: '暂停姓名滚动' },
+  'Resume name animation': { de: 'Namensanimation fortsetzen', zh: '继续姓名滚动' },
   'Zoom in': { de: 'Vergrößern', zh: '放大' },
   'Zoom out': { de: 'Verkleinern', zh: '缩小' },
   'Reload page': { de: 'Seite neu laden', zh: '重新加载页面' },

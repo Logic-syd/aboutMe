@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Caveat, Instrument_Sans, Instrument_Serif } from 'next/font/google';
+import { Mrs_Saint_Delafield, Instrument_Sans, Instrument_Serif } from 'next/font/google';
 import './reference-home.css';
 import { displayImage } from '@/lib/image-assets';
 import { ProjectShowcase } from '@/components/project-showcase';
@@ -15,7 +15,7 @@ import { PortraitCover } from '@/components/portrait-cover';
 
 const editorialSerif = Instrument_Serif({ weight: '400', subsets: ['latin'], variable: '--editorial-serif', display: 'swap' });
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
-const handwritten = Caveat({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
+const handwritten = Mrs_Saint_Delafield({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
 
 const featuredProjects = [
   {
