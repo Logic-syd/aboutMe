@@ -3,24 +3,41 @@
 import { useEffect, useState } from 'react';
 import { ProjectListLink } from '@/components/project-drawer';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
+import { experienceNavigationShortLabel } from '@/lib/portfolio-translations';
 
-const baseSections = [
+type NavigationSection = { id: string; label: string; text: string; short: string; until?: string };
+const baseSections: NavigationSection[] = [
   { id: 'work', label: 'Projects', text: 'Projects', short: 'Projects' },
   { id: 'about', label: 'About', text: 'About', short: 'About' },
   { id: 'contact', label: 'Contact', text: 'Contact', short: 'Contact' },
 ];
-const homeSections = baseSections;
+const homeSections: NavigationSection[] = [
+  baseSections[0],
+  { id: 'career-history', label: 'Experience', text: 'Experience', short: 'Work' },
+  { id: 'skills', label: 'Skills', text: 'Skills', short: 'Skills' },
+  baseSections[1],
+  { id: 'experience', label: 'Life', text: 'Life', short: 'Life', until: 'about' },
+  baseSections[2],
+];
 
 export function SectionNavigation({ detail, sidebar }: { detail: boolean; sidebar: boolean }) {
-  const { t } = usePortfolioLanguage();
+  const { language, t } = usePortfolioLanguage();
   const sections = detail ? baseSections : homeSections;
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (detail) return;
-    const elements = sections.map(section => document.getElementById(section.id)).filter(element => element !== null);
+    const elements = sections.map(section => ({ element: document.getElementById(section.id), end: section.until ? document.getElementById(section.until) : null })).filter(item => item.element !== null);
     const update = () => {
-      const chapter = elements.find(element => { const bounds = element.getBoundingClientRect(); return bounds.top <= innerHeight * .45 && bounds.bottom > innerHeight * .45; });
-      setActive(chapter?.id ?? null);
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) { setActive('contact'); return; }
+      const marker = Math.max((document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 24, innerHeight * .25);
+      // The nested destinations follow their parent in the menu. Checking from
+      // the end keeps Experience/Skills and Life active inside Projects/About.
+      // Life continues through the outdoor and Tanzania stories within About.
+      const chapter = [...elements].reverse().find(({ element, end }) => {
+        const bounds = element!.getBoundingClientRect();
+        return bounds.top <= marker && (end?.getBoundingClientRect().bottom ?? bounds.bottom) > marker;
+      });
+      setActive(chapter?.element?.id ?? null);
     };
     let frame = 0;
     const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); };
@@ -31,5 +48,5 @@ export function SectionNavigation({ detail, sidebar }: { detail: boolean; sideba
   }, [detail, sidebar, sections]);
   return <div className="nav-sections">{sections.map(section => detail && section.id === 'work'
     ? <ProjectListLink key={section.id} label={section.label}><span className="nav-full-label">{section.text}</span><span className="nav-short-label" aria-hidden="true">{section.short}</span></ProjectListLink>
-    : <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{t(section.short)}</span></a>)}</div>;
+    : <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{section.id === 'career-history' ? experienceNavigationShortLabel[language] : t(section.short)}</span></a>)}</div>;
 }

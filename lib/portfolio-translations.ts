@@ -2,11 +2,16 @@ import { placeStories } from './place-stories';
 import { experiences } from './experience';
 import { projects } from './projects';
 
+// A short navigation label, distinct from the Work project category.
+export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '经历' };
+
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
   'Projects': { de: 'Projekte', zh: '项目' },
   'About': { de: 'Über mich', zh: '关于我' },
   'Contact': { de: 'Kontakt', zh: '联系我' },
+  'Skills': { de: 'Kenntnisse', zh: '技能' },
+  'Life': { de: 'Leben', zh: '生活' },
   'About me': { de: 'Über mich', zh: '关于我' },
   'Based in Munich, Germany. Open to relocate.': { de: 'In München. Offen für einen Umzug.', zh: '现居德国慕尼黑，可以搬迁。' },
   'Frontend engineering': { de: 'Frontend-Entwicklung', zh: '前端开发' },

@@ -15,9 +15,9 @@
 }
 .reference-home .site-header.craft-header { height: 80px; max-width: none; padding: 12px 3vw; gap: 24px; background: #f1f3eff2; border-bottom: 0; }
 .reference-home .wordmark { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 32px; letter-spacing: -.04em; color: var(--primary); }
-.reference-home .craft-header .header-sections { flex: 1; max-width: 900px; margin-left: 0; border: 1px solid var(--line); border-radius: 40px; padding: 4px 6px; background: #f8faf4c9; }
+.reference-home .craft-header .header-sections { flex: 1; min-width: 0; max-width: 960px; margin-left: 0; border: 1px solid var(--line); border-radius: 40px; padding: 4px 6px; background: #f8faf4c9; }
 .reference-home .craft-header .header-sections .nav-sections { width: 100%; justify-content: space-around; gap: 3px; }
-.reference-home .craft-header .header-sections .nav-sections a { padding: 8px 15px; min-height: 44px; border-radius: 30px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.reference-home .craft-header .header-sections .nav-sections a { padding: 8px clamp(7px, .9vw, 15px); min-height: 44px; border-radius: 30px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
 .reference-home .header-sections a[aria-current='location'] { background: #dbe2d7; box-shadow: 0 3px 9px #1a34231c; }
 .reference-home .header-sections a[aria-current='location']::after { display: none; }
 .reference-home .header-profile-links { gap: 17px; }
@@ -100,7 +100,7 @@
   .reference-home .featured-work-link > div { column-gap: 30px; }
 }
 @media (max-width: 800px) {
-  .reference-home .site-header.craft-header { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 36px 44px; height: 112px; padding: 8px 24px 12px; gap: 4px 0; }
+  .reference-home .site-header.craft-header { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 36px 90px; height: 156px; padding: 8px 24px 12px; gap: 10px 0; }
   .reference-home .craft-header .wordmark { height: auto; font-size: 29px; }
   .reference-home .header-connect { grid-column: 2; grid-row: 1; justify-self: end; }
   .reference-home .craft-header .header-sections { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; padding: 0; border-radius: 15px; }
@@ -133,7 +133,7 @@
 .reference-home .language-switcher button { min-width: 39px; min-height: 34px; padding: 4px 9px; border: 0; border-radius: 24px; background: transparent; font: 13px var(--sans); color: var(--ink); cursor: pointer; }
 .reference-home .language-switcher button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .reference-home .site-header.craft-header { gap: 18px; }
-.reference-home .craft-header .header-sections { max-width: 650px; margin-left: auto; }
+.reference-home .craft-header .header-sections { max-width: 960px; margin-left: auto; }
 .reference-home .world-heading { display: grid; grid-template-columns: 1fr 1.1fr; align-items: end; gap: 50px; margin-bottom: 28px; }
 .reference-home .world-section-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .reference-home .world-heading h2, .reference-home .life-introduction h2 { font: 400 clamp(60px, 7vw, 96px)/1 var(--editorial-serif), Georgia, serif; letter-spacing: -.035em; }
@@ -254,10 +254,12 @@
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 1.6fr) 300px; }
 }
 @media (max-width: 800px) {
- .reference-home .site-header.craft-header { grid-template-columns: auto 1fr auto; }
+ .reference-home .site-header.craft-header { grid-template-columns: auto 1fr auto; gap: 10px 0; }
  .reference-home .header-connect { display: none; }
  .reference-home .language-switcher { grid-row: 1; grid-column: 3; }
  .reference-home .craft-header .header-sections { max-width: none; }
+ .reference-home .craft-header .header-sections .nav-full-label { display: none; }
+ .reference-home .craft-header .header-sections .nav-short-label { display: inline; }
  .reference-home .world-heading { display: block; margin-bottom: 20px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
  .reference-home .world-heading > p { margin-top: 18px; font-size: 15px; }
@@ -302,7 +304,7 @@
 .reference-home .world-featured-list li { padding-block: 14px; }
 .reference-home .world-featured-list button { padding-top: 0; min-height: 32px; }
 @media (max-width: 800px) {
- .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 128px; }
+ .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 172px; }
  .reference-home .project-world[data-world-view='town'] .world-viewport { height: auto; }
  .reference-home .project-world[data-world-view='town'] [data-town-frame] { height: auto; }
  .reference-home .world-featured-list button { min-height: 44px; }

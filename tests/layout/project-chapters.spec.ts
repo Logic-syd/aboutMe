@@ -287,9 +287,9 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   }
   const top = page.getByRole('navigation', { name: 'Main navigation', exact: true });
   const sidebar = page.locator('.floating-sections');
-  const expected = ['Projects', 'About', 'Contact'];
+  const expected = ['Projects', 'Experience', 'Skills', 'About', 'Life', 'Contact'];
   expect(await top.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(expected);
-  for (const label of await top.locator('.nav-full-label').all()) await expect(label).toBeVisible();
+  for (const label of await top.locator(page.viewportSize()!.width <= 800 ? '.nav-short-label' : '.nav-full-label').all()) await expect(label).toBeVisible();
   for (const name of expected) await expect(top.getByRole('link', { name, exact: true })).toBeVisible();
   await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
   await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
@@ -309,5 +309,14 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await top.getByRole('link', { name: 'Projects', exact: true }).click();
     await expect(page).toHaveURL(/#work$/);
   }
+  for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'experience', 'About']]) {
+    await top.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`#${anchor}$`));
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(top.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'location');
+    await expect(top.getByRole('link', { name: parent, exact: true })).not.toHaveAttribute('aria-current', 'location');
+  }
+  await page.locator('.life-tanzania').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(top.getByRole('link', { name: 'Life', exact: true })).toHaveAttribute('aria-current', 'location');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
