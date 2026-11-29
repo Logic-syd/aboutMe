@@ -199,13 +199,11 @@
 .reference-home .life-languages dl { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; }
 .reference-home .life-languages dl > div { display: flex; gap: 8px; font-size: 13px; }
 .reference-home .life-languages dd { margin: 0; color: var(--muted); }
-.reference-home .life-graduation { position: relative; padding-bottom: 95px; }
-.reference-home .life-graduation-main .personal-photo-trigger { transform: rotate(-2deg); }
-.reference-home .life-graduation-friends { position: absolute; width: 43%; right: -5px; bottom: 0; }
-.reference-home .life-graduation-friends .personal-photo-trigger { transform: rotate(4deg); }
+.reference-home .life-graduation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .reference-home .life-chapter .personal-photo-trigger { height: auto; border: 0; border-radius: 5px; box-shadow: none; background: transparent; }
 .reference-home .life-chapter .personal-photo-trigger img { height: auto; width: 100%; }
 .reference-home .life-chapter .personal-photo figcaption { font: 12px/1.5 var(--sans); color: var(--muted); margin-top: 10px; }
+.reference-home .personal-photo-crop-label { display: block; font: inherit; margin-top: 2px; }
 .reference-home .life-cities { padding: 38px 0 52px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-subheading { margin-bottom: 24px; }
 .reference-home .life-cities .career-location-picker { gap: 10px; margin: 0 0 28px; }
@@ -228,12 +226,17 @@
 .reference-home .life-cities .map-note { margin-top: 10px; padding: 0; font-size: 11px; }
 .reference-home .life-cities .career-map-visual { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); box-shadow: none; backdrop-filter: none; }
 .reference-home .life-cities .map-toolbar { background: transparent; }
-.reference-home .life-outdoors { display: grid; grid-template-columns: .65fr 1.35fr; align-items: center; gap: 8%; padding: 44px 0; border-top: 1px solid #b4c4b3; }
-.reference-home .life-outdoors h3 { font: 400 clamp(36px, 4.6vw, 62px)/1.1 var(--editorial-serif), Georgia, serif; }
-.reference-home .life-outdoors-copy > p { margin: 18px 0 26px; font-size: 15px; line-height: 1.7; color: var(--muted); }
-.reference-home .life-trail-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 376px; }
-.reference-home .life-trail-photo { width: 100%; }
-.reference-home .life-lake-photo { width: min(100%, calc(60svh * 1.333)); margin-left: auto; }
+.reference-home .life-outside-work { --life-photo-width: clamp(180px, calc((100svh - 360px) * .75), 320px); min-width: 0; padding: 36px 0; border-top: 1px solid #b4c4b3; }
+.reference-home .life-photo-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+.reference-home .life-photo-heading h3 { font: 400 clamp(36px, 4vw, 54px)/1.1 var(--editorial-serif), Georgia, serif; }
+.reference-home .life-photo-heading p { margin-top: 12px; font-size: 15px; line-height: 1.7; color: var(--muted); }
+.reference-home .life-photo-controls { display: flex; flex-shrink: 0; gap: 8px; }
+.reference-home .life-photo-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--primary); border-radius: 6px; color: var(--primary); background: transparent; cursor: pointer; }
+.reference-home .life-photo-controls button:hover:not(:disabled) { background: var(--surface-soft); }
+.reference-home .life-photo-controls button:disabled { opacity: .35; cursor: default; }
+.reference-home .life-photo-track { display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px 2px 14px; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+.reference-home .life-interest-photo { flex: 0 0 var(--life-photo-width); min-width: 0; }
+.reference-home .life-interest-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania { display: grid; grid-template-columns: .8fr 1.2fr; gap: 6%; align-items: center; padding: 44px 0 12px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-tanzania .outside-work-story { border: 0; padding: 0; }
 .reference-home .life-tanzania .outside-work-story h3 { font-size: clamp(34px, 4vw, 54px); }
@@ -251,7 +254,7 @@
  .reference-home .life-introduction { gap: 6%; }
  .reference-home .life-introduction-copy .life-lead { font-size: 20px; margin-block: 15px 12px; }
  .reference-home .life-education, .reference-home .life-languages { margin-top: 18px; }
- .reference-home .life-graduation { max-width: 430px; padding-bottom: 70px; }
+ .reference-home .life-graduation { max-width: 430px; }
  .reference-home .life-tanzania .outside-work-photos { max-width: 500px; margin-left: auto; }
  .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; }
 }
@@ -284,9 +287,8 @@
  .reference-home .life-cities .career-map-panel { grid-template-columns: minmax(0, 1fr); gap: 24px; }
  .reference-home .life-cities .career-map-canvas { height: clamp(250px, 48vw, 340px); }
  .reference-home .life-cities .place-memory-photo { width: 140px; }
- .reference-home .life-outdoors { grid-template-columns: 1fr 1.4fr; gap: 24px; }
- .reference-home .life-outdoors h3 { font-size: 38px; }
- .reference-home .life-trail-photo { width: 100%; }
+ .reference-home .life-outside-work { --life-photo-width: min(72vw, 280px); }
+ .reference-home .life-photo-heading h3 { font-size: 38px; }
  .reference-home .life-tanzania { display: block; }
  .reference-home .life-tanzania .outside-work-photos { margin-top: 28px; }
 }
@@ -296,11 +298,7 @@
  .reference-home .work-skills .skills-overview { display: block; }
  .reference-home .work-skills .skills-group + .skills-group { margin-top: 20px; }
  .reference-home .life-cities .place-memory-photo { width: 130px; margin-left: 16px; }
- .reference-home .life-outdoors { display: flex; flex-direction: column; align-items: stretch; }
- .reference-home .life-outdoors-copy { display: block; }
- .reference-home .life-outdoors-copy p { margin-bottom: 24px; }
- .reference-home .life-trail-photos { max-width: none; }
- .reference-home .life-lake-photo { width: 100%; }
+ .reference-home .life-photo-heading { flex-wrap: wrap; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .reference-home .world-viewport { scroll-behavior: auto; } }
 

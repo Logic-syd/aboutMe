@@ -37,7 +37,7 @@ export function PhotoViewer({ photo, className = '', sizes = '300px' }: { photo:
       } : { objectFit: photo.fit ?? 'cover', objectPosition: photo.position ?? '50% 50%' }} />
       <span className="personal-photo-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
     </button>
-    <figcaption>{t(photo.shortCaption ?? photo.caption)}</figcaption>
+    <figcaption>{t(photo.shortCaption ?? photo.caption)}{crop && <small className="personal-photo-crop-label">{t('Portrait crop')}</small>}</figcaption>
     <dialog ref={dialog} className="personal-photo-dialog" aria-labelledby={captionId} onClose={finishClosing} onCancel={finishClosing} onClick={event => { if (event.target === event.currentTarget) closePhoto(); }}>
       <button className="personal-photo-close" aria-label={t('Close photo')} onClick={closePhoto}>×</button>
       {open && <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="auto, (max-width: 800px) calc(100vw - 42px), (max-width: 1040px) calc(94vw - 34px), 946px" />}

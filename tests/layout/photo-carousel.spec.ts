@@ -7,15 +7,50 @@ test('life photographs belong to their stories and still open the original', asy
   await expect(page.locator('#gallery')).toHaveCount(0);
   const about = page.locator('#about');
   await expect(about.locator('.life-graduation .personal-photo')).toHaveCount(2);
-  await expect(about.locator('.life-outdoors .personal-photo')).toHaveCount(3);
-  await expect(about.locator('.life-outdoors').getByRole('button', { name: 'Open photo: By a snowy river', exact: true })).toBeVisible();
+  const outsideWork = about.locator('.life-outside-work');
+  const track = outsideWork.getByRole('region', { name: 'Outside work photos', exact: true });
+  await expect(track).toHaveAttribute('data-life-photo-track');
+  await expect(track.locator('.personal-photo')).toHaveCount(5);
+  await expect(track.getByRole('button', { name: 'Open photo: By a snowy river', exact: true })).toHaveCount(1);
+  const previous = outsideWork.getByRole('button', { name: 'Previous photos', exact: true });
+  const next = outsideWork.getByRole('button', { name: 'Next photos', exact: true });
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(previous).toBeEnabled();
+  await previous.click();
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeLessThan(1);
+  await expect(previous).toBeDisabled();
+
+  // Gallery previews share portrait frames, while the originals keep their own proportions.
+  for (const frame of await about.locator('.life-graduation .personal-photo-trigger, .life-outside-work .personal-photo-trigger').all()) {
+    const ratio = await frame.evaluate(el => { const bounds = el.getBoundingClientRect(); return bounds.width / bounds.height; });
+    expect(ratio).toBeCloseTo(3 / 4, 2);
+  }
   await expect(about.locator('.life-tanzania .personal-photo')).toHaveCount(2);
-  for (const image of await about.locator('.life-outdoors img, .life-tanzania img').all()) {
+  for (const image of await about.locator('.life-tanzania img').all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     const proportions = await image.evaluate(el => ({ displayed: el.clientWidth / el.clientHeight, original: Number(el.getAttribute('width')) / Number(el.getAttribute('height')) }));
     expect(proportions.displayed).toBeCloseTo(proportions.original, 2);
   }
+  const museumPhoto = track.locator('.personal-photo').filter({ has: page.locator('img[src*="museum-hall"]') });
+  const museumTrigger = museumPhoto.getByRole('button', { name: /^Open photo:/ });
+  await museumTrigger.click();
+  const museumDialog = museumPhoto.getByRole('dialog');
+  await expect(museumDialog).toBeVisible();
+  const museumOriginal = museumDialog.locator('img');
+  await expect(museumOriginal).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fmuseum-hall.jpg/);
+  await expect(museumOriginal).toHaveAttribute('width', '1280');
+  await expect(museumOriginal).toHaveAttribute('height', '720');
+  await expect.poll(() => museumOriginal.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  // Next rounds optimized dimensions to whole pixels at small viewport sizes.
+  expect(await museumOriginal.evaluate((el: HTMLImageElement) => Math.abs(el.naturalWidth - el.naturalHeight * 1280 / 720))).toBeLessThanOrEqual(2);
+  await page.keyboard.press('Escape');
+  await expect(museumDialog).not.toBeVisible();
+  await expect(museumTrigger).toBeFocused();
+
   const photo = about.locator('.life-graduation-friends');
   const trigger = photo.getByRole('button', { name: /^Open photo:/ });
   await trigger.click();
@@ -74,10 +109,13 @@ test('the visible city map, selector and personal stories stay in sync inside Ab
   await expect(source).toHaveAttribute('target', '_blank');
   await expect(source).toHaveAttribute('href', placeStories.longshine.source.url);
   const westLakePhoto = cities.getByRole('button', { name: 'Open photo: By West Lake · Hangzhou', exact: true });
+  expect(await westLakePhoto.evaluate(el => { const bounds = el.getBoundingClientRect(); return bounds.width / bounds.height; })).toBeCloseTo(3 / 4, 2);
   await westLakePhoto.click();
   const photoDialog = cities.getByRole('dialog');
   await expect(photoDialog).toBeVisible();
   await expect(photoDialog.locator('img')).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fwest-lake-portrait.jpg/);
+  await expect(photoDialog.locator('img')).toHaveAttribute('width', '1280');
+  await expect(photoDialog.locator('img')).toHaveAttribute('height', '1280');
   await page.keyboard.press('Escape');
   await expect(photoDialog).not.toBeVisible();
   await expect(westLakePhoto).toBeFocused();
