@@ -9,6 +9,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { projects } from '@/lib/projects';
 import type { SceneFailure } from '@/lib/scene-status';
 import type { CameraView } from '@/lib/home-view';
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { graphLeaves, graphTitles, constellationPoints, projectFocusSide, type FocusSide, type GraphSelection } from '@/lib/graph';
 
 type Gradient = readonly [string, string, string];
@@ -44,6 +45,7 @@ function satelliteGradient(gradient: Gradient): Gradient {
 }
 const satelliteGradients = gradients.map(satelliteGradient);
 const SphereNode = memo(function SphereNode({ item, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
+  const { t } = usePortfolioLanguage();
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>>(null);
@@ -232,7 +234,7 @@ const SphereNode = memo(function SphereNode({ item, animate, reducedMotion, visi
     {item.kind === 'root' && <mesh rotation={[.8, .1, .3]}><torusGeometry args={[size * 1.35, pixelScale * 1.1, 8, 96]} /><meshStandardMaterial color={rootRingColor} metalness={.4} roughness={.28} /></mesh>}
     {item.active && (item.kind === 'project' || item.kind === 'technology') && <mesh rotation={[.5, .2, -.4]}><torusGeometry args={[size * 1.35, pixelScale * .8, 8, 64]} /><meshStandardMaterial color={item.color} roughness={.65} emissive={item.color} emissiveIntensity={.08} /></mesh>}
     {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={[0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={[20, 1]} style={{ pointerEvents: 'none' }}>
-      <div ref={label} data-node-id={item.id} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>{item.onSelect ? <button className={`space-label label-${item.kind} ${item.active ? 'active' : ''}`} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>My work</strong></> : <>{item.kind === 'project' && <span>{projects[item.index].kind === 'commercial' ? 'WORK' : 'PERSONAL'}</span>}<strong>{item.label}</strong></>}</button> : <span className="space-label label-leaf"><strong>{item.label}</strong></span>}
+      <div ref={label} data-node-id={item.id} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>{item.onSelect ? <button className={`space-label label-${item.kind} ${item.active ? 'active' : ''}`} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>{t('My work')}</strong></> : <>{item.kind === 'project' && <span>{t(projects[item.index].kind === 'commercial' ? 'Work' : 'Personal')}</span>}<strong>{t(item.label)}</strong></>}</button> : <span className="space-label label-leaf"><strong>{t(item.label)}</strong></span>}
         {item.kind === 'project' && <Link className="space-case-link" href={`/projects/${projects[item.index].slug}`} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
       </div>
     </Html>}
@@ -441,7 +443,8 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   }, [gl, saveCamera, onUnavailable]);
   useEffect(() => { if (visible) invalidate(); else saveCamera(); }, [visible, invalidate, saveCamera]);
   const dense = size.height < 600;
-  const compact = size.width < 650;
+  // The shared town/space viewport also needs the compact label layout on laptops.
+  const compact = size.width < 720;
   const { selection, onProject, onTechnology, onReset } = props;
   const expanded = selection.project !== null;
   const compactLeaves = (compact || dense) && selection.technology !== null;
@@ -521,7 +524,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       );
       result.push({ id: project.slug, kind: 'project', label: graphTitles[index], position,
         kickDirection: [Math.cos(angle) * .55, .65 + Math.sin(angle) * .2, .35],
-        radius: projectRadius, quiet: !active || compactLeaves && compact, muted: expanded && !active, gradient: gradients[index % gradients.length], color: colors[index % colors.length], active, index, onSelect: () => onProject(index) });
+        radius: projectRadius, quiet: !active || compactLeaves, muted: expanded && !active, gradient: gradients[index % gradients.length], color: colors[index % colors.length], active, index, onSelect: () => onProject(index) });
     });
     if (selection.project !== null) {
       const project = projects[selection.project];

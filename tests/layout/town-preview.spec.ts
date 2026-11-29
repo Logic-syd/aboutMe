@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-test('desktop town previews stay inside the visible town for buildings and tabs', async ({ page }) => {
+test('desktop town previews stay inside the visible town for every building', async ({ page }) => {
   test.skip(page.viewportSize()!.width <= 800, 'Narrow viewports use the modal sheet.');
   await page.goto('/');
 
   const frame = page.locator('[data-town-frame]');
-  const triggers = frame.locator('[data-town-trigger]');
+  const triggers = frame.locator('[data-town-trigger]:visible');
+  await expect(triggers).toHaveCount(6);
   for (const trigger of await triggers.all()) {
     await trigger.click();
     const preview = page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close preview', exact: true }) });

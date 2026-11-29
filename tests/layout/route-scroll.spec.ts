@@ -17,6 +17,7 @@ test('project selection stays local and consecutive homepage refreshes start at 
     window.addEventListener('scroll', () => positions.push(window.scrollY), { passive: true });
   });
   await page.goto('/?source=refresh-check');
+  await page.getByRole('tab', { name: 'Connections', exact: true }).click();
   await page.getByRole('tab', { name: /^Personal / }).click();
   const project = page.locator('#personal-projects .graph-project-entry > button').first();
   await project.click();
@@ -44,7 +45,7 @@ test('homepage refresh clears a previous catalog anchor but explicit section lin
 
   await page.getByRole('link', { name: 'All skills' }).click();
   await expect(page).toHaveURL('/?source=shared#skills');
-  await expect(page.locator('#skills h2')).toBeInViewport();
+  await expect(page.locator('#skills').getByRole('heading', { name: 'Technologies', exact: true })).toBeInViewport();
 });
 
 test('refresh preserves a project detail chapter link', async ({ page }) => {

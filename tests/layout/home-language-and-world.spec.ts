@@ -1,0 +1,99 @@
+import { expect, test } from '@playwright/test';
+
+test('English, German and Chinese change the homepage and persist after reload', async ({ page }) => {
+  await page.goto('/');
+  const language = page.getByRole('group', { name: 'Website language' });
+  await language.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText('Projekte');
+  await expect(page.locator('#about h2')).toHaveText('Über mich');
+  await page.reload();
+  await expect(language.getByRole('button', { name: 'Deutsch', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await language.getByRole('button', { name: '中文', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  await expect(page.locator('#about h2')).toHaveText('关于我');
+  await expect(page.locator('.experience-description')).toContainText('我负责独立的 React API 平台');
+  const cities = page.locator('.life-cities');
+  await cities.getByRole('button', { name: /柏林/ }).click();
+  await expect(cities.locator('.place-memory')).toContainText('我买了首映票');
+  await language.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(cities.locator('.place-life-description')).toContainText('Berlin was my first home');
+  await expect(cities.locator('.career-location-picker').getByRole('button', { name: /Berlin/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('the town and constellation share the selected project without resetting the camera', async ({ page }) => {
+  await page.goto('/#work');
+  await page.getByRole('button', { name: 'Explore The station', exact: true }).click();
+  const preview = page.getByRole(page.viewportSize()!.width <= 800 ? 'dialog' : 'region', { name: 'Catch That Train!', exact: true });
+  await expect(preview).toBeVisible();
+  await preview.getByRole('button', { name: 'See connections', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Connections', exact: true })).toBeFocused();
+  const stage = page.locator('#world-connections');
+  await expect(stage).toBeVisible();
+  await expect(stage.locator('[data-node-id="catch-that-train"]')).toBeVisible();
+  const row = page.locator('.graph-project-entry').filter({ has: page.locator('a[href="/projects/catch-that-train"]') });
+  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
+  await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  const camera = await stage.locator('[data-node-id="catch-that-train"]').boundingBox();
+  await page.getByRole('tab', { name: 'Town', exact: true }).click();
+  await expect(stage).toBeHidden();
+  await expect(page.locator('.world-current-project')).toContainText('Catch That Train!');
+  await page.getByRole('tab', { name: 'Connections', exact: true }).click();
+  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage.locator('canvas')).toHaveCount(1);
+  await expect.poll(async () => {
+    const current = await stage.locator('[data-node-id="catch-that-train"]').boundingBox();
+    return Math.abs(current!.width - camera!.width);
+  }).toBeLessThan(2);
+  // The directory can also be opened beside the town; Back should restore that choice.
+  await page.getByRole('tab', { name: 'Town', exact: true }).click();
+  await page.getByRole('button', { name: /^All projects/ }).click();
+  await row.locator('a.graph-project-case-link').click();
+  await expect(page).toHaveURL('/projects/catch-that-train');
+  await page.goBack();
+  await expect(page.getByRole('tab', { name: 'Town', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#world-project-directory')).toBeVisible();
+  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('projects without a town building do not highlight an unrelated building', async ({ page }) => {
+  await page.goto('/#work');
+  const exploreWordweave = page.getByRole('button', { name: 'Explore Language learning with AI', exact: true });
+  const highlightedBuildings = page.locator('[data-map-building="true"][aria-pressed="true"]');
+  await exploreWordweave.click();
+  await expect(page.locator('.world-current-project')).toContainText('Wordweave');
+  await expect(highlightedBuildings).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Explore The station', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Explore The station', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.world-current-project').getByRole('button', { name: 'Selected work', exact: true }).click();
+  await exploreWordweave.click();
+  await expect(page.locator('.world-current-project')).toContainText('Wordweave');
+  await expect(highlightedBuildings).toHaveCount(0);
+});
+
+test('portrait shrinks into the name composition and reduced motion shows a static cover', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const hero = page.locator('section[aria-labelledby="town-title"]');
+  const portrait = hero.locator('[data-hero-portrait]');
+  const initial = (await portrait.boundingBox())!;
+  expect(initial.width).toBeGreaterThan(page.viewportSize()!.width * .95);
+  await page.evaluate(() => {
+    const hero = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"]')!;
+    const scene = hero.querySelector<HTMLElement>('[data-portrait-scene]')!;
+    window.scrollTo({ top: hero.offsetHeight - scene.offsetHeight, behavior: 'instant' });
+  });
+  await expect.poll(async () => (await portrait.boundingBox())!.width).toBeLessThan(initial.width * .8);
+  await expect(hero.getByRole('heading', { name: 'Yidan Shao' })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toBeInViewport();
+  await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  expect((await hero.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await expect(hero.getByRole('heading', { name: 'Yidan Shao' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

@@ -1,63 +1,66 @@
-.cover { position: relative; isolation: isolate; width: 100%; height: min(920px, calc(100svh - 80px)); min-height: 480px; color: #fff; overflow: hidden; }
-.photograph { position: absolute; inset: 0; z-index: -2; }
-.photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
-.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #13211dea, #13211d00 58%), linear-gradient(90deg, #13211d59, #13211d00 52%); pointer-events: none; }
-.availability { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); padding: 9px 18px; border: 1px solid #ffffff70; border-radius: 40px; background: #f3f5efed; color: #243c31; font-size: 13px; line-height: 1.4; text-align: center; }
-.roleCard, .educationCard { position: absolute; display: flex; flex-direction: column; gap: 3px; padding: 15px 23px; border-radius: 13px; }
-.roleCard { top: 20%; left: 7%; rotate: -6deg; background: #29553e; color: #fff; }
-.educationCard { top: 36%; left: 10%; rotate: 5deg; background: #fbfcf8; color: #253a30; }
-.roleCard span, .educationCard span { font-family: var(--editorial-serif), Georgia, serif; font-size: 27px; line-height: 1.1; }
-.roleCard small, .educationCard small { font-size: 12px; line-height: 1.5; }
-.languageCard { position: absolute; right: 5%; bottom: 27%; padding: 9px 15px; border: 1px solid #ffffffa1; border-radius: 30px; background: #23392ee8; color: #fff; font-size: 12px; rotate: -4deg; }
-.identity { position: absolute; bottom: 87px; left: max(5vw, calc((100vw - 1280px) / 2)); }
-.identity h1 { margin: 0; font-family: var(--handwritten), cursive; font-size: clamp(84px, 10.5vw, 160px); font-weight: 400; letter-spacing: -.045em; line-height: .95; color: #fff6e9; }
-.identity > p { margin: 14px 0 0 6px; font-size: clamp(18px, 1.9vw, 25px); line-height: 1.3; }
-.actions { display: flex; align-items: center; gap: 12px; margin: 22px 0 0 6px; }
-.actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 23px; border: 1px solid #ffffffb3; border-radius: 30px; background: #f9faf5; color: #253d31; font-size: 14px; line-height: 1.4; }
-.actions a:first-child { background: #29553e; color: #fff; border-color: #86a693; }
-.actions a:hover { background: #e3eadd; color: #193b2b; }
-.skills { position: absolute; inset: auto 5% 20px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 13px; border-top: 1px solid #ffffff42; font-size: 13px; }
+.cover { --portrait-progress: 0; --header-height: 80px; --scene-height: calc(100svh - 80px); --portrait-width: min(38vw, calc((var(--scene-height) - 200px) * .8)); --portrait-height: calc(var(--scene-height) - 200px); height: calc(var(--scene-height) + 44svh); position: relative; }
+.scene { height: var(--scene-height); min-height: 480px; position: sticky; top: var(--header-height); overflow: hidden; isolation: isolate; background: #eff2ec; }
+.scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(#2b614526 .8px, transparent .9px); background-size: 21px 21px; opacity: var(--portrait-progress); pointer-events: none; }
+.nameBackdrop { position: absolute; inset: 25% -20% auto; z-index: -1; font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(80px, 14vw, 220px); line-height: 1.12; letter-spacing: -.04em; white-space: nowrap; color: #1c2d24; opacity: var(--portrait-progress); transform: translateX(calc(var(--portrait-progress) * -2vw)); }
+.nameBackdrop > div:nth-child(2) { margin-left: -16%; }
+.nameBackdrop span { color: transparent; -webkit-text-stroke: 1px #263e30; }
+.photograph { position: absolute; top: calc(var(--portrait-progress) * 85px); left: 50%; transform: translateX(-50%); width: calc(100% - (100% - var(--portrait-width)) * var(--portrait-progress)); height: calc(100% - (100% - var(--portrait-height)) * var(--portrait-progress)); overflow: hidden; border-radius: calc(24px * var(--portrait-progress)); }
+.photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 79% 43%; transform: scale(calc(1.65 - .65 * var(--portrait-progress))) translateX(calc(-9% * (1 - var(--portrait-progress)))); transform-origin: 75% 42%; }
+.photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
+.availability { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); width: max-content; padding: 9px 18px; border: 1px solid #2844324d; border-radius: 40px; background: #f3f5efc9; color: #243c31; backdrop-filter: blur(10px); font-size: 13px; line-height: 1.4; text-align: center; }
+.roleCard, .educationCard { position: absolute; display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; opacity: calc(1 - var(--portrait-progress)); }
+.roleCard { top: 22%; left: 7%; rotate: -6deg; background: #29553e; color: #fff; }
+.educationCard { top: 42%; right: 5%; rotate: 5deg; background: #fbfcf8; color: #253a30; }
+.roleCard span, .educationCard span { font-family: var(--editorial-serif), Georgia, serif; font-size: 26px; line-height: 1.1; }
+.roleCard small, .educationCard small { font-size: 12px; }
+.languageCard { position: absolute; right: 7%; bottom: 27%; padding: 8px 16px; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392e99; color: #fff; font-size: 13px; rotate: -5deg; opacity: calc(1 - var(--portrait-progress)); }
+.identity { position: absolute; top: 60%; left: 50%; width: max-content; max-width: 94%; transform: translate(-50%, -20%); text-align: center; pointer-events: none; }
+.identity h1 { font-family: var(--handwritten), cursive; font-size: clamp(80px, 10vw, 144px); font-weight: 400; line-height: .9; letter-spacing: -.04em; color: #fff8ee; text-shadow: 0 2px 20px #152d2538; }
+.identity > p { margin-top: 16px; font-size: clamp(17px, 1.7vw, 24px); color: #fff; text-shadow: 0 1px 8px #102c24b3; }
+.cover[data-framed='true'] .identity h1 { color: #265a3e; text-shadow: 0 1px 2px #ffffff99; }
+.cover[data-framed='true'] .identity > p { color: #173b29; background: #f3f5eef2; border-radius: 5px; width: max-content; max-width: 100%; padding: 4px 10px; margin-inline: auto; font-size: 17px; text-shadow: none; }
+.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px; border: 1px solid #49654e52; border-radius: 40px; background: #eef2eac9; backdrop-filter: blur(12px); }
+.actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 24px; border: 1px solid #29453277; border-radius: 30px; color: #203d2b; font-size: 14px; white-space: nowrap; }
+.actions a:first-child { background: #29553e; color: #fff; border-color: #29553e; }
+.actions a:hover { background: #d5e3d4; color: #193b2b; }
+.skills { position: absolute; inset: auto 5% 14px; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 12px; color: #fff; text-shadow: 0 1px 8px #173224; }
+.cover[data-framed='true'] .skills { color: #304c3b; text-shadow: none; }
 .skills ul { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; margin: 0; list-style: none; }
 .skills > a { white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
-.cover a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-@media (min-width: 801px) and (max-height: 650px) {
-  .cover { min-height: 0; }
-  .identity { bottom: 75px; }
-  .identity h1 { font-size: 94px; }
-  .identity > p { margin-top: 8px; font-size: 19px; }
-  .actions { margin-top: 12px; }
-  .roleCard, .educationCard { padding: 10px 18px; }
-  .roleCard span, .educationCard span { font-size: 23px; }
-}
+.cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
 @media (max-width: 800px) {
-  .cover { height: min(880px, calc(100svh - 148px)); min-height: 570px; }
-  .photograph img { object-position: 85% 50%; }
-  .identity { left: 24px; bottom: 96px; }
-  .identity h1 { font-size: clamp(80px, 15vw, 130px); }
-  .roleCard { top: 16%; left: 4%; }
-  .educationCard { top: 12%; left: auto; right: 4%; }
-  .languageCard { display: none; }
-  .skills { inset-inline: 24px; }
+ .cover { --header-height: 112px; --scene-height: calc(100svh - 112px); --portrait-width: min(65vw, 420px); --portrait-height: calc(var(--scene-height) - 200px); }
+ .roleCard { top: 23%; left: 4%; padding: 10px 14px; }
+ .educationCard { top: 36%; right: 4%; padding: 10px 14px; }
+ .roleCard span, .educationCard span { font-size: 22px; }
+ .nameBackdrop { font-size: 22vw; }
+ .skills { inset-inline: 24px; }
 }
 @media (max-width: 520px) {
-  .cover { height: max(570px, calc(100svh - 148px)); }
-  .photograph img { object-position: 79% 50%; }
-  .availability { top: 15px; width: max-content; font-size: 11px; padding: 7px 13px; }
-  .roleCard, .educationCard { top: 65px; padding: 9px 12px; border-radius: 9px; }
-  .roleCard { left: 15px; rotate: -4deg; }
-  .educationCard { right: 15px; rotate: 4deg; }
-  .roleCard span, .educationCard span { font-size: 19px; }
-  .roleCard small, .educationCard small { font-size: 10px; }
-  .identity { left: 21px; bottom: 106px; }
-  .identity h1 { font-size: 81px; }
-  .identity > p { margin: 10px 0 0; font-size: 18px; }
-  .actions { margin: 17px 0 0; gap: 9px; }
-  .actions a { padding: 10px 19px; }
-  .skills { align-items: flex-end; gap: 10px; font-size: 12px; }
-  .skills ul { gap: 7px 16px; max-width: 240px; }
+ .cover { --scene-height: max(620px, calc(100svh - 112px)); --portrait-width: 76vw; --portrait-height: calc(var(--scene-height) - 220px); }
+ .photograph img { object-position: 80% 45%; transform: none; }
+ .availability { top: 14px; padding: 8px 11px; font-size: 11px; }
+ .roleCard { top: 12%; left: 14px; }
+ .educationCard { top: 29%; right: 13px; }
+ .roleCard span, .educationCard span { font-size: 18px; }
+ .roleCard small, .educationCard small { font-size: 10px; }
+ .languageCard { display: none; }
+ .identity { top: 61%; }
+ .identity h1 { font-size: 80px; }
+ .identity > p { font-size: 16px; }
+ .actions { bottom: 76px; }
+ .actions a { padding: 10px 19px; font-size: 13px; }
+ .skills { inset: auto 22px 14px; align-items: end; font-size: 11px; }
+ .skills ul { gap: 7px 14px; max-width: 230px; }
+ .nameBackdrop { top: 30%; font-size: 28vw; line-height: 1.4; }
 }
-@media (max-width: 360px) {
-  .roleCard span, .educationCard span { font-size: 17px; }
-  .roleCard small, .educationCard small { font-size: 9px; }
-  .identity h1 { font-size: 72px; }
+@media (prefers-reduced-motion: reduce) { .cover { --portrait-progress: 1; height: var(--scene-height); } .scene { position: relative; top: 0; } }
+
+.cover[data-framed='true'] .roleCard, .cover[data-framed='true'] .educationCard, .cover[data-framed='true'] .languageCard { visibility: hidden; }
+
+@media (min-width: 801px) and (max-height: 760px) { .identity { top: 54%; } .identity h1 { font-size: clamp(72px, 8vw, 104px); } .identity > p { margin-top: 10px; } }
+@media (max-width: 520px) {
+ .roleCard, .educationCard { top: 9%; max-width: calc(50% - 22px); padding: 9px 12px; }
+ .roleCard span, .educationCard span { font-size: 16px; }
+ .educationCard { right: 14px; }
 }

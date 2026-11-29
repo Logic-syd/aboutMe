@@ -15,6 +15,15 @@
 }
 .intro { grid-area: intro; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; }
 .townSection.standalone { display: block; width: min(100%, calc((100svh - 280px) / .62 + 2px)); max-width: 1000px; padding: 0; margin-inline: auto; }
+.townSection.embedded { width: 100%; max-width: none; height: 100%; }
+.embedded .gameWindow { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; background: linear-gradient(#bfd9e1 0 50%, #dce8ce 50% 100%); }
+.embedded .map { width: min(100%, calc(var(--scene-height) / .62)); flex-shrink: 0; }
+.embedded .windowBar { position: absolute; top: 6px; right: 6px; z-index: 5; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.embedded .windowBar > span { display: none; }
+.embedded .windowBar button { min-height: 44px; background: #f6f9edcf; }
+.embedded .mapBadge { display: none; }
+.embedded .locationNav { display: none; }
+.connectionsLink { min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--primary); text-align: left; text-decoration: underline; font: inherit; cursor: pointer; }
 .identityText { min-width: 0; }
 .portraitColumn { grid-area: portrait; min-width: 0; max-width: 340px; }
 .portraitFrame { position: relative; width: min(100%, var(--portrait-width)); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 16px; }
@@ -221,4 +230,9 @@
   .gameWindow, .preview, .previewSheet .preview { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f1f6ed; }
   .previewSheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .windowBar, .locationNav { background: #eef4e9; }
+}
+@media (max-width: 800px) {
+ .embedded .gameWindow { flex-direction: column; justify-content: flex-end; }
+ .embedded .map { width: 100%; }
+ .embedded .locationNav { display: grid; width: 100%; background: #e7eedd; flex-shrink: 0; }
 }

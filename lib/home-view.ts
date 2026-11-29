@@ -7,6 +7,8 @@ export type ExplorerView = {
   motion: boolean;
   zoom: number;
   loaded: boolean;
+  worldView?: 'town' | 'connections';
+  showCatalog?: boolean;
   catalogScroll: number;
   directions: [number, FocusSide][];
 };

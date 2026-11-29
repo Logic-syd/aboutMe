@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { ProjectListLink } from '@/components/project-drawer';
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 
 const baseSections = [
   { id: 'work', label: 'Projects', text: 'Projects', short: 'Projects' },
   { id: 'about', label: 'About', text: 'About', short: 'About' },
-  { id: 'career-history', label: 'Experience', text: 'Experience', short: 'Experience' },
-  { id: 'experience', label: 'Places', text: 'Places', short: 'Places' },
+  { id: 'contact', label: 'Contact', text: 'Contact', short: 'Contact' },
 ];
-const homeSections = [...baseSections.slice(0, 3), { id: 'skills', label: 'Skills', text: 'Skills', short: 'Skills' }, { id: 'gallery', label: 'Gallery', text: 'Gallery', short: 'Gallery' }, baseSections[3]];
+const homeSections = baseSections;
 
 export function SectionNavigation({ detail, sidebar }: { detail: boolean; sidebar: boolean }) {
+  const { t } = usePortfolioLanguage();
   const sections = detail ? baseSections : homeSections;
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
@@ -30,5 +31,5 @@ export function SectionNavigation({ detail, sidebar }: { detail: boolean; sideba
   }, [detail, sidebar, sections]);
   return <div className="nav-sections">{sections.map(section => detail && section.id === 'work'
     ? <ProjectListLink key={section.id} label={section.label}><span className="nav-full-label">{section.text}</span><span className="nav-short-label" aria-hidden="true">{section.short}</span></ProjectListLink>
-    : <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={section.label} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{section.text}</span><span className="nav-short-label" aria-hidden="true">{section.short}</span></a>)}</div>;
+    : <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{t(section.short)}</span></a>)}</div>;
 }

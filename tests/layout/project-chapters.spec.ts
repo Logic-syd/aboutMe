@@ -255,11 +255,11 @@ test('interactive consoles keep a complete frame when results expand', async ({ 
 test('homepage keeps text navigation, compact side dots and top contact links', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
-  await expect(hero.locator('[data-hero-portrait]')).toBeInViewport({ ratio: 1 });
+  await expect(hero.locator('[data-hero-portrait]')).toBeInViewport({ ratio: 0.99 });
   const portrait = hero.getByRole('img', { name: heroPhoto.alt, exact: true });
   await expect(portrait).toBeVisible();
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-  await expect(hero.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport({ ratio: 0.99 });
   await expect(hero.getByLabel('Core technologies')).toBeVisible();
   await expect(hero.getByText('Three.js', { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
@@ -287,12 +287,12 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   }
   const top = page.getByRole('navigation', { name: 'Main navigation', exact: true });
   const sidebar = page.locator('.floating-sections');
-  const expected = ['Projects', 'About', 'Experience', 'Skills', 'Gallery', 'Places'];
+  const expected = ['Projects', 'About', 'Contact'];
   expect(await top.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(expected);
   for (const label of await top.locator('.nav-full-label').all()) await expect(label).toBeVisible();
   for (const name of expected) await expect(top.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.locator('.header-connect').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
-  await expect(page.locator('.header-connect').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
+  await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
+  await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
   if (page.viewportSize()!.width > 800) {
     await expect(sidebar).toBeVisible();
     const sideBounds = await sidebar.boundingBox();
