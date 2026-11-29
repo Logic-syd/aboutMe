@@ -29,25 +29,50 @@ test('life photographs belong to their stories and still open the original', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('city memories and the optional map stay together inside About', async ({ page }) => {
+test('the visible city map, selector and personal stories stay in sync inside About', async ({ page }) => {
   await page.goto('/#experience');
   const cities = page.locator('#about .life-cities');
   const map = cities.locator('#life-city-map');
-  await expect(map).toBeHidden();
-  await cities.locator('.career-location-picker').getByRole('button', { name: /Berlin/ }).click();
+  const overview = map.getByRole('region', { name: 'Interactive illustrated map of places Yidan has lived and worked', exact: true });
+  const picker = cities.locator('.career-location-picker');
+  const berlin = picker.getByRole('button', { name: /Berlin/ });
+  const westLake = picker.getByRole('button', { name: /West Lake/ });
+  const berlinMarker = overview.getByRole('button', { name: 'Berlin — Wedding · Germany', exact: true });
+  const westLakeMarker = overview.getByRole('button', { name: 'West Lake — Hangzhou · Zhejiang', exact: true });
+  await expect(map).toBeVisible();
+  await expect(overview).toBeVisible();
+  await expect(cities.getByRole('button', { name: /^(Open the map|Close map)$/ })).toHaveCount(0);
+  await overview.scrollIntoViewIfNeeded();
+  await expect(berlinMarker).toBeVisible();
+
+  // Choosing a city updates the map and keeps its existing life story intact.
+  await berlin.click();
+  await expect(berlin).toHaveAttribute('aria-pressed', 'true');
+  await expect(map).toBeVisible();
+  await expect(map.getByRole('region', { name: `Geographic map of ${placeStories.berlin.name}, ${placeStories.berlin.region}`, exact: true })).toBeVisible();
   await expect(cities.locator('.place-life-description')).toHaveText(placeStories.berlin.description);
   await expect(cities.locator('.place-memory')).toHaveText(placeStories.berlin.memory!);
-  await expect(cities.locator('.place-memory-photo img')).toBeVisible();
-  await cities.getByRole('button', { name: 'Open the map', exact: true }).click();
-  await expect(map).toBeVisible();
+  await expect(cities.getByRole('button', { name: 'Open photo: At a Berlinale premiere · Berlin', exact: true })).toBeVisible();
   await expect(map.locator('.place-map-reset')).toBeVisible();
-  await cities.getByRole('button', { name: 'Close map', exact: true }).click();
-  await expect(map).toBeHidden();
+  const source = cities.getByRole('link', { name: 'About this place (opens in a new tab)' });
+  await expect(source).toHaveAttribute('target', '_blank');
+  await expect(source).toHaveAttribute('href', placeStories.berlin.source.url);
+
+  await map.getByRole('button', { name: 'Back to overview', exact: true }).click();
+  await expect(overview).toBeVisible();
+  await expect(berlinMarker).toHaveAttribute('aria-pressed', 'true');
   await expect(cities.locator('.place-life-description')).toHaveText(placeStories.berlin.description);
-  await expect(cities.getByRole('link', { name: 'About this place (opens in a new tab)' })).toHaveAttribute('target', '_blank');
-  await cities.locator('.career-location-picker').getByRole('button', { name: /West Lake/ }).click();
+
+  // The schematic markers are keyboard-operable and drive the same selection.
+  await westLakeMarker.focus();
+  await page.keyboard.press('Enter');
+  await expect(westLake).toHaveAttribute('aria-pressed', 'true');
+  await expect(berlin).toHaveAttribute('aria-pressed', 'false');
+  await expect(map.getByRole('region', { name: `Geographic map of ${placeStories.longshine.name}, ${placeStories.longshine.region}`, exact: true })).toBeVisible();
   await expect(cities.locator('.place-life-description')).toHaveText(placeStories.longshine.description);
   await expect(cities.locator('.place-memory')).toHaveText(placeStories.longshine.memory!);
+  await expect(source).toHaveAttribute('target', '_blank');
+  await expect(source).toHaveAttribute('href', placeStories.longshine.source.url);
   const westLakePhoto = cities.getByRole('button', { name: 'Open photo: By West Lake · Hangzhou', exact: true });
   await westLakePhoto.click();
   const photoDialog = cities.getByRole('dialog');
@@ -56,5 +81,9 @@ test('city memories and the optional map stay together inside About', async ({ p
   await page.keyboard.press('Escape');
   await expect(photoDialog).not.toBeVisible();
   await expect(westLakePhoto).toBeFocused();
+  await map.getByRole('button', { name: 'Back to overview', exact: true }).click();
+  await expect(overview).toBeVisible();
+  await expect(westLakeMarker).toHaveAttribute('aria-pressed', 'true');
+  await expect(cities.locator('.place-life-description')).toHaveText(placeStories.longshine.description);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

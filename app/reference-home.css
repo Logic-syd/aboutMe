@@ -200,26 +200,26 @@
 .reference-home .life-chapter .personal-photo figcaption { font: 12px/1.5 var(--sans); color: var(--muted); margin-top: 10px; }
 .reference-home .life-cities { padding: 38px 0 52px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-subheading { margin-bottom: 24px; }
-.reference-home .life-cities-explorer { position: relative; }
-.reference-home .life-map-toggle { min-height: 44px; float: right; margin-top: -70px; padding: 8px 0; border: 0; background: transparent; font: 13px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .reference-home .life-cities .career-location-picker { gap: 10px; margin: 0 0 28px; }
 .reference-home .life-cities .career-location-picker button { padding: 9px 0; border: 0; border-radius: 0; border-bottom: 1px solid #c3cec1; background: transparent; box-shadow: none; backdrop-filter: none; text-align: left; }
 .reference-home .life-cities .career-location-picker button[aria-pressed='true'] { border-bottom: 2px solid var(--primary); color: var(--primary); background: transparent; box-shadow: none; }
 .reference-home .life-cities .career-location-picker strong { font-size: 16px; }
 .reference-home .life-cities .career-location-picker small { font-size: 11px; }
-.reference-home .life-cities .career-map-panel { display: block; }
+.reference-home .life-cities .career-map-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: clamp(24px, 3vw, 44px); }
+.reference-home .life-cities .career-map-column { min-width: 0; }
+.reference-home .life-cities .career-map-canvas { height: clamp(300px, 40svh, 400px); }
 .reference-home .life-cities .career-selected { padding: 0; max-width: none; }
-.reference-home .life-cities .place-story > h3 { font: 400 clamp(30px, 3.3vw, 44px)/1.15 var(--editorial-serif), Georgia, serif; margin: 10px 0 16px; }
-.reference-home .life-cities .place-life-description { max-width: 820px; font-size: 15px; line-height: 1.8; }
-.reference-home .life-cities .place-memory-chapter { margin-top: 22px; }
-.reference-home .life-cities .place-memory-chapter.has-photo { grid-template-columns: minmax(0, 1fr) 190px; align-items: center; gap: 8%; }
-.reference-home .life-cities .place-memory { max-width: 820px; font-size: 18px; line-height: 1.7; border-color: #b88d9e; }
-.reference-home .life-cities .place-memory-photo { width: 190px; }
+.reference-home .life-cities .place-story > h3 { font: 400 clamp(30px, 3vw, 40px)/1.15 var(--editorial-serif), Georgia, serif; margin: 10px 0 18px; }
+.reference-home .life-cities #place-story-chapter { display: flow-root; }
+.reference-home .life-cities .place-life-description { margin-top: 0; font-size: 15px; line-height: 1.7; }
+.reference-home .life-cities .place-memory-chapter { margin-top: 18px; }
+.reference-home .life-cities .place-memory { margin: 0; font-size: 15px; line-height: 1.7; border-color: #b88d9e; }
+.reference-home .life-cities .place-memory-photo { float: right; width: 160px; margin: 0 0 18px 22px; }
 .reference-home .life-cities .place-memory-photo .personal-photo-trigger { height: auto; }
-.reference-home .life-cities .place-story-links { margin-top: 18px; }
-.reference-home .life-cities .map-note { margin-top: 16px; font-size: 11px; }
-.reference-home .life-cities-explorer:not([data-map-open='true']) .map-note { display: none; }
-.reference-home .life-cities .career-map-visual { margin: 0 0 28px; }
+.reference-home .life-cities .place-story-links { clear: both; margin-top: 18px; }
+.reference-home .life-cities .map-note { margin-top: 10px; padding: 0; font-size: 11px; }
+.reference-home .life-cities .career-map-visual { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); box-shadow: none; backdrop-filter: none; }
+.reference-home .life-cities .map-toolbar { background: transparent; }
 .reference-home .life-outdoors { display: grid; grid-template-columns: .65fr 1.35fr; align-items: center; gap: 8%; padding: 44px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-outdoors h3 { font: 400 clamp(36px, 4.6vw, 62px)/1.1 var(--editorial-serif), Georgia, serif; }
 .reference-home .life-outdoors-copy > p { margin: 18px 0 26px; font-size: 15px; line-height: 1.7; color: var(--muted); }
@@ -244,13 +244,11 @@
  .reference-home .life-introduction-copy .life-lead { font-size: 20px; margin-block: 15px 12px; }
  .reference-home .life-education, .reference-home .life-languages { margin-top: 18px; }
  .reference-home .life-graduation { max-width: 430px; padding-bottom: 70px; }
- .reference-home .life-cities .place-memory-photo { width: 160px; }
- .reference-home .life-cities .place-memory-chapter.has-photo { grid-template-columns: minmax(0, 1fr) 160px; }
- .reference-home .life-cities .place-memory { font-size: 15px; }
  .reference-home .life-tanzania .outside-work-photos { max-width: 500px; margin-left: auto; }
  .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; }
 }
 @media (max-width: 1100px) and (min-width: 801px) {
+ .reference-home .life-cities .place-memory-photo { width: 140px; margin-left: 18px; }
  .reference-home .header-connect { display: none; }
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 1.6fr) 300px; }
 }
@@ -274,11 +272,10 @@
  .reference-home .work-skills .skills-overview { grid-template-columns: 1fr 1fr; }
  .reference-home .life-introduction { display: block; padding-bottom: 40px; }
  .reference-home .life-graduation { max-width: 520px; margin: 30px auto 0; }
- .reference-home .life-map-toggle { float: none; margin: 0 0 12px; }
  .reference-home .life-cities .career-location-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
- .reference-home .life-cities .place-memory-chapter.has-photo { grid-template-columns: minmax(0, 1fr) 160px; gap: 24px; }
- .reference-home .life-cities .place-memory-photo { width: 160px; }
- .reference-home .life-cities .place-memory { font-size: 15px; }
+ .reference-home .life-cities .career-map-panel { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+ .reference-home .life-cities .career-map-canvas { height: clamp(250px, 48vw, 340px); }
+ .reference-home .life-cities .place-memory-photo { width: 140px; }
  .reference-home .life-outdoors { grid-template-columns: 1fr 1.4fr; gap: 24px; }
  .reference-home .life-outdoors h3 { font-size: 38px; }
  .reference-home .life-trail-photo { width: 100%; }
@@ -290,8 +287,7 @@
  .reference-home .world-featured-list { display: block; }
  .reference-home .work-skills .skills-overview { display: block; }
  .reference-home .work-skills .skills-group + .skills-group { margin-top: 20px; }
- .reference-home .life-cities .place-memory-chapter.has-photo { display: block; }
- .reference-home .life-cities .place-memory-photo { width: 190px; margin: 24px 0 0 auto; }
+ .reference-home .life-cities .place-memory-photo { width: 130px; margin-left: 16px; }
  .reference-home .life-outdoors { display: flex; flex-direction: column; align-items: stretch; }
  .reference-home .life-outdoors-copy { display: block; }
  .reference-home .life-outdoors-copy p { margin-bottom: 24px; }

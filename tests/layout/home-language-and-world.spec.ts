@@ -118,6 +118,12 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   }).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
   await hero.getByRole('button', { name: 'Pause motion', exact: true }).click();
+  await expect(hero.getByRole('button', { name: 'Resume motion', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // CSS pause requests settle on the animation timeline before positions freeze.
+  await expect.poll(() => tracks.evaluateAll(elements => elements.length > 0 && elements.every(element => {
+    const animations = element.getAnimations();
+    return animations.length > 0 && animations.every(animation => animation.playState === 'paused' && !animation.pending);
+  }))).toBe(true);
   const paused = await positions();
   await page.evaluate(() => new Promise<void>(resolve => {
     let frames = 0;
