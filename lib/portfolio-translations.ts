@@ -34,6 +34,8 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Jilin University': { de: 'Jilin-Universität', zh: '吉林大学' },
   'View projects': { de: 'Projekte ansehen', zh: '查看项目' },
   'Email me': { de: 'E-Mail schreiben', zh: '给我发邮件' },
+  'Hello from me': { de: 'Ein Hallo von mir', zh: '和你打个招呼' },
+  "I'd love to hear from you. Work, life, or anything on your mind.": { de: 'Ich freue mich, von dir zu hören – über Arbeit, das Leben oder alles, was dich beschäftigt.', zh: '工作、生活，或任何你想聊的事，都欢迎来找我。' },
   'All skills': { de: 'Alle Technologien', zh: '全部技术' },
   'What I make': { de: 'Was ich entwickle', zh: '我做过的东西' },
   'I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.': { de: 'Ich habe über sieben Jahre Erfahrung in der Frontend-Entwicklung, auch mit großen Systemen und hohem Datenverkehr. Bei meinen eigenen Projekten konzentriere ich mich inzwischen auf Fullstack-Entwicklung und KI-Anwendungen.', zh: '我有七年多前端开发经验，参与过大型、高并发系统。现在的个人项目主要关注全栈开发和 AI 应用。' },

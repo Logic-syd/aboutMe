@@ -188,6 +188,8 @@ The About outdoor section also includes the owner-supplied `snowy-river.jpg` (96
 
 The owner-supplied `xixi-wetland.jpg` (2880 × 3840) accompanies the Xixi Wetland story, captioned “Xixi Wetland · Hangzhou” with German and Chinese translations. The complete composition and original file are preserved; the lazy-loaded WebP display copy is 1500 × 2000, and clicking the photo opens the original. The existing Xixi introduction and memory remain unchanged.
 
+Contact uses the owner-supplied `contact-portrait.jpg` (960 × 1280), showing her making a peace sign beside the water. It preserves the complete portrait and unchanged original file, with a lazy-loaded WebP preview and original-image dialog. The invitation welcomes conversation about work, life or any topic; both the invitation and “Hello from me” photo caption are available in English, German and Chinese. No location or date is inferred from this photograph.
+
 Language levels come directly from the owner: Mandarin Chinese (Native), English (C1), German (A2) and Cantonese (B2). `lib/profile.ts` supplies the visible language list and the Person schema's `knowsLanguage` entries. These are self-reported abilities, not certificate claims. The website remains in English; language abilities do not imply translated versions of every page.
 
 The eighth Gallery photograph, `laptop-portrait.jpg` (853 × 1280), is the owner's unchanged image of herself using a sticker-covered laptop. Its caption is “At my laptop”; no employer, project, location or date is inferred. A lazy-loaded WebP display copy retains the full portrait composition, and the photo dialog opens the original.

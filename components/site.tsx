@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { DetailBackLink } from '@/components/detail-back-link';
 import { SectionNavigation } from '@/components/section-navigation';
 import { LanguageSwitcher, Text } from '@/components/portfolio-language';
+import { PhotoViewer } from '@/components/photo-viewer';
+import { contactPhoto } from '@/lib/about';
 
 export function Header({ detail = false, sidebar = false }: { detail?: boolean; sidebar?: boolean }) {
   return <><header className={`site-header shell craft-header ${sidebar ? 'floating-navigation-header' : ''}`}>
@@ -18,10 +20,15 @@ export function Footer({ pixel = false }: { pixel?: boolean } = {}) {
   return <footer className="shell footer"><Link className="wordmark" href="/">ys<span>.</span></Link>{pixel ? <p>Yidan Shao</p> : <a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com</a>}<a href="#top"><Text>Back to top ↑</Text></a></footer>;
 }
 export function Contact() {
-  return <section id="contact" className="contact-section">
+  return <section id="contact" className="contact-section" aria-labelledby="contact-title">
     <div className="shell contact-inner">
-      <div><h2><Text>Contact</Text></h2></div>
-      <div><a className="email-link" href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a><div className="contact-profile-links"><a href="https://linkedin.com/in/yidanshao/">LinkedIn</a><a href="https://github.com/Logic-syd">GitHub</a></div></div>
+      <div className="contact-copy">
+        <h2 id="contact-title"><Text>Contact</Text></h2>
+        <p className="contact-invitation"><Text>{"I'd love to hear from you. Work, life, or anything on your mind."}</Text></p>
+        <a className="email-link" href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+        <div className="contact-profile-links"><a href="https://linkedin.com/in/yidanshao/">LinkedIn</a><a href="https://github.com/Logic-syd">GitHub</a></div>
+      </div>
+      <PhotoViewer photo={contactPhoto} className="contact-photo" sizes="(max-width: 650px) 160px, (max-width: 800px) 180px, 220px" />
     </div>
   </section>;
 }
