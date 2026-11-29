@@ -22,6 +22,10 @@ export const museumPhotos: PersonalPhoto[] = [
   { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind in a museum hall in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'At a museum in Tallinn · A Tenet filming location', shortCaption: 'Tallinn · Tenet', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
   { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture in a museum in Vienna', caption: 'At a museum in Vienna', width: 960, height: 1280, fit: 'contain' },
 ];
+export const travelPhotos: PersonalPhoto[] = [
+  { src: '/images/personal/rome-portrait.jpg', alt: 'Yidan in a green floral dress holding a plush toy in front of a columned stone building in Rome', caption: 'Rome', width: 959, height: 1280, fit: 'contain' },
+  { src: '/images/personal/prague-kafka-bookshop.jpg', alt: 'Yidan in a pale pink jacket reading a book beside wooden bookshelves at the Kafka bookshop in Prague', caption: 'Kafka bookshop · Prague', shortCaption: 'Kafka bookshop, Prague', width: 960, height: 1280, fit: 'contain' },
+];
 export const personalPhotos: PersonalPhoto[] = [
   { src: '/images/personal/graduation-portrait.jpg', alt: 'Graduation portrait at Jilin University', caption: 'Graduation day · Jilin University', shortCaption: 'Jilin University', width: 1280, height: 960, position: '65% 50%', previewCrop: { x: 360, y: 0, width: 720, height: 960 } },
   { src: '/images/personal/graduation-classmates.jpg', alt: 'Graduation celebration with classmates', caption: 'Graduation with classmates', shortCaption: 'With classmates', width: 1280, height: 960, position: '40% 60%', previewCrop: { x: 160, y: 0, width: 720, height: 960 } },

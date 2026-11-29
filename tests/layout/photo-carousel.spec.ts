@@ -10,8 +10,11 @@ test('life photographs belong to their stories and still open the original', asy
   const outsideWork = about.locator('.life-outside-work');
   const track = outsideWork.getByRole('region', { name: 'Outside work photos', exact: true });
   await expect(track).toHaveAttribute('data-life-photo-track');
-  await expect(track.locator('.personal-photo')).toHaveCount(5);
+  await expect(track.locator('.personal-photo')).toHaveCount(7);
   await expect(track.getByRole('button', { name: 'Open photo: By a snowy river', exact: true })).toHaveCount(1);
+  await expect(track.getByRole('button', { name: 'Open photo: Rome', exact: true })).toHaveCount(1);
+  const pragueTrigger = track.getByRole('button', { name: 'Open photo: Kafka bookshop · Prague', exact: true });
+  await expect(pragueTrigger).toHaveCount(1);
   const previous = outsideWork.getByRole('button', { name: 'Previous photos', exact: true });
   const next = outsideWork.getByRole('button', { name: 'Next photos', exact: true });
   await expect(previous).toBeDisabled();
@@ -88,6 +91,18 @@ test('life photographs belong to their stories and still open the original', asy
   await page.keyboard.press('Escape');
   await expect(museumDialog).not.toBeVisible();
   await expect(museumTrigger).toBeFocused();
+
+  await pragueTrigger.click();
+  const pragueDialog = track.getByRole('dialog', { name: 'Kafka bookshop · Prague', exact: true });
+  await expect(pragueDialog).toBeVisible();
+  const pragueOriginal = pragueDialog.locator('img');
+  await expect(pragueOriginal).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fprague-kafka-bookshop.jpg/);
+  await expect(pragueOriginal).toHaveAttribute('width', '960');
+  await expect(pragueOriginal).toHaveAttribute('height', '1280');
+  await expect.poll(() => pragueOriginal.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(pragueDialog).not.toBeVisible();
+  await expect(pragueTrigger).toBeFocused();
 
   const photo = about.locator('.life-graduation-friends');
   const trigger = photo.getByRole('button', { name: /^Open photo:/ });
