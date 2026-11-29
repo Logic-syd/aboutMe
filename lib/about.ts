@@ -15,6 +15,7 @@ export const outdoorPhotos: PersonalPhoto[] = [
   { src: '/images/personal/snowy-lake.jpg', alt: 'Yidan at a table beside a lake, with snow-covered hills behind her', caption: 'By a snowy mountain lake', width: 1280, height: 960, fit: 'contain' },
   { src: '/images/personal/snowy-trail.jpg', alt: 'Yidan holding a plush toy on a sunny, snowy hillside', caption: 'Sunshine in the snow', width: 960, height: 1280, fit: 'contain' },
   { src: '/images/personal/evening-portrait.jpg', alt: 'Yidan beside illuminated stone arches at night', caption: 'After dark', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow', caption: 'By a snowy river', width: 960, height: 1280, fit: 'contain' },
 ];
 export const personalPhotos: PersonalPhoto[] = [
   { src: '/images/personal/graduation-portrait.jpg', alt: 'Graduation portrait at Jilin University', caption: 'Graduation day · Jilin University', shortCaption: 'Jilin University', width: 1280, height: 960, position: '65% 50%' },
@@ -31,6 +32,7 @@ export const workPhotos: Record<string, PersonalPhoto> = {
 export const cityPhotos: Record<string, PersonalPhoto> = {
   sungrow: { src: '/images/personal/allianz-matchday.jpg', alt: 'Watching football at Allianz Arena in Munich', caption: 'Match day · Allianz Arena', shortCaption: 'Allianz Arena', width: 959, height: 1280, position: '63% 35%' },
   berlin: { src: '/images/personal/berlinale-red-carpet.jpg', alt: 'Yidan on the red carpet in front of the blue Berlinale festival backdrop', caption: 'At a Berlinale premiere · Berlin', shortCaption: 'Berlinale · cropped view', width: 959, height: 1280, previewCrop: { x: 260, y: 380, width: 600, height: 900 } },
+  longshine: { src: '/images/personal/west-lake-portrait.jpg', alt: 'Yidan beside West Lake in Hangzhou', caption: 'By West Lake · Hangzhou', width: 1280, height: 1280, fit: 'contain' },
 };
 
 export const coursework: string[] = ['Data Structures & Algorithms', 'Operating Systems', 'Databases', 'Computer Networks', 'Software Engineering'];

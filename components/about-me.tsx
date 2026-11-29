@@ -22,7 +22,7 @@ export function AboutMe() {
     </div>
     <section id="experience" className="life-cities" aria-labelledby="life-cities-title"><div className="life-subheading"><h3 id="life-cities-title">{t('Cities I’ve called home')}</h3></div><CareerMap storyFirst /></section>
     <section className="life-outdoors" aria-labelledby="life-outdoors-title">
-      <div className="life-outdoors-copy"><h3 id="life-outdoors-title">{t('Outside the city')}</h3><p>{t('Mountains, a lake, and a pause along the way.')}</p><PhotoViewer photo={outdoorPhotos[1]} className="life-trail-photo" sizes="(max-width: 800px) 140px, 180px" /></div>
+      <div className="life-outdoors-copy"><h3 id="life-outdoors-title">{t('Outside the city')}</h3><p>{t('Mountains, a lake, and a pause along the way.')}</p><div className="life-trail-photos">{[outdoorPhotos[1], outdoorPhotos[3]].map(photo => <PhotoViewer key={photo.src} photo={photo} className="life-trail-photo" sizes="(max-width: 520px) calc((100vw - 64px) / 2), (max-width: 800px) 140px, 180px" />)}</div></div>
       <PhotoViewer photo={outdoorPhotos[0]} className="life-lake-photo" sizes="(max-width: 800px) calc(100vw - 48px), 720px" />
     </section>
     <section className="about-outside-work life-tanzania" aria-labelledby="kilimanjaro-title">

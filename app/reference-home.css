@@ -223,7 +223,8 @@
 .reference-home .life-outdoors { display: grid; grid-template-columns: .65fr 1.35fr; align-items: center; gap: 8%; padding: 44px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-outdoors h3 { font: 400 clamp(36px, 4.6vw, 62px)/1.1 var(--editorial-serif), Georgia, serif; }
 .reference-home .life-outdoors-copy > p { margin: 18px 0 26px; font-size: 15px; line-height: 1.7; color: var(--muted); }
-.reference-home .life-trail-photo { width: min(62%, 180px); }
+.reference-home .life-trail-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 376px; }
+.reference-home .life-trail-photo { width: 100%; }
 .reference-home .life-lake-photo { width: min(100%, calc(60svh * 1.333)); margin-left: auto; }
 .reference-home .life-tanzania { display: grid; grid-template-columns: .8fr 1.2fr; gap: 6%; align-items: center; padding: 44px 0 12px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-tanzania .outside-work-story { border: 0; padding: 0; }
@@ -280,7 +281,7 @@
  .reference-home .life-cities .place-memory { font-size: 15px; }
  .reference-home .life-outdoors { grid-template-columns: 1fr 1.4fr; gap: 24px; }
  .reference-home .life-outdoors h3 { font-size: 38px; }
- .reference-home .life-trail-photo { width: 140px; max-width: 100%; }
+ .reference-home .life-trail-photo { width: 100%; }
  .reference-home .life-tanzania { display: block; }
  .reference-home .life-tanzania .outside-work-photos { margin-top: 28px; }
 }
@@ -292,9 +293,9 @@
  .reference-home .life-cities .place-memory-chapter.has-photo { display: block; }
  .reference-home .life-cities .place-memory-photo { width: 190px; margin: 24px 0 0 auto; }
  .reference-home .life-outdoors { display: flex; flex-direction: column; align-items: stretch; }
- .reference-home .life-outdoors-copy { display: grid; grid-template-columns: 1fr 120px; column-gap: 20px; align-items: start; }
- .reference-home .life-outdoors-copy p { grid-column: 1; margin-bottom: 0; }
- .reference-home .life-trail-photo { grid-column: 2; grid-row: 1 / span 2; width: 120px; }
+ .reference-home .life-outdoors-copy { display: block; }
+ .reference-home .life-outdoors-copy p { margin-bottom: 24px; }
+ .reference-home .life-trail-photos { max-width: none; }
  .reference-home .life-lake-photo { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .reference-home .world-viewport { scroll-behavior: auto; } }
