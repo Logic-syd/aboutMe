@@ -266,22 +266,9 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
   await expect(page.getByText('I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.', { exact: true })).toBeVisible();
-  const workBuilding = page.getByRole('button', { name: 'Explore Commercial work', exact: true });
-  await workBuilding.click();
-  const preview = page.getByRole(page.viewportSize()!.width <= 800 ? 'dialog' : 'region', { name: 'Commercial projects.', exact: true });
-  await expect(preview).toBeVisible();
-  await expect(preview.locator('a[href^="/projects/"]')).toHaveCount(4);
-  await expect(preview.getByRole('link').last()).toHaveText('More projects');
-  await expect(preview.getByRole('link').last()).toHaveAttribute('href', '#work-projects');
-  for (const link of await preview.getByRole('link').all()) {
-    expect(await link.evaluate(element => {
-      const bounds = element.getBoundingClientRect();
-      return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight;
-    }), 'All four cases and the More projects action remain inside the viewport').toBe(true);
-  }
-  await page.keyboard.press('Escape');
-  await expect(preview).toHaveCount(0);
-  await expect(workBuilding).toBeFocused();
+  const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('link', { name: 'All projects', exact: true }));
+  await expect(workBuilding).toHaveAttribute('href', '/projects');
+  await expect(page.locator('.world-featured-list a[href^="/projects#"]')).toHaveCount(8);
   if (page.viewportSize()!.width > 800) {
     expect(await hero.evaluate(element => element.getBoundingClientRect().height), 'Portrait introduction fits one screen').toBeLessThanOrEqual(page.viewportSize()!.height);
     const town = page.locator('[data-town-frame]');
@@ -308,8 +295,7 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await expect(top.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'location');
   } else {
     await expect(sidebar).toBeHidden();
-    await top.getByRole('link', { name: 'Projects', exact: true }).click();
-    await expect(page).toHaveURL(/#work$/);
+    await expect(top.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects');
   }
   for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'life-outside-work', 'About']]) {
     await top.getByRole('link', { name: label, exact: true }).click();

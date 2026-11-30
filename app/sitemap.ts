@@ -3,5 +3,5 @@ import { siteUrl } from '@/lib/profile';
 import { projects } from '@/lib/projects';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${siteUrl}/` }, ...projects.map(project => ({ url: `${siteUrl}/projects/${project.slug}` }))];
+  return [{ url: `${siteUrl}/` }, { url: `${siteUrl}/projects` }, ...projects.map(project => ({ url: `${siteUrl}/projects/${project.slug}` }))];
 }

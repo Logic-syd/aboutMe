@@ -69,56 +69,15 @@ test('English, German and Chinese change the homepage and persist after reload',
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('the town and constellation share the selected project without resetting the camera', async ({ page }) => {
-  await page.goto('/#work');
-  await page.getByRole('button', { name: 'Explore The station', exact: true }).click();
-  const preview = page.getByRole(page.viewportSize()!.width <= 800 ? 'dialog' : 'region', { name: 'Catch That Train!', exact: true });
-  await expect(preview).toBeVisible();
-  await preview.getByRole('button', { name: 'See connections', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Connections', exact: true })).toBeFocused();
-  const stage = page.locator('#world-connections');
-  await expect(stage).toBeVisible();
-  await expect(stage.locator('[data-node-id="catch-that-train"]')).toBeVisible();
-  const row = page.locator('.graph-project-entry').filter({ has: page.locator('a[href="/projects/catch-that-train"]') });
-  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
-  await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
-  const camera = await stage.locator('[data-node-id="catch-that-train"]').boundingBox();
-  await page.getByRole('tab', { name: 'Town', exact: true }).click();
-  await expect(stage).toBeHidden();
-  await expect(page.locator('.world-current-project')).toContainText('Catch That Train!');
-  await page.getByRole('tab', { name: 'Connections', exact: true }).click();
-  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
-  await expect(stage.locator('canvas')).toHaveCount(1);
-  await expect.poll(async () => {
-    const current = await stage.locator('[data-node-id="catch-that-train"]').boundingBox();
-    return Math.abs(current!.width - camera!.width);
-  }).toBeLessThan(2);
-  // The directory can also be opened beside the town; Back should restore that choice.
-  await page.getByRole('tab', { name: 'Town', exact: true }).click();
-  await page.getByRole('button', { name: /^All projects/ }).click();
-  await row.locator('a.graph-project-case-link').click();
-  await expect(page).toHaveURL('/projects/catch-that-train');
-  await page.goBack();
-  await expect(page.getByRole('tab', { name: 'Town', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#world-project-directory')).toBeVisible();
-  await expect(row.locator(':scope > button')).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('projects without a town building do not highlight an unrelated building', async ({ page }) => {
-  await page.goto('/#work');
-  const exploreWordweave = page.getByRole('button', { name: 'Explore Language learning with AI', exact: true });
-  const highlightedBuildings = page.locator('[data-map-building="true"][aria-pressed="true"]');
-  await exploreWordweave.click();
-  await expect(page.locator('.world-current-project')).toContainText('Wordweave');
-  await expect(highlightedBuildings).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Explore The station', exact: true }).click();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Explore The station', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('.world-current-project').getByRole('button', { name: 'Selected work', exact: true }).click();
-  await exploreWordweave.click();
-  await expect(page.locator('.world-current-project')).toContainText('Wordweave');
-  await expect(highlightedBuildings).toHaveCount(0);
+test('Projects navigation opens the new page while section navigation stays on the homepage', async ({ page }) => {
+  await page.goto('/');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true });
+  await expect(navigation.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects');
+  await expect(navigation.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '#about');
+  await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
+  await page.locator('.world-featured-list').getByRole('link', { name: 'Explore Language learning with AI', exact: true }).click();
+  await expect(page).toHaveURL('/projects#wordweave');
+  await expect(page.locator('#reader-wordweave')).toBeVisible();
 });
 
 test('portrait shrinks, name rows scroll in opposite directions and reduced motion stays static', async ({ page }) => {

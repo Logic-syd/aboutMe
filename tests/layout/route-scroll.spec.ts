@@ -9,7 +9,7 @@ async function expectHomepageTop(page: Page, url: string) {
   await expect(page.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport();
 }
 
-test('project selection stays local and consecutive homepage refreshes start at the top', async ({ page }) => {
+test('homepage section reading stays local and consecutive homepage refreshes start at the top', async ({ page }) => {
   await page.addInitScript(() => {
     if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type !== 'reload') return;
     const positions: number[] = [];
@@ -17,11 +17,8 @@ test('project selection stays local and consecutive homepage refreshes start at 
     window.addEventListener('scroll', () => positions.push(window.scrollY), { passive: true });
   });
   await page.goto('/?source=refresh-check');
-  await page.getByRole('tab', { name: 'Connections', exact: true }).click();
-  await page.getByRole('tab', { name: /^Personal / }).click();
-  const project = page.locator('#personal-projects .graph-project-entry > button').first();
-  await project.click();
-  await expect(project).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#career-history').scrollIntoViewIfNeeded();
+  await page.locator('[aria-controls=career-experience-fingard]').click();
   await expect(page).toHaveURL('/?source=refresh-check');
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
@@ -34,8 +31,8 @@ test('project selection stays local and consecutive homepage refreshes start at 
 });
 
 test('homepage refresh clears a previous catalog anchor but explicit section links still work', async ({ page }) => {
-  await page.goto('/?source=shared#personal-projects');
-  await expect(page.getByRole('tab', { name: /^Personal / })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/?source=shared#work');
+  await expect(page.locator('#work-title')).toBeInViewport();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
   for (let refresh = 0; refresh < 2; refresh++) {

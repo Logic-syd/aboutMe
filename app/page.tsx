@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { Mrs_Saint_Delafield, Instrument_Sans, Instrument_Serif } from 'next/font/google';
 import './reference-home.css';
 import { displayImage } from '@/lib/image-assets';
-import { ProjectShowcase } from '@/components/project-showcase';
+import { HomeProjectTown } from '@/components/home-project-town';
 import { ProjectLinks } from '@/components/project-links';
 import { projects } from '@/lib/projects';
 import { languages, profileDescription, siteUrl, technologyGroups } from '@/lib/profile';
@@ -69,7 +69,7 @@ export default function Home() {
       <section id="work" className="shell work-section unified-work" aria-labelledby="work-title">
         <div className="world-heading"><div><p className="world-section-label"><Text>What I make</Text></p><h2 id="work-title"><Text>Projects</Text></h2></div><p><Text>I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.</Text></p></div>
         <div id="project-explorer">
-        <ProjectShowcase featured={featuredProjects}>
+        <HomeProjectTown featured={featuredProjects}>
         {[
           { kind: 'commercial', title: 'Work projects', id: 'work-notebooks' },
           { kind: 'independent', title: 'Personal projects', id: 'personal-notebooks' },
@@ -81,7 +81,7 @@ export default function Home() {
           {project.status && <span className="small-status">{project.status}</span>}<ul className="tags" aria-label="Technologies">{project.tags.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}</ul>
           <Link className="text-link" href={`/projects/${project.slug}`}>Read case study</Link><ProjectLinks project={project} />
         </article>)}</div></section>)}
-        </ProjectShowcase>
+        </HomeProjectTown>
         </div>
         <div className="work-section-links"><a href="#career-history"><Text>Work experience</Text></a><a href="#skills"><Text>Technologies</Text></a></div>
         <section id="career-history" className="experience-section professional-work-section work-history" aria-labelledby="career-history-title">

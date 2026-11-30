@@ -45,6 +45,6 @@ test('robots and sitemap expose every canonical project URL', async ({ request, 
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   const urls = await page.evaluate(xml => [...new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('loc')].map(element => element.textContent), await sitemap.text());
-  expect(urls).toEqual([`${siteUrl}/`, ...projects.map(project => `${siteUrl}/projects/${project.slug}`)]);
+  expect(urls).toEqual([`${siteUrl}/`, `${siteUrl}/projects`, ...projects.map(project => `${siteUrl}/projects/${project.slug}`)]);
   expect(new Set(urls).size).toBe(urls.length);
 });

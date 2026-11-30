@@ -171,6 +171,7 @@
 .reference-home .world-featured-list h3 { font: 400 25px/1.2 var(--editorial-serif), Georgia, serif; margin-bottom: 8px; letter-spacing: -.02em; }
 .reference-home .world-featured-list p { font-size: 13px; line-height: 1.6; color: var(--muted); }
 .reference-home .world-featured-list button { border: 0; padding: 8px 0 0; min-height: 36px; background: transparent; font: 12px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.reference-home .world-featured-list .world-case-entry { display: inline-flex; align-items: center; gap: 5px; padding-top: 8px; min-height: 36px; font: 12px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .reference-home .world-current-project { padding: 0 0 16px; }
 .reference-home .world-return-featured { border: 0; padding: 4px 0 18px; background: transparent; color: var(--muted); font: 13px var(--sans); text-decoration: underline; cursor: pointer; }
 .reference-home .world-context { font-size: 12px; color: var(--muted); margin-top: 8px; }

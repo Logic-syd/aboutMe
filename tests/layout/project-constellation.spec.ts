@@ -33,7 +33,7 @@ async function expectReadableLabels(page: Page, stage: Locator, context: string)
 }
 
 test('constellation selection keeps contributions accessible and labels clear', async ({ page }) => {
-  await page.goto('/#project-explorer');
+  await page.goto('/projects');
   const stage = page.locator('.three-stage');
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator('canvas')).toBeVisible();
@@ -46,18 +46,17 @@ test('constellation selection keeps contributions accessible and labels clear', 
   for (const slug of ['renewable-energy-api', 'medical-curriculum', 'low-code-platform', 'love-story-theater', 'wordweave']) {
     const projectIndex = projects.findIndex(project => project.slug === slug);
     const project = projects[projectIndex];
-    await page.getByRole('tab', { name: project.kind === 'commercial' ? /^Work / : /^Personal / }).click();
-    const row = page.locator('.graph-project-entry').filter({ has: page.locator(`a[href="/projects/${slug}"]`) });
-    await row.locator(':scope > button').click();
-    await expect(row.locator(':scope > button')).toHaveAttribute('aria-expanded', 'true');
+    await page.locator(`#open-${slug}`).click();
+    await stage.scrollIntoViewIfNeeded();
+    await expect(page.locator(`#open-${slug}`)).toHaveAttribute('aria-expanded', 'true');
     await expect(stage.locator(`[data-node-id="${slug}"]`)).toBeVisible();
     await expectReadableLabels(page, stage, `${slug}: project selection`);
 
-    const tags = row.locator('.project-technology-panel > div > button');
+    const tags = page.locator('.orbit-technologies > button');
     for (const technology of new Set([0, project.tags.length - 1])) {
       await tags.nth(technology).click();
       await expect(tags.nth(technology)).toHaveAttribute('aria-pressed', 'true');
-      const contributions = row.getByRole('list', { name: 'Selected technology contributions' });
+      const contributions = page.getByRole('list', { name: 'Selected technology contributions' });
       await expect(contributions).toBeVisible();
       await expect(contributions.locator('li')).toHaveText(graphLeaves(projectIndex, technology));
       await expect(stage.locator(`[data-node-id="${slug}-tech-${technology}"]`)).toBeVisible();
@@ -65,8 +64,7 @@ test('constellation selection keeps contributions accessible and labels clear', 
     }
 
     await stage.getByRole('button', { name: 'Reset view', exact: true }).click();
-    await expect(page.locator('.graph-project-entry[data-selected="true"]')).toHaveCount(0);
-    await expect(page.locator('.project-technology-panel')).toHaveCount(0);
+    await expect(page.locator('.orbit-technologies')).toHaveCount(0);
     await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
     await expectReadableLabels(page, stage, `${slug}: reset`);
   }

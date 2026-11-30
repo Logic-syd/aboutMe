@@ -179,7 +179,7 @@ export function ApiPlatformDemo() {
               <code>appkey: {application === 'authorized' ? 'demo-app-001' : 'demo-app-002'}</code>
               <small>{t.credentials}</small>
             </div>
-            <div className={styles.actions}>
+            <div className={styles.actions} data-api-actions>
               <button type="button" className={styles.run} disabled={busy} onClick={() => run()}>{busy ? t.running : t.run}<span aria-hidden="true">{busy ? '···' : '↗'}</span></button>
               <button type="button" className={styles.reset} onClick={() => { clearRun(); setSite('eu'); setApplication('authorized'); setEndpoint('summary'); setScenario('healthy'); }}>{t.reset}</button>
             </div>

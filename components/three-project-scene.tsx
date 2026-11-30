@@ -16,7 +16,7 @@ type Gradient = readonly [string, string, string];
 type Point = [number, number, number];
 type Item = { id: string; kind: 'root' | 'project' | 'technology' | 'leaf'; label: string; position: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; satellite?: boolean; muted?: boolean; gradient?: Gradient; color: string; radius: number; active: boolean; index: number; onSelect?: () => void };
 type LabelPortal = React.RefObject<HTMLDivElement>;
-type Props = { initialView?: CameraView; onViewChange: (view: CameraView) => void; projectDirections: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
+type Props = { onOpenProject?: (index: number) => void; initialView?: CameraView; onViewChange: (view: CameraView) => void; projectDirections: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
 const colors = ['#9eb6a0', '#98b9cc', '#c2a0aa', '#8cb6ad', '#c8bd8d', '#9caec3', '#c3ad88', '#96b9a9', '#c7acb4', '#9cacc2', '#9fb39a', '#a3bfc0', '#b5adbf'];
 const sceneFog = '#19354f';
 const rootRingColor = '#c7d8e5';
@@ -44,7 +44,7 @@ function satelliteGradient(gradient: Gradient): Gradient {
   return [lighten(gradient[0]), lighten(gradient[1]), lighten(gradient[2])];
 }
 const satelliteGradients = gradients.map(satelliteGradient);
-const SphereNode = memo(function SphereNode({ item, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
+const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { onOpenProject?: (index: number) => void; anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
   const { t } = usePortfolioLanguage();
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
@@ -235,7 +235,7 @@ const SphereNode = memo(function SphereNode({ item, animate, reducedMotion, visi
     {item.active && (item.kind === 'project' || item.kind === 'technology') && <mesh rotation={[.5, .2, -.4]}><torusGeometry args={[size * 1.35, pixelScale * .8, 8, 64]} /><meshStandardMaterial color={item.color} roughness={.65} emissive={item.color} emissiveIntensity={.08} /></mesh>}
     {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={[0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={[20, 1]} style={{ pointerEvents: 'none' }}>
       <div ref={label} data-node-id={item.id} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>{item.onSelect ? <button className={`space-label label-${item.kind} ${item.active ? 'active' : ''}`} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>{t('My work')}</strong></> : <>{item.kind === 'project' && <span>{t(projects[item.index].kind === 'commercial' ? 'Work' : 'Personal')}</span>}<strong>{t(item.label)}</strong></>}</button> : <span className="space-label label-leaf"><strong>{t(item.label)}</strong></span>}
-        {item.kind === 'project' && <Link className="space-case-link" href={`/projects/${projects[item.index].slug}`} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
+        {item.kind === 'project' && <Link className="space-case-link" href={`/projects/${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
       </div>
     </Html>}
   </group>;
@@ -531,7 +531,9 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       project.tags.forEach((tag, index) => {
         if (compactLeaves && selection.technology !== index) return;
         const position = point(branchX, branchTop - (compactLeaves ? 0 : index * branchStep), .1);
-        result.push({ id: `${project.slug}-tech-${index}`, kind: 'technology', label: tag, position, quiet: compact && selection.technology !== index,
+        // Short atlas views carry the full technology names in the HTML controls.
+        // Show one focused/hovered label here instead of stacking long names.
+        result.push({ id: `${project.slug}-tech-${index}`, kind: 'technology', label: tag, position, quiet: (compact || height < 460) && selection.technology !== index,
           kickDirection: [focusSide, 0, 0], radius: (compact ? 11 : 15) * worldPerPixel,
           spawn: selectedPosition, spawnFrom: project.slug, delay: .06 + index * .055,
           gradient: satelliteGradients[selection.project! % gradients.length], color: colors[selection.project! % colors.length],
@@ -544,7 +546,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
           position: compactLeaves ? point(branchX, branchTop - 96 - index * Math.min(70, Math.max(30, (height - 240) / Math.max(1, all.length - 1))), .1)
             : point(focusSide * width * .414, technology.position[1] / worldPerPixel + (all.length - 1) * 44 - index * 88, .1),
           kickDirection: [focusSide, 0, 0], radius: 8 * worldPerPixel, spawn: technology.position, spawnFrom: technology.id, delay: index * .09,
-          gradient: leafGradient, color: '#a9b9a7', quiet: compact, active: true, index }));
+          gradient: leafGradient, color: '#a9b9a7', quiet: compact || height < 460, active: true, index }));
       }
     }
     return result;
@@ -604,7 +606,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     {items.map(item => {
       const separation = interactionNode ? Math.hypot(item.position[0] - interactionNode.position[0], item.position[1] - interactionNode.position[1], item.position[2] - interactionNode.position[2]) / worldPerPixel : Infinity;
       const pulseStrength = props.interaction.nodeId === item.id ? 1 : item.kind === 'project' ? Math.max(0, 1 - separation / 120) * .2 : 0;
-      return <SphereNode pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
+      return <SphereNode onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
     <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minPolarAngle={.45} maxPolarAngle={Math.PI * .7} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
   </>;

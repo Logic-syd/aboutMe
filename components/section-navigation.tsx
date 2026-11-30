@@ -48,5 +48,5 @@ export function SectionNavigation({ detail, sidebar }: { detail: boolean; sideba
   }, [detail, sidebar, sections]);
   return <div className="nav-sections">{sections.map(section => detail && section.id === 'work'
     ? <ProjectListLink key={section.id} label={section.label}><span className="nav-full-label">{section.text}</span><span className="nav-short-label" aria-hidden="true">{section.short}</span></ProjectListLink>
-    : <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{section.id === 'career-history' ? experienceNavigationShortLabel[language] : t(section.short)}</span></a>)}</div>;
+    : <a key={section.id} href={section.id === 'work' && !sidebar ? '/projects' : `${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{section.id === 'career-history' ? experienceNavigationShortLabel[language] : t(section.short)}</span></a>)}</div>;
 }

@@ -13,7 +13,7 @@ const isPlainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey
 
 export function ProjectListLink({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
   const drawer = useContext(ProjectDrawerContext);
-  return <Link href="/#work" className={className} aria-label={label} aria-haspopup={drawer ? 'dialog' : undefined} aria-expanded={drawer?.open} aria-controls={drawer?.id} onClick={event => {
+  return <Link href="/projects" className={className} aria-label={label} aria-haspopup={drawer ? 'dialog' : undefined} aria-expanded={drawer?.open} aria-controls={drawer?.id} onClick={event => {
     if (!drawer || !isPlainClick(event)) return;
     event.preventDefault();
     drawer.show(event.currentTarget);
@@ -93,6 +93,7 @@ export function ProjectDrawer({ projects, children }: { projects: DrawerProject[
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
 
+  if (pathname === '/projects') return <>{children}</>;
   return <ProjectDrawerContext.Provider value={{ open, id, show }}>
     {children}
     <button type="button" className={styles.trigger} aria-label="Open project list" aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={event => show(event.currentTarget)}>

@@ -34,14 +34,14 @@ function Building({ place }: { place: typeof places[number] }) {
       <rect x="30" y="6" width="85" height="24" fill="#786b79" /><rect x="33" y="9" width="79" height="18" fill="#f8f3e6" />
       <path d="M40 16H57V25H40ZM45 12H52V16H49V14H48V16H45Z" fill="#687a61" />
       <path d="M40 20H57M48 19V22" stroke="#f8f3e6" strokeWidth="1" />
-      <text x="62" y="23" fill="#596b52" fontFamily="monospace" fontSize="13" fontWeight="700" letterSpacing="1">WORK</text>
+      <text x="57" y="23" fill="#596b52" fontFamily="monospace" fontSize="10" fontWeight="700">PROJECTS</text>
       <rect x="48" y="36" width="48" height="6" fill="#bac4ad" />
     </g>}
     {place.id === 'cafe' && <><path d="M30 52H118V63H30Z" fill="#f3e7d6" /><path d="M30 52H42V63H30ZM54 52H66V63H54ZM78 52H90V63H78ZM102 52H114V63H102Z" fill="#b88796" /><rect x="48" y="26" width="30" height="12" fill="#f6ece0" /><path d="M78 28H87V35H78" fill="none" stroke="#f6ece0" strokeWidth="4" /></>}
     {place.id === 'cabin' && <><path d="M35 52H112M35 91H112" stroke="#b89c83" strokeWidth="4" /><rect x="44" y="26" width="50" height="10" fill="#c8d3c8" /><path d="M50 34L60 24L70 34L79 23L91 34" fill="#798d83" /></>}
     {place.id === 'station' && <><rect x="55" y="21" width="33" height="25" fill="#f5eddf" /><rect x="69" y="25" width="4" height="10" fill="#7e8f93" /><rect x="71" y="32" width="9" height="4" fill="#7e8f93" /><rect x="5" y="93" width="23" height="17" fill="#ac9eae" /><rect x="9" y="96" width="8" height="7" fill="#d9e6e4" /></>}
     {place.id === 'bottles' && <><rect x="47" y="28" width="52" height="15" fill="#e8eee1" />{[0,1,2].map(i => <g key={i} fill={['#91b3a2','#b1a2bc','#c9af8b'][i]}><rect x={55+i*13} y="31" width="4" height="3" /><rect x={53+i*13} y="34" width="8" height="7" /></g>)}<rect x="104" y="94" width="30" height="18" fill="#a9bdac" /><path d="M108 99H130M108 105H130" stroke="#789681" strokeWidth="2" /></>}
-    {place.id === 'post' && <><rect x="48" y="26" width="46" height="16" fill="#f0e5d5" /><path d="M51 28L71 38L91 28" fill="none" stroke="#ad9279" strokeWidth="3" /><rect x="111" y="85" width="15" height="21" fill="#b59a7b" /><rect x="110" y="82" width="17" height="6" fill="#967d64" /><rect x="116" y="105" width="5" height="13" fill="#847f77" /></>}
+    {place.id === 'post' && <><rect x="48" y="26" width="46" height="16" fill="#f0e5d5" /><path d="M54 28H69L72 31L75 28H90V39H75L72 41L69 39H54Z" fill="#bac8b0" /><path d="M72 31V40" stroke="#798d75" strokeWidth="2" /><rect x="111" y="85" width="15" height="21" fill="#b59a7b" /><rect x="110" y="82" width="17" height="6" fill="#967d64" /><rect x="116" y="105" width="5" height="13" fill="#847f77" /></>}
   </svg>;
 }
 
@@ -53,7 +53,15 @@ function PreviewArrow() {
   return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg>;
 }
 
-export function PixelTown({ townOnly = false, embedded = false, activeProject, onProjectSelect, onConnections }: { townOnly?: boolean; embedded?: boolean; activeProject?: string | null; onProjectSelect?: (slug: string | null) => void; onConnections?: () => void }) {
+function townDestination(place: typeof places[number]) {
+  if (place.id === 'studio') return '/projects';
+  const slug = place.id === 'post' ? 'wordweave' : place.slugs[0];
+  const project = projects.find(item => item.slug === slug);
+  return project?.links?.find(link => link.label !== 'Source Code')?.href ?? `/projects#${slug}`;
+}
+const directLabel = (place: typeof places[number]) => place.id === 'studio' ? 'All projects' : place.id === 'post' ? 'Wordweave' : place.name;
+
+export function PixelTown({ townOnly = false, embedded = false, directLinks = false, activeProject, onProjectSelect, onConnections }: { townOnly?: boolean; embedded?: boolean; directLinks?: boolean; activeProject?: string | null; onProjectSelect?: (slug: string | null) => void; onConnections?: () => void }) {
   const { t } = usePortfolioLanguage();
   const [selected, setSelected] = useState<PlaceId>('studio');
   const [motion, setMotion] = useState(true);
@@ -255,11 +263,11 @@ export function PixelTown({ townOnly = false, embedded = false, activeProject, o
           <rect x="584" y="353" width="56" height="9" fill="#a99b87" /><rect x="589" y="362" width="5" height="12" fill="#897f72" /><rect x="629" y="362" width="5" height="12" fill="#897f72" />
           <path d="M136 582H852" stroke="#b0a99d" strokeWidth="9" /><path d="M142 574V590M167 574V590M192 574V590M217 574V590M242 574V590M267 574V590M292 574V590M317 574V590" stroke="#c4b9a7" strokeWidth="4" />
         </svg>
-        {places.map(item => <button key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''} ${highlightedPlace === item.id ? styles.selected : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onClick={event => choosePlace(item.id, event.currentTarget)} aria-label={`${t('Explore')} ${t(item.id === 'studio' ? 'Commercial work' : item.name)}`} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-town-trigger data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(item.id === 'studio' ? 'Commercial work' : item.name)}</span></button>)}
+        {places.map(item => directLinks ? <a key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} href={townDestination(item)} target={townDestination(item).startsWith('https:') ? '_blank' : undefined} rel={townDestination(item).startsWith('https:') ? 'noopener noreferrer' : undefined} aria-label={t(directLabel(item))} data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(directLabel(item))}</span></a> : <button key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''} ${highlightedPlace === item.id ? styles.selected : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onClick={event => choosePlace(item.id, event.currentTarget)} aria-label={`${t('Explore')} ${t(item.id === 'studio' ? 'Commercial work' : item.name)}`} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-town-trigger data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(item.id === 'studio' ? 'Commercial work' : item.name)}</span></button>)}
         <div className={styles.avatar} style={{ left: `${place.x+5}%`, top: `${place.y+23}%` }} aria-hidden="true"><span className={styles.avatarBubble}>Hi!</span><svg viewBox="0 0 24 34" shapeRendering="crispEdges"><ellipse cx="12" cy="32" rx="10" ry="2" fill="#65736a" opacity=".2" /><path d="M6 3H18V6H21V19H3V6H6Z" fill="#655867" /><rect x="7" y="8" width="11" height="12" fill="#efd0b5" /><rect x="7" y="7" width="12" height="4" fill="#655867" /><rect x="9" y="13" width="2" height="2" fill="#544c54" /><rect x="15" y="13" width="2" height="2" fill="#544c54" /><rect x="6" y="20" width="14" height="9" fill="#b890a4" /><rect x="3" y="22" width="4" height="7" fill="#efd0b5" /><rect x="19" y="22" width="3" height="7" fill="#efd0b5" /><path d="M7 29H11V33H5V31H7ZM15 29H19V31H21V33H15Z" fill="#6e747d" /></svg></div>
         <span id={`${previewId}-hint`} className={styles.mapBadge}>{t('Choose a building to explore')}</span>
       </div>
-      <div className={styles.locationNav} aria-label="Choose a place">{places.map(item => <button key={item.id} aria-label={t(item.name)} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-active={highlightedPlace === item.id} data-town-trigger onClick={event => choosePlace(item.id, event.currentTarget)}>{t(item.tab)}</button>)}</div>
+      <div className={styles.locationNav} aria-label="Choose a place">{places.map(item => directLinks ? <a key={item.id} href={townDestination(item)} aria-label={t(directLabel(item))} target={townDestination(item).startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{t(item.id === 'studio' ? 'Projects' : item.id === 'post' ? 'Wordweave' : item.tab)}</a> : <button key={item.id} aria-label={t(item.name)} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-active={highlightedPlace === item.id} data-town-trigger onClick={event => choosePlace(item.id, event.currentTarget)}>{t(item.tab)}</button>)}</div>
     </div>
     {previewOpen && createPortal(previewAsSheet ? <dialog ref={sheet} className={styles.previewSheet} aria-labelledby={`${previewId}-title`} onCancel={event => { event.preventDefault(); closePreview(); }} onPointerDown={event => {
       const bounds = event.currentTarget.getBoundingClientRect();
