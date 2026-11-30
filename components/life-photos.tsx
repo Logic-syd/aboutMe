@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
-import { catPhoto, museumPhotos, outdoorPhotos, travelPhotos } from '@/lib/about';
+import { aiCommunityPhoto, catPhoto, museumPhotos, outdoorPhotos, travelPhotos } from '@/lib/about';
 
-const photos = [...museumPhotos, ...travelPhotos, outdoorPhotos[0], outdoorPhotos[1], outdoorPhotos[3], catPhoto];
+const photos = [aiCommunityPhoto, ...museumPhotos, ...travelPhotos, outdoorPhotos[0], outdoorPhotos[1], outdoorPhotos[3], catPhoto];
 
 export function LifePhotos() {
   const { t } = usePortfolioLanguage();
@@ -42,7 +42,7 @@ export function LifePhotos() {
 
   return <section id="life-outside-work" className="life-outside-work" aria-labelledby="life-outside-work-title">
     <div className="life-photo-heading">
-      <div><h3 id="life-outside-work-title">{t('Outside work')}</h3><p>{t('Museums, bookshops, time outdoors — and my cat.')}</p></div>
+      <div><h3 id="life-outside-work-title">{t('Outside work')}</h3><p>{t('AI meetups, museums, bookshops, time outdoors — and my cat.')}</p></div>
       <div className="life-photo-controls">
         <button type="button" aria-label={t('Previous photos')} aria-controls="life-photo-track" disabled={edges.start} onClick={() => move(-1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m14 6-6 6 6 6" /></svg></button>
         <button type="button" aria-label={t('Next photos')} aria-controls="life-photo-track" disabled={edges.end} onClick={() => move(1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m10 6 6 6-6 6" /></svg></button>
@@ -53,7 +53,7 @@ export function LifePhotos() {
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} className={`life-interest-photo${photo === catPhoto ? ' life-cat-photo' : ''}`} sizes="(max-width: 800px) min(72vw, 280px), clamp(176px, calc(75svh - 307.5px), 320px)" />)}
+      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} className={`life-interest-photo${photo === catPhoto ? ' life-cat-photo' : photo === aiCommunityPhoto ? ' life-ai-photo' : ''}`} sizes="(max-width: 800px) min(72vw, 280px), clamp(176px, calc(75svh - 307.5px), 320px)" />)}
     </div>
   </section>;
 }
