@@ -3,8 +3,8 @@ import { displayImage } from '@/lib/image-assets';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
 
-export function RunningShowcase() {
-  return <CaseChapter id="running-product" kicker="Vue and uni-app" title="The running interface" layout="media">
+export function RunningShowcase({ id = 'running-product' }: { id?: string }) {
+  return <CaseChapter id={id} kicker="Vue and uni-app" title="The running interface" layout="media">
     <div className="case-running-view">
       <CaseNotes horizontal label="Running product context and sharing notes" notes={[
         { label: 'Product context', title: 'Student training and teacher reports', body: <><p>I contributed to a sports mini-program built with Vue and uni-app, supporting student running and camera-based free training, with a teacher dashboard for reviewing results and exporting reports. This selected screen from the running mode shows an activity timer, progress, running metrics and in-session controls.</p><a className="text-link" href="http://www.danzle.com/web/index.html" target="_blank" rel="noopener noreferrer">Visit Danzhu’s official website ↗</a><p className="case-illustration-note">Company website · For product context</p></> },

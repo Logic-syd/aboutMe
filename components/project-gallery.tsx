@@ -27,8 +27,8 @@ export function ProjectGallery({ project }: { project: Project }) {
   </>;
 }
 
-function PortraitGallery({ screens }: { screens: ProjectScreenshot[] }) {
-  return <CaseChapter id="product-screens" title="The game on mobile" description="A portrait game made for phones. Choose a traveler, find your direction and make it to the train." layout="media">
+export function PortraitGallery({ screens, id = 'product-screens' }: { screens: ProjectScreenshot[]; id?: string }) {
+  return <CaseChapter id={id} title="The game on mobile" description="A portrait game made for phones. Choose a traveler, find your direction and make it to the train." layout="media">
     <div className="case-portrait-grid">
       {screens.map((screen, index) => <figure key={screen.src}>
         <a href={screen.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full screenshot: ${screen.caption}`}><Image src={displayImage(screen.src)} alt={screen.alt} width={screen.width} height={screen.height} sizes="auto, (max-width: 800px) 350px, 320px" /></a>
@@ -38,11 +38,11 @@ function PortraitGallery({ screens }: { screens: ProjectScreenshot[] }) {
   </CaseChapter>;
 }
 
-function MobileGallery({ screens, description, highlights }: { screens: ProjectScreenshot[]; description?: string; highlights?: string[] }) {
+export function MobileGallery({ screens, description, highlights, id = 'mobile-screens' }: { screens: ProjectScreenshot[]; description?: string; highlights?: string[]; id?: string }) {
   const [selected, setSelected] = useState(0);
   const active = Math.min(selected, screens.length - 1);
   const screen = screens[active];
-  return <CaseChapter id="mobile-screens" title="Mobile interface" layout="media">
+  return <CaseChapter id={id} title="Mobile interface" layout="media">
     <div className="case-mobile-layout">
       <div className="case-mobile-copy"><p>{description ?? 'A separate look at the mobile interface, shown as complete browser screenshots.'}</p>{!!highlights?.length && <ul>{highlights.map(item => <li key={item}>{item}</li>)}</ul>}</div>
       <div className="case-mobile-gallery">
