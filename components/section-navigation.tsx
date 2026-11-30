@@ -16,7 +16,7 @@ const homeSections: NavigationSection[] = [
   { id: 'career-history', label: 'Experience', text: 'Experience', short: 'Work' },
   { id: 'skills', label: 'Skills', text: 'Skills', short: 'Skills' },
   baseSections[1],
-  { id: 'experience', label: 'Life', text: 'Life', short: 'Life', until: 'about' },
+  { id: 'life-outside-work', label: 'Life', text: 'Life', short: 'Life', until: 'about' },
   baseSections[2],
 ];
 
@@ -32,7 +32,7 @@ export function SectionNavigation({ detail, sidebar }: { detail: boolean; sideba
       const marker = Math.max((document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 24, innerHeight * .25);
       // The nested destinations follow their parent in the menu. Checking from
       // the end keeps Experience/Skills and Life active inside Projects/About.
-      // Life continues through the outdoor and Tanzania stories within About.
+      // Life continues through the photos, Tanzania story and cities within About.
       const chapter = [...elements].reverse().find(({ element, end }) => {
         const bounds = element!.getBoundingClientRect();
         return bounds.top <= marker && (end?.getBoundingClientRect().bottom ?? bounds.bottom) > marker;

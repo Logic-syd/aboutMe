@@ -6,7 +6,9 @@ test('life photographs belong to their stories and still open the original', asy
   await page.goto('/#about');
   await expect(page.locator('#gallery')).toHaveCount(0);
   const about = page.locator('#about');
-  await expect(about.locator('.life-graduation .personal-photo')).toHaveCount(2);
+  const chapterOrder = await about.locator('.life-introduction, .life-outside-work, .life-tanzania, .life-cities').evaluateAll(chapters => chapters.map(chapter => [...chapter.classList].find(name => ['life-introduction', 'life-outside-work', 'life-tanzania', 'life-cities'].includes(name))));
+  expect(chapterOrder).toEqual(['life-introduction', 'life-outside-work', 'life-tanzania', 'life-cities']);
+  await expect(about.locator('.life-graduation .personal-photo')).toHaveCount(3);
   const outsideWork = about.locator('.life-outside-work');
   const track = outsideWork.getByRole('region', { name: 'Outside work photos', exact: true });
   await expect(track).toHaveAttribute('data-life-photo-track');
@@ -98,9 +100,9 @@ test('life photographs belong to their stories and still open the original', asy
   expect(firstFrame!.x).toBeGreaterThanOrEqual(startTrack!.x - 1);
   expect(firstFrame!.x + firstFrame!.width).toBeLessThanOrEqual(startTrack!.x + startTrack!.width + 1);
 
-  // Gallery previews share portrait frames, while the originals keep their own proportions.
+  // Portrait frames keep their proportions even when the About photographs are rotated.
   for (const frame of await about.locator('.life-graduation .personal-photo-trigger, .life-outside-work .personal-photo-trigger').all()) {
-    const ratio = await frame.evaluate(el => { const bounds = el.getBoundingClientRect(); return bounds.width / bounds.height; });
+    const ratio = await frame.evaluate(el => el.clientWidth / el.clientHeight);
     expect(ratio).toBeCloseTo(3 / 4, 2);
   }
   await expect(about.locator('.life-tanzania .personal-photo')).toHaveCount(2);
@@ -147,8 +149,59 @@ test('life photographs belong to their stories and still open the original', asy
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
+
+  const officePhoto = about.locator('.life-graduation-office');
+  await expect(officePhoto.locator('figcaption')).toHaveText('Working in Munich');
+  const officeTrigger = officePhoto.getByRole('button', { name: 'Open photo: Outside my current office · Munich', exact: true });
+  await officeTrigger.click();
+  const officeDialog = officePhoto.getByRole('dialog', { name: 'Outside my current office · Munich', exact: true });
+  await expect(officeDialog).toBeVisible();
+  const officeOriginal = officeDialog.locator('img');
+  await expect(officeOriginal).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fcurrent-office.jpg/);
+  await expect(officeOriginal).toHaveAttribute('width', '960');
+  await expect(officeOriginal).toHaveAttribute('height', '1280');
+  await expect.poll(() => officeOriginal.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(officeDialog).not.toBeVisible();
+  await expect(officeTrigger).toBeFocused();
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('education and languages remain accessible from the disclosure and hero link', async ({ page }) => {
+  await page.goto('/#about');
+  const background = page.locator('#languages.life-background');
+  const summary = background.locator(':scope > summary');
+  await expect(summary).toHaveText('Education and languages');
+  await expect(background).toHaveJSProperty('open', false);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(background).toHaveJSProperty('open', true);
+  await expect(background.getByRole('heading', { name: 'Education', exact: true })).toBeVisible();
+  for (const [name, level] of [['Mandarin Chinese', 'Native'], ['English', 'C1'], ['German', 'A2'], ['Cantonese', 'B2']]) {
+    const row = background.locator('.life-languages dl > div').filter({ has: page.getByText(name, { exact: true }) });
+    await expect(row.locator('dt')).toBeVisible();
+    await expect(row.locator('dd')).toHaveText(level);
+  }
+  const educationDetails = background.locator('.life-education details');
+  await educationDetails.locator('summary').click();
+  await expect(educationDetails.getByText('Before university: Hefei No. 1 High School, Anhui, China.', { exact: true })).toBeVisible();
+  await educationDetails.locator('summary').click();
+  await summary.click();
+  await expect(background).toHaveJSProperty('open', false);
+
+  await page.goto('/#languages');
+  await expect(background).toHaveJSProperty('open', true);
+  await summary.click();
+  await expect(background).toHaveJSProperty('open', false);
+  // Clicking the hero link must reopen a closed disclosure even when the hash is unchanged.
+  if (page.viewportSize()!.width > 520) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.locator('[data-portrait-scene] a[href="#languages"]').click();
+    await expect(background).toHaveJSProperty('open', true);
+    await expect(background.getByRole('heading', { name: 'Languages', exact: true })).toBeVisible();
+  }
 });
 
 test('the visible city map, selector and personal stories stay in sync inside About', async ({ page }) => {

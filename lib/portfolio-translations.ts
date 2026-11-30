@@ -95,8 +95,10 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'German': { de: 'Deutsch', zh: '德语' },
   'Cantonese': { de: 'Kantonesisch', zh: '粤语' },
   'Native': { de: 'Muttersprache', zh: '母语' },
-  'From graduation at Jilin University to working in Munich.': { de: 'Vom Abschluss an der Jilin-Universität bis zur Arbeit in München.', zh: '从吉林大学毕业，到在慕尼黑工作。' },
-  'Coffee, films, theatre, exhibitions and food from around the world — my favourite ways to get to know a city.': { de: 'Kaffee, Filme, Theater, Ausstellungen und Essen aus aller Welt — so lerne ich eine Stadt am liebsten kennen.', zh: '咖啡、电影、戏剧、展览和来自世界各地的美食，是我认识一座城市最喜欢的方式。' },
+  'I moved to Germany because I liked its working culture.': { de: 'Ich bin wegen der Arbeitskultur nach Deutschland gezogen.', zh: '来德国，是因为喜欢这里的工作氛围。' },
+  'I saw it as Europe’s most technologically advanced country. After two years here, life has turned out to be even better than I imagined.': { de: 'Ich sah Deutschland als das technologisch fortschrittlichste Land Europas. Nach zwei Jahren hier ist das Leben schöner, als ich es mir vorgestellt hatte.', zh: '当时觉得，德国是欧洲科技最先进的地方。住了两年，发现这里的生活比想象中更美好。' },
+  'Wordweave started with my own language learning. I made Love Story Theater for a friend going through a breakup.': { de: 'Wordweave entstand aus meinem eigenen Sprachenlernen. Love Story Theater habe ich für eine befreundete Person entwickelt, die gerade eine Trennung durchmachte.', zh: 'Wordweave 起于我自己的语言学习。Love Story Theater 则是为一个正在经历分手的朋友做的。' },
+  'Education and languages': { de: 'Ausbildung und Sprachen', zh: '教育背景与语言' },
   'Cities I’ve called home': { de: 'Städte, die mein Zuhause waren', zh: '那些住过的城市' },
   'Open the map': { de: 'Karte öffnen', zh: '打开地图' },
   'Close map': { de: 'Karte schließen', zh: '收起地图' },
@@ -153,8 +155,8 @@ export const translations: Record<string, { de: string; zh: string }> = {
 
 const cityCopy: Record<string, { de: [string, string]; zh: [string, string] }> = {
   sungrow: {
-    de: ['Ich lebe in München. Neben Fußball und Wandern verbringe ich Zeit in den Kinos, Theatern und Museen der Stadt.', 'Meine entspanntesten Münchner Wochenenden: den Surfern im Englischen Garten zuschauen und danach in der Gegend um die Münchner Freiheit einen Kaffee trinken.'],
-    zh: ['我住在慕尼黑。除了足球和徒步，我也常去这里的电影院、剧院和博物馆。', '我在慕尼黑最放松的周末：在英国花园看冲浪，然后去 Münchner Freiheit 一带喝杯咖啡。'],
+    de: ['Wenn ich samstags kein Fußball schaue, bin ich in den Bergen wandern. Sonntags besuche ich am liebsten ein Museum und trinke danach einen Kaffee.', 'Ich schaue gern den Surfern im Englischen Garten zu – und den Menschen, die an der Isar singen und auftreten.'],
+    zh: ['不看球赛的周六，我总是在山里徒步；周日最爱逛博物馆，然后喝咖啡。', '喜欢在英国花园看人冲浪，也喜欢看人在伊萨河唱歌演出。'],
   },
   berlin: {
     de: ['Berlin war mein erstes Zuhause in Deutschland. Ich lebte über ein Jahr im Wedding, suchte nach meiner nächsten Stelle und entwickelte eigene Projekte. Interessant, offen und einladend: Berlin gab Menschen von überall einen Platz — auch mir.', 'Sommernachmittage am Fluss, Gespräche mit Freunden. Winterspaziergänge durch Parks, Menschen beim Schlittschuhlaufen beobachten. Filmfestivals, Theater, Ausstellungen und Essen aus aller Welt. Für die Berlinale kaufte ich eine Premierenkarte und durfte für ein Foto über den roten Teppich gehen. Selbst die eine oder andere seltsame Begegnung spätabends nach einem Film in Neukölln hat meine Liebe zu Berlin nicht verändert.'],
@@ -235,6 +237,8 @@ Object.assign(translations, {
   'Graduation day · Jilin University': { de: 'Abschluss an der Jilin-Universität', zh: '毕业那天 · 吉林大学' },
   'Graduation with classmates': { de: 'Abschluss mit meinen Kommilitonen', zh: '和同学们一起毕业' },
   'With classmates': { de: 'Mit meinen Kommilitonen', zh: '和同学们在一起' },
+  'Outside my current office · Munich': { de: 'Vor meinem aktuellen Büro in München', zh: '现在的办公室外 · 慕尼黑' },
+  'Working in Munich': { de: 'Arbeiten in München', zh: '在慕尼黑工作' },
   'By a snowy mountain lake': { de: 'An einem verschneiten Bergsee', zh: '雪山湖畔' },
   'By a snowy river': { de: 'Am verschneiten Flussufer', zh: '雪中的河边' },
   'By a snowy river · Allgäu': { de: 'Am verschneiten Flussufer · Allgäu', zh: '雪中的河边 · 阿尔高' },

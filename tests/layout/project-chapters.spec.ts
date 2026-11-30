@@ -311,7 +311,7 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await top.getByRole('link', { name: 'Projects', exact: true }).click();
     await expect(page).toHaveURL(/#work$/);
   }
-  for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'experience', 'About']]) {
+  for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'life-outside-work', 'About']]) {
     await top.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`#${anchor}$`));
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -319,6 +319,8 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await expect(top.getByRole('link', { name: parent, exact: true })).not.toHaveAttribute('aria-current', 'location');
   }
   await page.locator('.life-tanzania').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(top.getByRole('link', { name: 'Life', exact: true })).toHaveAttribute('aria-current', 'location');
+  await page.locator('.life-cities').evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await expect(top.getByRole('link', { name: 'Life', exact: true })).toHaveAttribute('aria-current', 'location');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
