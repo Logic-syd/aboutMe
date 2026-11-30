@@ -37,9 +37,9 @@ export function ApiProductChapter({ id = "api-product" }: { id?: string }) {
       </div></CaseChapter>;
 }
 
-export function ApiEngineeringChapter({ id = "api-engineering" }: { id?: string }) {
+export function ApiEngineeringChapter({ id = "api-engineering", expanded = false }: { id?: string; expanded?: boolean }) {
   return <CaseChapter id={id} title="Request routing, responses and permissions" description="These interfaces share a request layer, but differ in their regional context, response handling and access rules.">
-        <CaseNotes label="API engineering topics" notes={engineeringNotes.map(note => ({ label: note.label, title: note.title, body: <p>{note.detail}</p> }))} />
+        {expanded ? <div className="api-reader-engineering">{engineeringNotes.map(note => <article key={note.label}><h3>{note.title}</h3><p>{note.detail}</p></article>)}</div> : <CaseNotes label="API engineering topics" notes={engineeringNotes.map(note => ({ label: note.label, title: note.title, body: <p>{note.detail}</p> }))} />}
       </CaseChapter>;
 }
 

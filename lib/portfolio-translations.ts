@@ -7,6 +7,10 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
+  'In this project': { de: 'In diesem Projekt', zh: '项目内容' },
+  'Try API debugging': { de: 'API-Debugger ausprobieren', zh: '体验 API 调试' },
+  'My frontend work': { de: 'Meine Frontend-Arbeit', zh: '我的前端工作' },
+  'Open standalone page': { de: 'Als eigene Seite öffnen', zh: '打开独立页面' },
   'Home': { de: 'Start', zh: '首页' },
   'A little universe of things I build': { de: 'Ein kleines Universum meiner Projekte', zh: '我的项目小宇宙' },
   'Useful tools, playful experiments, and the systems behind everyday work.': { de: 'Nützliche Werkzeuge, spielerische Experimente und die Systeme hinter dem Arbeitsalltag.', zh: '实用的工具、有趣的尝试，还有支撑日常工作的系统。' },

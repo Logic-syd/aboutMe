@@ -89,7 +89,8 @@ test('inline commercial demos keep bounded frames and the API response remains u
   for (const slug of ['renewable-energy-api', 'isolarcloud', 'sports-education']) {
     await page.locator(`#open-${slug}`).click();
     const reader = page.locator(`#reader-${slug}`);
-    await reader.getByRole('tab', { name: 'Interactive demo', exact: true }).click();
+    if (slug === 'renewable-energy-api') await reader.getByRole('link', { name: /Try API debugging/ }).click();
+    else await reader.getByRole('tab', { name: 'Interactive demo', exact: true }).click();
     const demo = reader.locator('[data-case-demo]');
     await expect(demo).toBeVisible();
     if (slug === 'renewable-energy-api') {

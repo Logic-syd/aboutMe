@@ -11,34 +11,45 @@ async function completeChapter(page: Page, chapter: Locator) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
-test('the inline API case retains the original platform tools and all engineering explanations', async ({ page }) => {
+test('the inline API case opens the complete case without hiding chapters behind tabs', async ({ page }) => {
   await page.goto('/projects/renewable-energy-api');
   const facts = await chapterText(page.getByLabel('Platform at a glance'));
   const tools = await chapterText(page.locator('#api-product'));
-  const engineering = await chapterText(page.locator('#api-engineering'));
+  const engineering = await page.locator('#api-engineering .case-note-panel').evaluateAll(panels => panels.map(panel => ({
+    title: panel.querySelector('h3')!.textContent!,
+    detail: panel.querySelector('.case-note-detail')!.textContent!,
+  })));
 
   await page.goto('/projects#renewable-energy-api');
   const reader = page.locator('#reader-renewable-energy-api');
+  await expect(reader.getByRole('tablist')).toHaveCount(0);
   await expect(reader.getByLabel('Platform at a glance')).toHaveText(facts);
   await expect(reader).toContainText('React frontend lead');
   await expect(reader).toContainText('User-level V1 · OAuth2 V2');
-  await completeChapter(page, reader.locator('[data-case-screen]'));
-
-  await reader.getByRole('tab', { name: 'Platform tools', exact: true }).click();
-  const toolsChapter = reader.locator('[data-case-screen]');
+  await expect(reader.getByRole('heading', { name: 'API request debugger', exact: true })).toBeVisible();
+  await expect(reader.locator('[data-case-demo]')).toBeVisible();
+  const toolsChapter = reader.locator('#reader-renewable-energy-api-tools');
   await expect(toolsChapter).toHaveText(tools);
   await expect(toolsChapter).toContainText('allowlists, Webhook and MQTT settings');
-  await completeChapter(page, toolsChapter);
-
-  await reader.getByRole('tab', { name: 'Engineering notes', exact: true }).click();
-  const engineeringChapter = reader.locator('[data-case-screen]');
-  await expect(engineeringChapter).toHaveText(engineering);
-  for (const label of ['Regional context', 'Portal and debugger', 'Response handling', 'Permissions']) {
-    await reader.getByRole('tab', { name: label, exact: true }).click();
-    await expect(reader.locator('.case-note-panel[aria-hidden="false"]')).toBeVisible();
-    await completeChapter(page, engineeringChapter);
+  for (const { title, detail } of engineering) {
+    const article = reader.locator('.api-reader-engineering article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await expect(article).toBeVisible();
+    await expect(article.locator('p')).toHaveText(detail);
   }
-  await expect(reader.locator('.case-note-panel[aria-hidden="false"]')).toContainText('hiding an action does not secure its API');
+  for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
+
+  const navigation = reader.getByRole('navigation', { name: 'In this project', exact: true });
+  await navigation.getByRole('link', { name: 'Platform tools', exact: false }).click();
+  await expect(toolsChapter).toBeFocused();
+  await expect(toolsChapter).toBeInViewport();
+  await expect(page).toHaveURL('/projects#renewable-energy-api');
+  await navigation.getByRole('link', { name: 'Try API debugging', exact: false }).click();
+  await reader.getByRole('button', { name: 'Run sample request', exact: true }).click();
+  await expect(reader.getByRole('status')).toHaveText('Sample response received');
+  await navigation.getByRole('link', { name: 'Engineering notes', exact: false }).click();
+  await expect(reader.getByRole('status')).toHaveText('Sample response received');
+  await expect(reader.locator('#reader-renewable-energy-api-engineering')).toBeInViewport();
+  await expect(page).toHaveURL('/projects#renewable-energy-api');
 });
 
 test('inline solar and sports cases retain their specialized chapters and alternate topics', async ({ page }) => {

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState, type KeyboardEvent } from 'react';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
-import { ApiCaseFacts, ApiProductChapter, ApiEngineeringChapter } from '@/components/api-case-content';
+import { ApiProjectReader } from '@/components/api-project-reader';
 import { SolarCaseFacts, SolarFeaturesChapter, SolarMigrationChapter, SolarProductChapter } from '@/components/isolarcloud-case-content';
 import { SportsPipelineChapter, SportsScalingChapter, SportsMigrationChapter, SportsRelatedProject } from '@/components/sports-case-content';
 import { DataAccessChapter } from '@/components/data-access-chapter';
@@ -19,17 +19,21 @@ import { displayImage } from '@/lib/image-assets';
 import { caseIntroductions, caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
 
-const ApiDemo = dynamic(() => import('./api-platform-demo').then(module => module.ApiPlatformDemo));
 const SportsDemo = dynamic(() => import('./sports-assessment-demo').then(module => module.SportsAssessmentDemo));
 const LowCodeDemo = dynamic(() => import('./low-code-demo').then(module => module.LowCodeDemo));
-const demos = { 'renewable-energy-api': ApiDemo, 'sports-education': SportsDemo, 'low-code-platform': LowCodeDemo };
+const demos = { 'sports-education': SportsDemo, 'low-code-platform': LowCodeDemo };
 
-export function ProjectReader({ project, onClose }: { project: Project; onClose: () => void }) {
+type ReaderProps = { project: Project; onClose: () => void };
+
+export function ProjectReader(props: ReaderProps) {
+  return props.project.slug === 'renewable-energy-api' ? <ApiProjectReader {...props} /> : <TabbedProjectReader {...props} />;
+}
+
+function TabbedProjectReader({ project, onClose }: ReaderProps) {
   const { t } = usePortfolioLanguage();
   const [tab, setTab] = useState('overview');
   const [image, setImage] = useState(0);
   const screens = project.screenshots ?? [];
-  const isApi = project.slug === 'renewable-energy-api';
   const isSolar = project.slug === 'isolarcloud';
   const isSports = project.slug === 'sports-education';
   const isRunning = project.slug === 'running-mini-program';
@@ -40,7 +44,6 @@ export function ProjectReader({ project, onClose }: { project: Project; onClose:
     { id: 'overview', label: 'Overview' },
     ...(screens.length || isRunning ? [{ id: 'screens', label: 'Screenshots' }] : []),
     ...(project.mobileScreenshots?.length ? [{ id: 'mobile', label: 'Mobile interface' }] : []),
-    ...(isApi ? [{ id: 'tools', label: 'Platform tools' }] : []),
     ...(isSolar ? [{ id: 'features', label: 'Plants & devices' }] : []),
     ...(Demo || isSolar ? [{ id: 'demo', label: 'Interactive demo' }] : []),
     ...(isSports ? [{ id: 'pipeline', label: 'Camera to feedback' }, { id: 'scaling', label: 'From 2 to 8 cameras' }] : []),
@@ -69,9 +72,8 @@ export function ProjectReader({ project, onClose }: { project: Project; onClose:
           <div>{introduction && <p>{t(introduction.description)}</p>}<p>{t(project.problem)}</p>{isSports && <p>{t(introduction.contribution)}</p>}</div>
           <div><h3>{t('My part')}</h3><p className="reader-role">{t(introduction?.role ?? project.role)}</p>{introduction && !isSports && <p>{t(introduction.contribution)}</p>}<ul>{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></div>
         </div>
-        {isApi ? <ApiCaseFacts /> : isSolar ? <SolarCaseFacts /> : <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
+        {isSolar ? <SolarCaseFacts /> : <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
       </CaseChapter>}
-      {tab === 'tools' && <ApiProductChapter id={`${prefix}-tools`} />}
       {tab === 'features' && <SolarFeaturesChapter id={`${prefix}-features`} />}
       {tab === 'pipeline' && <SportsPipelineChapter id={`${prefix}-pipeline`} />}
       {tab === 'scaling' && <SportsScalingChapter id={`${prefix}-scaling`} />}
@@ -83,7 +85,7 @@ export function ProjectReader({ project, onClose }: { project: Project; onClose:
       {tab === 'mobile' && project.mobileScreenshots && <MobileGallery id={`${prefix}-mobile`} screens={project.mobileScreenshots} description={project.mobileDescription} highlights={project.mobileHighlights} />}
       {tab === 'demo' && (isSolar ? <DataAccessChapter id={`${prefix}-demo`} inline /> : Demo && <CaseChapter id={`${prefix}-demo`} title={t(demoCopy.title)} description={t(demoCopy.description)} layout="demo"><div className="reader-demo"><Demo /></div></CaseChapter>)}
       {tab === 'workflow' && <CaseChapter id={`${prefix}-workflow`} title={t('Workflow')}><div className="reader-workflow"><Diagram project={project} compact /></div></CaseChapter>}
-      {tab === 'engineering' && (isApi ? <ApiEngineeringChapter id={`${prefix}-engineering`} /> : isSolar ? <SolarMigrationChapter id={`${prefix}-engineering`} /> : isSports ? <><SportsMigrationChapter id={`${prefix}-engineering`} /><SportsRelatedProject inline /></> : <CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
+      {tab === 'engineering' && (isSolar ? <SolarMigrationChapter id={`${prefix}-engineering`} /> : isSports ? <><SportsMigrationChapter id={`${prefix}-engineering`} /><SportsRelatedProject inline /></> : <CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
         <CaseNotes label={t('Engineering notes')} notes={project.decisions.map(item => ({ label: t(item.title), title: t(item.title), body: <p>{t(item.text)}</p> }))} />
       </CaseChapter>)}
       {tab === 'delivery' && <CaseChapter id={`${prefix}-delivery`} title={t(project.caseHeadings?.delivery ?? 'Current status')}><div className="reader-outcome"><p>{t(project.delivery!)}</p>{project.lesson && <><h3>{t('What I learned')}</h3><p>{t(project.lesson)}</p></>}</div></CaseChapter>}
