@@ -31,10 +31,10 @@ export function AboutMe() {
     <LifePhotos />
     <section id="tanzania" className="about-outside-work life-tanzania" aria-labelledby="kilimanjaro-title">
       <div className="outside-work-story"><p className="eyebrow">{t('Outside work in Tanzania')}</p><h3 id="kilimanjaro-title">{t('Kilimanjaro, and the days after.')}</h3>
-        <p>{t('I reached the summit of Kilimanjaro, and found the climb exhausting. Seeing how hard the porters and guides worked, I felt their pay was far too low. After coming home, I kept thinking about how I could help.')}</p>
+        <p>{t('The climb to Kilimanjaro’s summit was exhausting. It left me with deep respect for the porters and guides who take on such demanding work for so little in return. I came home wanting to find ways to support them.')}</p>
         <p>{t('A local guide told me it was difficult to get accurate answers from AI in their native language; asking in English gave more precise results. That conversation stayed with me. I still wonder whether the AI era could leave Africa further behind if access to useful tools depends on English.')}</p>
-        <p>{t('Last year, I looked up the local price of sanitary pads and found they were expensive. Before the trip, I bought ballpoint pens, notebooks and sanitary pads, then brought them to a school after the climb. I hoped these small, practical things could offer the girls a little support.')}</p>
-        <p>{t('I want to do work that is useful to people, and contribute to a better world in the ways I can.')}</p>
+        <p>{t('Before travelling, I learned that sanitary pads were expensive locally and that many girls were leaving school. I brought sanitary pads and school supplies to donate, hoping to support their education and future.')}</p>
+        <p>{t('I’d like to take part in more charitable and community work. If you have ideas, I’d love to connect and explore what we can do together for a kinder world, where people can thrive alongside one another.')}</p>
       </div>
       <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 62px) / 2), (max-width: 1440px) 18vw, 260px" />)}</div>
     </section>

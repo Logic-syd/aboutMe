@@ -85,6 +85,10 @@
 .reference-home .career-history-picker button[aria-pressed='true'] { background: #dce5d6; box-shadow: none; }
 .reference-home .career-history-detail { padding-inline: 0; }
 .reference-home .career-history-detail h3 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 38px; }
+.reference-home .career-history-panels { display: grid; min-width: 0; }
+.reference-home .career-history-panels .career-history-detail { grid-area: 1 / 1; align-self: stretch; display: flex; flex-direction: column; }
+.reference-home .career-history-detail[aria-hidden='true'] { visibility: hidden; pointer-events: none; }
+.reference-home .career-history-panels .experience-case-links { margin-top: auto; padding-top: 22px; }
 .reference-home .place-picker button, .reference-home .career-map-frame { background: #e5eae0; border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
 .reference-home .contact-section { background: transparent; border-top: 1px solid var(--line); }
 .reference-home .contact-inner { grid-template-columns: minmax(180px, .55fr) minmax(0, 1.65fr); align-items: center; column-gap: clamp(36px, 5vw, 72px); row-gap: 18px; }
@@ -183,9 +187,28 @@
 .reference-home .work-subheading > p { font-size: 13px; color: var(--muted); }
 .reference-home .work-skills { border: 0; border-top: 1px solid var(--line); margin-top: 28px; padding-top: 28px; }
 .reference-home .work-skills > h3 { font: 400 30px var(--editorial-serif), Georgia, serif; }
-.reference-home .work-skills .skills-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
-.reference-home .work-skills h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
-.reference-home .work-skills .skills-group li { font-size: 13px; color: var(--muted); }
+.reference-home .work-skills .skills-overview { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.1fr 1fr .9fr; grid-template-areas: 'web spatial ai' 'web backend backend'; gap: 26px 36px; margin-top: 24px; padding: 18px 12px 28px; }
+.reference-home .work-skills .skills-overview::before { content: ''; position: absolute; z-index: -1; width: 66%; height: 70%; top: 8%; left: 25%; border: 1px dashed #bdcbb9; border-radius: 50%; transform: rotate(-12deg); pointer-events: none; }
+.reference-home .work-skills .skills-overview::after { content: ''; position: absolute; z-index: -1; width: 42%; height: 72%; right: 10%; top: 15%; border: 1px solid #d7c5cb; border-radius: 50%; transform: rotate(24deg); pointer-events: none; }
+.reference-home .work-skills .skills-group:nth-child(1) { grid-area: web; align-self: center; transform: rotate(-2deg); }
+.reference-home .work-skills .skills-group:nth-child(2) { grid-area: spatial; transform: rotate(3deg); }
+.reference-home .work-skills .skills-group:nth-child(3) { grid-area: backend; padding-left: 24px; transform: rotate(-1deg); }
+.reference-home .work-skills .skills-group:nth-child(4) { grid-area: ai; padding-top: 20px; transform: rotate(-3deg); }
+.reference-home .work-skills h4 { margin: 0 0 16px; font-size: 11px; line-height: 1.5; letter-spacing: .06em; font-weight: 500; color: var(--muted); }
+.reference-home .work-skills .skills-group ul { align-items: center; gap: 13px 9px; }
+.reference-home .work-skills .skills-group li { position: relative; max-width: 100%; padding: 5px 12px; border: 1px solid #afbfaa; border-radius: 30px; background: #f4f6ef; font-size: 15px; line-height: 1.35; color: var(--primary); }
+.reference-home .work-skills .skills-group li::after { content: none; }
+.reference-home .work-skills .skills-group li:nth-child(3n) { transform: rotate(4deg); border-radius: 5px; background: #eee1e5; border-color: #d9bfc9; }
+.reference-home .work-skills .skills-group li:nth-child(4n) { transform: rotate(-4deg); }
+.reference-home .work-skills .skills-group li:first-child { font: 400 clamp(36px, 3.8vw, 54px)/1 var(--editorial-serif), Georgia, serif; padding: 9px 19px; }
+.reference-home .work-skills .skills-group:nth-child(1) li:first-child { font-size: clamp(50px, 5.2vw, 74px); background: var(--primary); color: #f7f8f1; transform: rotate(-5deg); }
+.reference-home .work-skills .skills-group:nth-child(1) li:nth-child(2) { font-size: 20px; transform: rotate(3deg); }
+.reference-home .work-skills .skills-group:nth-child(1) li:nth-child(4), .reference-home .work-skills .skills-group:nth-child(1) li:nth-child(5) { font: 400 31px/1.1 var(--editorial-serif), Georgia, serif; border: 0; background: transparent; }
+.reference-home .work-skills .skills-group:nth-child(2) li:first-child { border-radius: 46% 54% 49% 51%; border-color: var(--primary); }
+.reference-home .work-skills .skills-group:nth-child(2) li:nth-child(3) { background: #dce8d6; border-color: #a9bea0; }
+.reference-home .work-skills .skills-group:nth-child(3) li:nth-child(3) { font-size: 22px; transform: rotate(-4deg); }
+.reference-home .work-skills .skills-group:nth-child(3) li:nth-child(4) { font-size: 21px; }
+.reference-home .work-skills .skills-group:nth-child(4) li:first-child { font-size: 26px; background: #ead9e1; border-color: #d0abbc; border-radius: 6px; }
 .reference-home .life-chapter { border-top: 1px solid var(--line); background: #e8eee4; }
 .reference-home .life-introduction { display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); row-gap: 24px; align-items: start; padding-bottom: 40px; }
 .reference-home .life-introduction-copy { grid-column: 2; grid-row: 1; }
@@ -268,18 +291,11 @@
 .reference-home .life-tanzania .outside-work-photo + .outside-work-photo { margin-top: 42px; }
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger img { height: 100%; }
-@media (min-width: 801px) {
- .reference-home .life-cities { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(24px, 3vw, 44px); align-items: start; padding-block: 24px; }
- .reference-home .life-cities > .life-subheading { grid-column: 1; grid-row: 1; margin-bottom: 16px; }
- .reference-home .life-cities > .life-subheading h3 { font-size: clamp(32px, 3.4vw, 48px); }
- .reference-home .life-cities .career-explorer, .reference-home .life-cities .career-map-panel { display: contents; }
- .reference-home .life-cities .career-location-picker { grid-column: 1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; margin-bottom: 16px; }
- .reference-home .life-cities .career-location-picker button { padding-block: 5px; }
- .reference-home .life-cities .career-map-column { grid-column: 1; grid-row: 3; }
- .reference-home .life-cities .career-selected { grid-column: 2; grid-row: 1 / 4; }
- .reference-home .life-cities .career-map-canvas { height: clamp(260px, 34svh, 340px); }
-}
 @media (min-width: 801px) and (max-height: 760px) {
+ .reference-home .work-history { padding-top: 20px; }
+ .reference-home .work-subheading { margin-bottom: 14px; }
+ .reference-home .work-skills { padding-top: 18px; }
+ .reference-home .work-skills .skills-overview { margin-top: 12px; padding-top: 12px; padding-bottom: 12px; gap: 16px 28px; }
  .reference-home .world-heading { margin-bottom: 18px; gap: 32px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
  .reference-home .world-heading > p { font-size: 15px; }
@@ -293,12 +309,10 @@
  .reference-home .life-tanzania { padding-block: 12px; }
  .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; margin-bottom: 12px; }
  .reference-home .life-tanzania .outside-work-story > p:not(.eyebrow) { line-height: 1.6; margin-top: 9px; }
- .reference-home .life-cities { padding-block: 8px; }
- .reference-home .life-cities > .life-subheading, .reference-home .life-cities .career-location-picker { margin-bottom: 8px; }
- .reference-home .life-cities .map-note { margin-top: 4px; }
- .reference-home .life-cities .career-map-canvas { height: clamp(220px, calc(100svh - 374px), 280px); }
 }
 @media (max-width: 1100px) and (min-width: 801px) {
+ .reference-home .work-skills .skills-overview { grid-template-columns: 1fr 1fr; grid-template-areas: 'web spatial' 'backend ai'; }
+ .reference-home .work-skills .skills-group:nth-child(3) { padding-left: 0; }
  .reference-home .life-cities .place-memory-photo { width: 140px; margin-left: 18px; }
  .reference-home .header-connect { display: none; }
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 1.6fr) 300px; }
@@ -320,7 +334,8 @@
  .reference-home .world-featured-list button { min-height: 44px; }
  .reference-home .work-subheading { display: block; }
  .reference-home .work-subheading p { margin-top: 10px; }
- .reference-home .work-skills .skills-overview { grid-template-columns: 1fr 1fr; }
+ .reference-home .work-skills .skills-overview { grid-template-columns: 1fr 1fr; grid-template-areas: 'web spatial' 'backend ai'; gap: 32px 22px; }
+ .reference-home .work-skills .skills-group:nth-child(3) { padding-left: 0; }
  .reference-home .life-introduction { display: block; padding-bottom: 40px; }
  .reference-home .life-graduation { max-width: 520px; margin: 30px auto 0; }
  .reference-home .life-background { margin-top: 28px; }
@@ -346,7 +361,9 @@
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 56px; }
  .reference-home .world-featured-list { display: block; }
  .reference-home .work-skills .skills-overview { display: block; }
- .reference-home .work-skills .skills-group + .skills-group { margin-top: 20px; }
+ .reference-home .work-skills .skills-overview::before { width: 80%; height: 34%; left: 10%; top: 8%; transform: rotate(-10deg); }
+ .reference-home .work-skills .skills-overview::after { width: 70%; height: 32%; right: 10%; top: auto; bottom: 4%; transform: rotate(8deg); }
+ .reference-home .work-skills .skills-group + .skills-group { margin-top: 34px; }
  .reference-home .life-cities .place-memory-photo { width: 130px; margin-left: 16px; }
  .reference-home .life-photo-heading { flex-wrap: wrap; gap: 16px; }
 }
