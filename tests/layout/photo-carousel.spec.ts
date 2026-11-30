@@ -10,11 +10,14 @@ test('life photographs belong to their stories and still open the original', asy
   const outsideWork = about.locator('.life-outside-work');
   const track = outsideWork.getByRole('region', { name: 'Outside work photos', exact: true });
   await expect(track).toHaveAttribute('data-life-photo-track');
-  await expect(track.locator('.personal-photo')).toHaveCount(7);
-  await expect(track.getByRole('button', { name: 'Open photo: By a snowy river', exact: true })).toHaveCount(1);
+  await expect(track.locator('.personal-photo')).toHaveCount(8);
+  await expect(track.getByRole('button', { name: 'Open photo: By a snowy river · Allgäu', exact: true })).toHaveCount(1);
   await expect(track.getByRole('button', { name: 'Open photo: Rome', exact: true })).toHaveCount(1);
   const pragueTrigger = track.getByRole('button', { name: 'Open photo: Kafka bookshop · Prague', exact: true });
   await expect(pragueTrigger).toHaveCount(1);
+  const catCaption = 'With my cat in China. Once I’m settled in Germany, I hope to bring my cat over.';
+  const catTrigger = track.getByRole('button', { name: `Open photo: ${catCaption}`, exact: true });
+  await expect(catTrigger).toHaveCount(1);
   const previous = outsideWork.getByRole('button', { name: 'Previous photos', exact: true });
   const next = outsideWork.getByRole('button', { name: 'Next photos', exact: true });
   await expect(previous).toBeDisabled();
@@ -54,6 +57,21 @@ test('life photographs belong to their stories and still open the original', asy
   const endTrack = await track.boundingBox();
   expect(lastFrame!.x).toBeGreaterThanOrEqual(endTrack!.x - 1);
   expect(lastFrame!.x + lastFrame!.width).toBeLessThanOrEqual(endTrack!.x + endTrack!.width + 1);
+
+  const catPhoto = track.locator('.personal-photo').last();
+  await expect(catPhoto.locator('figcaption')).toHaveText(catCaption);
+  await expect(catPhoto.locator('figcaption')).toBeVisible();
+  await catTrigger.click();
+  const catDialog = catPhoto.getByRole('dialog', { name: catCaption, exact: true });
+  await expect(catDialog).toBeVisible();
+  const catOriginal = catDialog.locator('img');
+  await expect(catOriginal).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fwith-my-cat.jpg/);
+  await expect(catOriginal).toHaveAttribute('width', '960');
+  await expect(catOriginal).toHaveAttribute('height', '1280');
+  await expect.poll(() => catOriginal.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(catDialog).not.toBeVisible();
+  await expect(catTrigger).toBeFocused();
 
   for (let step = 0; step < photoCount && await previous.isEnabled(); step++) await movePhotos('previous');
   await expect(previous).toBeDisabled();

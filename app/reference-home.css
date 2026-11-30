@@ -242,6 +242,8 @@
 .reference-home .life-interest-photo:nth-child(5) { --photo-scale: .92; --photo-shift: 1.2; margin-left: clamp(12px, 1.5vw, 24px); }
 .reference-home .life-interest-photo:nth-child(6) { --photo-scale: .78; --photo-shift: .35; }
 .reference-home .life-interest-photo:nth-child(7) { --photo-scale: .9; --photo-shift: 1; }
+.reference-home .life-interest-photo.life-cat-photo { --photo-scale: .88; --photo-shift: 0; margin-left: clamp(12px, 1.5vw, 24px); }
+.reference-home .life-chapter .life-cat-photo figcaption { font-size: 13px; line-height: 1.55; color: var(--ink); }
 .reference-home .life-interest-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania { display: grid; grid-template-columns: .8fr 1.2fr; gap: 6%; align-items: center; padding: 44px 0 12px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-tanzania .outside-work-story { border: 0; padding: 0; }
@@ -299,6 +301,7 @@
  .reference-home .life-interest-photo:nth-child(3) { --photo-scale: .94; }
  .reference-home .life-interest-photo:nth-child(5) { --photo-scale: .94; margin-left: 10px; }
  .reference-home .life-interest-photo:nth-child(6) { --photo-scale: .82; }
+ .reference-home .life-interest-photo.life-cat-photo { --photo-scale: 1; margin-left: 10px; }
  .reference-home .life-photo-heading h3 { font-size: 38px; }
  .reference-home .life-tanzania { display: block; }
  .reference-home .life-tanzania .outside-work-photos { margin-top: 28px; }
