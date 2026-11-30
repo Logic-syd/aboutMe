@@ -187,22 +187,22 @@
 .reference-home .work-skills h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
 .reference-home .work-skills .skills-group li { font-size: 13px; color: var(--muted); }
 .reference-home .life-chapter { border-top: 1px solid var(--line); background: #e8eee4; }
-.reference-home .life-introduction { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; align-items: center; padding-bottom: 58px; }
-.reference-home .life-introduction-copy > p { max-width: 530px; font-size: 15px; color: var(--muted); line-height: 1.8; }
+.reference-home .life-introduction { display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); row-gap: 24px; align-items: start; padding-bottom: 40px; }
+.reference-home .life-introduction-copy { grid-column: 2; grid-row: 1; }
+.reference-home .life-introduction-copy > p { font-size: 15px; color: var(--muted); line-height: 1.8; }
 .reference-home .life-introduction-copy .life-lead { margin: 22px 0 16px; font-size: 24px; line-height: 1.45; color: var(--ink); }
 .reference-home .life-introduction-copy > p + p:not(.life-lead) { margin-top: 16px; }
-.reference-home .life-background { margin-top: 24px; }
-.reference-home .life-background > summary { width: fit-content; cursor: pointer; font-size: 14px; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
-.reference-home .life-education { margin-top: 24px; }
+.reference-home .life-background { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
+.reference-home .life-education { margin-top: 0; }
 .reference-home .life-education h3, .reference-home .life-languages h3 { font: 400 24px var(--editorial-serif), Georgia, serif; margin-bottom: 9px; }
 .reference-home .life-education p, .reference-home .life-education summary { font-size: 13px; line-height: 1.7; color: var(--muted); }
 .reference-home .life-education summary { cursor: pointer; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .reference-home .life-education details p { margin-top: 8px; }
-.reference-home .life-languages { margin-top: 24px; }
+.reference-home .life-languages { margin-top: 0; scroll-margin-top: 110px; }
 .reference-home .life-languages dl { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; }
 .reference-home .life-languages dl > div { display: flex; gap: 8px; font-size: 13px; }
 .reference-home .life-languages dd { margin: 0; color: var(--muted); }
-.reference-home .life-graduation { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); align-items: start; padding: 12px 8px 0; }
+.reference-home .life-graduation { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); align-items: start; padding: 12px 8px 0; }
 .reference-home .life-graduation > .personal-photo { grid-row: 1; min-width: 0; position: relative; }
 .reference-home .life-graduation-main { grid-column: 1 / 10; z-index: 1; }
 .reference-home .life-graduation-main .personal-photo-trigger { transform: rotate(-2deg); }
@@ -240,7 +240,7 @@
 .reference-home .life-cities .map-note { margin-top: 10px; padding: 0; font-size: 11px; }
 .reference-home .life-cities .career-map-visual { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); box-shadow: none; backdrop-filter: none; }
 .reference-home .life-cities .map-toolbar { background: transparent; }
-.reference-home .life-outside-work { --life-photo-width: clamp(176px, calc((100svh - 410px) * .75), 320px); --life-photo-shift: clamp(20px, 5svh, 44px); min-width: 0; padding: 36px 0; border-top: 1px solid #b4c4b3; }
+.reference-home .life-outside-work { --life-photo-width: clamp(176px, calc((100svh - 410px) * .75), 320px); --life-photo-shift: clamp(36px, 8.5svh, 80px); min-width: 0; padding: 36px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-photo-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
 .reference-home .life-photo-heading h3 { font: 400 clamp(36px, 4vw, 54px)/1.1 var(--editorial-serif), Georgia, serif; }
 .reference-home .life-photo-heading p { margin-top: 12px; font-size: 15px; line-height: 1.7; color: var(--muted); }
@@ -250,14 +250,14 @@
 .reference-home .life-photo-controls button:disabled { opacity: .35; cursor: default; }
 .reference-home .life-photo-track { display: flex; align-items: flex-start; gap: clamp(24px, 2.2vw, 32px); overflow-x: auto; overscroll-behavior-x: contain; padding: 4px 2px 14px; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
 .reference-home .life-interest-photo { flex: 0 0 calc(var(--life-photo-width) * var(--photo-scale, 1)); min-width: 0; margin-top: calc(var(--life-photo-shift) * var(--photo-shift, 0)); }
-.reference-home .life-interest-photo.life-ai-photo { --photo-scale: .94; --photo-shift: 0; }
-.reference-home .life-interest-photo:nth-child(2) { --photo-scale: .82; --photo-shift: .65; }
-.reference-home .life-interest-photo:nth-child(4) { --photo-scale: .9; --photo-shift: .9; }
+.reference-home .life-interest-photo.life-ai-photo { --photo-scale: .82; --photo-shift: .1; }
+.reference-home .life-interest-photo:nth-child(2) { --photo-scale: .88; --photo-shift: 1.4; }
+.reference-home .life-interest-photo:nth-child(4) { --photo-scale: .8; --photo-shift: 1.6; }
 .reference-home .life-interest-photo:nth-child(5) { --photo-scale: .96; --photo-shift: .25; }
-.reference-home .life-interest-photo:nth-child(6) { --photo-scale: .92; --photo-shift: 1.2; margin-left: clamp(12px, 1.5vw, 24px); }
-.reference-home .life-interest-photo:nth-child(7) { --photo-scale: .78; --photo-shift: .35; }
-.reference-home .life-interest-photo:nth-child(8) { --photo-scale: .9; --photo-shift: 1; }
-.reference-home .life-interest-photo.life-cat-photo { --photo-scale: .88; --photo-shift: 0; margin-left: clamp(12px, 1.5vw, 24px); }
+.reference-home .life-interest-photo:nth-child(6) { --photo-scale: .9; --photo-shift: 1.35; margin-left: clamp(12px, 1.5vw, 24px); }
+.reference-home .life-interest-photo:nth-child(7) { --photo-scale: .73; --photo-shift: .2; }
+.reference-home .life-interest-photo:nth-child(8) { --photo-scale: .9; --photo-shift: 1.05; }
+.reference-home .life-interest-photo.life-cat-photo { --photo-scale: .9; --photo-shift: .1; margin-left: clamp(12px, 1.5vw, 24px); }
 .reference-home .life-chapter .life-cat-photo figcaption, .reference-home .life-chapter .life-ai-photo figcaption { font-size: 13px; line-height: 1.55; color: var(--ink); }
 .reference-home .life-interest-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania { display: grid; grid-template-columns: .8fr 1.2fr; gap: 6%; align-items: center; padding: 44px 0 12px; border-top: 1px solid #b4c4b3; }
@@ -274,10 +274,10 @@
  .reference-home .project-world .project-explorer-workspace { --scene-height: clamp(320px, calc(100svh - 280px), 440px); }
  .reference-home .world-featured-list li { padding-block: 11px; }
  .reference-home .world-featured-list h3 { font-size: 21px; }
- .reference-home .life-introduction { gap: 6%; padding-bottom: 36px; }
+ .reference-home .life-introduction { row-gap: 16px; padding-bottom: 16px; }
  .reference-home .life-introduction-copy .life-lead { font-size: 20px; margin-block: 15px 12px; }
- .reference-home .life-education, .reference-home .life-languages { margin-top: 18px; }
  .reference-home .life-graduation { max-width: 430px; }
+ .reference-home .life-outside-work { --life-photo-shift: clamp(32px, calc((100svh - 500px) * .4), 65px); padding-block: 22px; }
  .reference-home .life-tanzania .outside-work-photos { max-width: 500px; margin-left: auto; }
  .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; }
 }
@@ -306,14 +306,16 @@
  .reference-home .work-skills .skills-overview { grid-template-columns: 1fr 1fr; }
  .reference-home .life-introduction { display: block; padding-bottom: 40px; }
  .reference-home .life-graduation { max-width: 520px; margin: 30px auto 0; }
+ .reference-home .life-background { margin-top: 28px; }
+ .reference-home .life-languages { scroll-margin-top: 160px; }
  .reference-home .life-cities .career-location-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
  .reference-home .life-cities .career-map-panel { grid-template-columns: minmax(0, 1fr); gap: 24px; }
  .reference-home .life-cities .career-map-canvas { height: clamp(250px, 48vw, 340px); }
  .reference-home .life-cities .place-memory-photo { width: 140px; }
- .reference-home .life-outside-work { --life-photo-width: min(72vw, 280px); --life-photo-shift: 24px; }
+ .reference-home .life-outside-work { --life-photo-width: min(72vw, 280px); --life-photo-shift: 56px; }
  .reference-home .life-photo-track { gap: 20px; }
  .reference-home .life-interest-photo:nth-child(2) { --photo-scale: .88; }
- .reference-home .life-interest-photo:nth-child(4) { --photo-scale: .94; }
+ .reference-home .life-interest-photo:nth-child(4) { --photo-scale: .84; }
  .reference-home .life-interest-photo:nth-child(6) { --photo-scale: .94; margin-left: 10px; }
  .reference-home .life-interest-photo:nth-child(7) { --photo-scale: .82; }
  .reference-home .life-interest-photo.life-cat-photo { --photo-scale: 1; margin-left: 10px; }
@@ -322,6 +324,7 @@
  .reference-home .life-tanzania .outside-work-photos { margin-top: 28px; }
 }
 @media (max-width: 520px) {
+ .reference-home .life-background { grid-template-columns: minmax(0, 1fr); gap: 24px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 56px; }
  .reference-home .world-featured-list { display: block; }
  .reference-home .work-skills .skills-overview { display: block; }

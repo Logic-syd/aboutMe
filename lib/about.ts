@@ -21,11 +21,11 @@ export const outdoorPhotos: PersonalPhoto[] = [
   { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow in Allgäu', caption: 'By a snowy river · Allgäu', shortCaption: 'Allgäu', width: 960, height: 1280, fit: 'contain' },
 ];
 export const museumPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind in a museum hall in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'At a museum in Tallinn · A Tenet filming location', shortCaption: 'Tallinn · Tenet', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
-  { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture in a museum in Vienna', caption: 'At a museum in Vienna', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind at Kumu Art Museum in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
+  { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture at Albertina Modern in Vienna', caption: 'Albertina Modern, Vienna', width: 960, height: 1280, fit: 'contain' },
 ];
 export const travelPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/rome-portrait.jpg', alt: 'Yidan in a green floral dress holding a plush toy in front of a columned stone building in Rome', caption: 'Rome', width: 959, height: 1280, fit: 'contain' },
+  { src: '/images/personal/rome-portrait.jpg', alt: 'Yidan in a green floral dress holding a plush toy in front of a columned stone building in Rome', caption: 'Rome, waiting to see the Pope', width: 959, height: 1280, fit: 'contain' },
   { src: '/images/personal/prague-kafka-bookshop.jpg', alt: 'Yidan in a pale pink jacket reading a book beside wooden bookshelves at the Kafka bookshop in Prague', caption: 'Kafka bookshop · Prague', shortCaption: 'Kafka bookshop, Prague', width: 960, height: 1280, fit: 'contain' },
 ];
 export const personalPhotos: PersonalPhoto[] = [
