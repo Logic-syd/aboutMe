@@ -16,11 +16,22 @@ test('life photographs belong to their stories and still open the original', asy
     expect(photos.width).toBeLessThan(copy.width);
   }
   const outsideWork = about.locator('.life-outside-work');
-  const track = outsideWork.getByRole('region', { name: 'Outside work photos', exact: true });
+  const track = outsideWork.getByRole('region', { name: 'Life photos', exact: true });
   await expect(track).toHaveAttribute('data-life-photo-track');
-  await expect(track.locator('.personal-photo')).toHaveCount(9);
+  await expect(track.locator('figcaption')).toHaveText([
+    'I love coding. Once I get into it, everything else fades into the background.',
+    'Kafka bookshop, Prague',
+    'In-person AI events: OpenAI DevDay Exchange Community Event',
+    'Hiking in Tegernsee',
+    'Hiking in Allgäu',
+    'Kumu Art Museum, Tallinn — a Tenet filming location',
+    'Royal Museums of Fine Arts of Belgium, Brussels',
+    'Rome, waiting to see the Pope',
+    'I love Munich beer, especially during a hiking break.',
+    'With my cat in China. Once I’m settled in Germany, I hope to bring my cat over.',
+  ]);
   const aiCaption = 'In-person AI events: OpenAI DevDay Exchange Community Event';
-  const aiPhoto = track.locator('.personal-photo').first();
+  const aiPhoto = track.locator('.personal-photo').nth(2);
   const aiTrigger = aiPhoto.getByRole('button', { name: `Open photo: ${aiCaption}`, exact: true });
   await expect(aiPhoto.locator('figcaption')).toHaveText(aiCaption);
   await expect(aiPhoto.locator('figcaption')).toBeVisible();
@@ -35,13 +46,14 @@ test('life photographs belong to their stories and still open the original', asy
   await page.keyboard.press('Escape');
   await expect(aiDialog).not.toBeVisible();
   await expect(aiTrigger).toBeFocused();
+  await track.evaluate(el => el.scrollTo({ left: 0, behavior: 'instant' }));
   await expect(track.getByRole('button', { name: 'Open photo: Hiking in Allgäu', exact: true })).toHaveCount(1);
   await expect(track.getByRole('button', { name: 'Open photo: Rome, waiting to see the Pope', exact: true })).toHaveCount(1);
-  for (const caption of ['Kumu Art Museum, Tallinn — a Tenet filming location', 'Albertina Modern, Vienna', 'Rome, waiting to see the Pope']) {
+  for (const caption of ['Kumu Art Museum, Tallinn — a Tenet filming location', 'Royal Museums of Fine Arts of Belgium, Brussels', 'Rome, waiting to see the Pope']) {
     await expect(track.locator('figcaption').filter({ hasText: caption })).toBeVisible();
   }
   // Different sizes alone can still align the centers; keep the museum/Rome rhythm visibly staggered.
-  const frames = await track.locator('.personal-photo-trigger').evaluateAll(elements => elements.slice(1, 4).map(el => {
+  const frames = await track.locator('.personal-photo-trigger').evaluateAll(elements => elements.slice(5, 8).map(el => {
     const box = el.getBoundingClientRect();
     return { center: box.y + box.height / 2, height: box.height };
   }));

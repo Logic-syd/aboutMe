@@ -9,7 +9,7 @@ export const contactPhoto: PersonalPhoto = { src: '/images/personal/contact-port
 export const catPhoto: PersonalPhoto = { src: '/images/personal/with-my-cat.jpg', alt: 'Yidan in a pale purple floral top holding her tabby cat outdoors in China', caption: 'With my cat in China. Once I’m settled in Germany, I hope to bring my cat over.', width: 960, height: 1280, fit: 'contain' };
 export const aiCommunityPhoto: PersonalPhoto = { src: '/images/personal/ai-community-event.jpg', alt: 'Black OpenAI DevDay Exchange Community Event tote bags with OpenAI and Codex stickers and a bag of coffee', caption: 'In-person AI events: OpenAI DevDay Exchange Community Event', width: 2880, height: 3840, fit: 'contain' };
 export const footballPhoto: PersonalPhoto = { src: '/images/personal/football-afternoon.jpg', alt: 'Yidan wearing a football shirt in a boat, with autumn trees behind her', caption: 'A football shirt and an afternoon on the water', shortCaption: 'An afternoon on the water', width: 960, height: 1280, position: '50% 45%' };
-export const laptopPhoto: PersonalPhoto = { src: '/images/personal/laptop-portrait.jpg', alt: 'Yidan using a sticker-covered laptop at a round table', caption: 'At my laptop', width: 853, height: 1280, fit: 'contain' };
+export const laptopPhoto: PersonalPhoto = { src: '/images/personal/laptop-portrait.jpg', alt: 'Yidan absorbed in coding on a sticker-covered laptop at a round table', caption: 'I love coding. Once I get into it, everything else fades into the background.', width: 853, height: 1280, fit: 'contain' };
 export const apronPhoto: PersonalPhoto = { src: '/images/personal/apron-portrait.jpg', alt: 'Yidan wearing a red-and-black patterned shirt and a grey apron indoors', caption: 'In an apron', width: 960, height: 1280, fit: 'contain' };
 export const bladePhoto: PersonalPhoto = { src: '/images/personal/long-blade-portrait.jpg', alt: 'Yidan holding a long-handled curved blade behind a red wooden stand', caption: 'A very tall blade', width: 960, height: 1280, fit: 'contain' };
 export const waterfallPhoto: PersonalPhoto = { src: '/images/personal/waterfall-portrait.jpg', alt: 'Yidan in a light checked dress beside turquoise water, small waterfalls and green foliage', caption: 'By the waterfalls', width: 960, height: 1280, fit: 'contain' };
@@ -22,7 +22,7 @@ export const outdoorPhotos: PersonalPhoto[] = [
 ];
 export const museumPhotos: PersonalPhoto[] = [
   { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind at Kumu Art Museum in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
-  { src: '/images/personal/museum-sculpture.jpg', alt: 'Yidan in a green patterned dress beside a bright orange sculpture at Albertina Modern in Vienna', caption: 'Albertina Modern, Vienna', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/brussels-royal-museums.jpg', alt: 'Yidan looking at The Death of Marat at the Royal Museums of Fine Arts of Belgium in Brussels', caption: 'Royal Museums of Fine Arts of Belgium, Brussels', width: 960, height: 1280, fit: 'contain' },
 ];
 export const travelPhotos: PersonalPhoto[] = [
   { src: '/images/personal/rome-portrait.jpg', alt: 'Yidan in a green floral dress holding a plush toy in front of a columned stone building in Rome', caption: 'Rome, waiting to see the Pope', width: 959, height: 1280, fit: 'contain' },

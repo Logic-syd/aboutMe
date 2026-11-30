@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
-import { aiCommunityPhoto, catPhoto, museumPhotos, outdoorPhotos, travelPhotos } from '@/lib/about';
+import { aiCommunityPhoto, catPhoto, laptopPhoto, museumPhotos, outdoorPhotos, travelPhotos } from '@/lib/about';
 
-const photos = [aiCommunityPhoto, ...museumPhotos, ...travelPhotos, outdoorPhotos[0], outdoorPhotos[1], outdoorPhotos[3], catPhoto];
+const photos = [laptopPhoto, travelPhotos[1], aiCommunityPhoto, outdoorPhotos[1], outdoorPhotos[3], ...museumPhotos, travelPhotos[0], outdoorPhotos[0], catPhoto];
 
 export function LifePhotos() {
   const { t } = usePortfolioLanguage();
@@ -42,13 +42,13 @@ export function LifePhotos() {
 
   return <section id="life-outside-work" className="life-outside-work" aria-labelledby="life-outside-work-title">
     <div className="life-photo-heading">
-      <div><h3 id="life-outside-work-title">{t('Outside work')}</h3><p>{t('AI meetups, museums, bookshops, time outdoors — and my cat.')}</p></div>
+      <div><h3 id="life-outside-work-title">{t('Life')}</h3><p>{t('Coding, bookshops, AI meetups, time outdoors, art — and my cat.')}</p></div>
       <div className="life-photo-controls">
         <button type="button" aria-label={t('Previous photos')} aria-controls="life-photo-track" disabled={edges.start} onClick={() => move(-1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m14 6-6 6 6 6" /></svg></button>
         <button type="button" aria-label={t('Next photos')} aria-controls="life-photo-track" disabled={edges.end} onClick={() => move(1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m10 6 6 6-6 6" /></svg></button>
       </div>
     </div>
-    <div ref={track} id="life-photo-track" className="life-photo-track" data-life-photo-track role="region" aria-label={t('Outside work photos')} tabIndex={0} onKeyDown={event => {
+    <div ref={track} id="life-photo-track" className="life-photo-track" data-life-photo-track role="region" aria-label={t('Life photos')} tabIndex={0} onKeyDown={event => {
       if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
