@@ -75,9 +75,10 @@ test('Projects navigation opens the new page while section navigation stays on t
   await expect(navigation.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects');
   await expect(navigation.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '#about');
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
-  await page.locator('.world-featured-list').getByRole('link', { name: 'Explore Language learning with AI', exact: true }).click();
-  await expect(page).toHaveURL('/projects#wordweave');
-  await expect(page.locator('#reader-wordweave')).toBeVisible();
+  await expect(page.locator('.town-guide')).toContainText('Chess, catching trains, sorting bottles, learning languages');
+  await page.locator('.town-projects-link').click();
+  await expect(page).toHaveURL('/projects');
+  await expect(page.locator('#catalog-title')).toBeVisible();
 });
 
 test('portrait shrinks, name rows scroll in opposite directions and reduced motion stays static', async ({ page }) => {

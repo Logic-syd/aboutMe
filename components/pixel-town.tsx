@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -12,13 +12,13 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 import styles from './pixel-town.module.css';
 
 type PlaceId = 'studio' | 'cafe' | 'cabin' | 'bottles' | 'station' | 'post';
-const places: { id: PlaceId; name: string; tab: string; x: number; y: number; color: string; roof: string; title: string; slugs: string[]; href: string; action: string }[] = [
-  { id: 'studio', name: 'The studio', tab: 'Work', x: 21, y: 11, color: '#e7ddc8', roof: '#99958e', title: 'Commercial projects.', slugs: ['renewable-energy-api', 'isolarcloud', 'ronghe-pay', 'sports-education'], href: '#work-projects', action: 'More projects' },
-  { id: 'cafe', name: 'Coffee corner', tab: 'Coffee', x: 49, y: 19, color: '#eedbd6', roof: '#b28a98', title: 'Coffee & craft beer map.', slugs: ['discovery-map'], href: '/projects/discovery-map', action: 'View project' },
-  { id: 'cabin', name: 'Mountain hut', tab: 'Chess', x: 77, y: 25, color: '#dccfb5', roof: '#81968a', title: 'Mountain Chess.', slugs: ['mountain-chess'], href: '/projects/mountain-chess', action: 'View project' },
-  { id: 'station', name: 'The station', tab: 'Train', x: 21, y: 62, color: '#e2e1d3', roof: '#93a9af', title: 'Catch That Train!', slugs: ['catch-that-train'], href: '/projects/catch-that-train', action: 'View project' },
-  { id: 'bottles', name: 'Bottle shop', tab: 'Pfand', x: 49, y: 67, color: '#dae5d8', roof: '#84a69a', title: 'Pfand Pause.', slugs: ['pfand-pause'], href: '/projects/pfand-pause', action: 'View project' },
-  { id: 'post', name: 'The post office', tab: 'Contact', x: 77, y: 62, color: '#e7ddcc', roof: '#b09c87', title: 'Up for a coffee chat?', slugs: [], href: 'https://linkedin.com/in/yidanshao/', action: 'Let’s connect on LinkedIn' },
+const places: { id: PlaceId; name: string; tab: string; x: number; y: number; color: string; roof: string; title: string; description: string; slugs: string[]; action: string }[] = [
+  { id: 'studio', name: 'All projects', tab: 'Projects', x: 21, y: 11, color: '#e7ddc8', roof: '#99958e', title: 'A little town of personal projects.', description: 'Each building is a personal project. Pick a place, try a game or explore something I’ve built.', slugs: [], action: 'Projects' },
+  { id: 'cafe', name: 'Coffee corner', tab: 'Coffee', x: 49, y: 19, color: '#eedbd6', roof: '#b28a98', title: 'Coffee & craft beer map.', description: 'A map for discovering coffee and craft beer, built around a collection of more than 500 curated places.', slugs: ['discovery-map'], action: 'View project' },
+  { id: 'cabin', name: 'Mountain hut', tab: 'Chess', x: 77, y: 25, color: '#dccfb5', roof: '#81968a', title: 'Mountain Chess.', description: 'A chess companion for hiking breaks, with a computer opponent, saved games and offline play after the first online setup.', slugs: ['mountain-chess'], action: 'Play chess' },
+  { id: 'station', name: 'The station', tab: 'Train', x: 21, y: 62, color: '#e2e1d3', roof: '#93a9af', title: 'Catch That Train!', description: 'A game about rushing for a train in China. Choose a traveller, find your way through the station and balance time, energy and unexpected interruptions.', slugs: ['catch-that-train'], action: 'Play the game' },
+  { id: 'bottles', name: 'Bottle shop', tab: 'Pfand', x: 49, y: 67, color: '#dae5d8', roof: '#84a69a', title: 'Pfand Pause.', description: 'A bottle-return puzzle inspired by life in Germany. Sort bottles through twenty untimed rounds, then try glass sorting and a packaging quiz.', slugs: ['pfand-pause'], action: 'Play the game' },
+  { id: 'post', name: 'Wordweave', tab: 'Wordweave', x: 77, y: 62, color: '#e7ddcc', roof: '#b09c87', title: 'Wordweave.', description: 'An AI-assisted language-learning app I started for myself, with contextual vocabulary, listening and speaking practice in English and German.', slugs: ['wordweave'], action: 'Try Wordweave' },
 ];
 
 function Building({ place }: { place: typeof places[number] }) {
@@ -55,21 +55,23 @@ function PreviewArrow() {
 
 function townDestination(place: typeof places[number]) {
   if (place.id === 'studio') return '/projects';
-  const slug = place.id === 'post' ? 'wordweave' : place.slugs[0];
+  const slug = place.slugs[0];
   const project = projects.find(item => item.slug === slug);
   return project?.links?.find(link => link.label !== 'Source Code')?.href ?? `/projects#${slug}`;
 }
-const directLabel = (place: typeof places[number]) => place.id === 'studio' ? 'All projects' : place.id === 'post' ? 'Wordweave' : place.name;
-
-export function PixelTown({ townOnly = false, embedded = false, directLinks = false, activeProject, onProjectSelect, onConnections }: { townOnly?: boolean; embedded?: boolean; directLinks?: boolean; activeProject?: string | null; onProjectSelect?: (slug: string | null) => void; onConnections?: () => void }) {
+export function PixelTown({ townOnly = false, embedded = false, activeProject, onProjectSelect, onConnections }: { townOnly?: boolean; embedded?: boolean; activeProject?: string | null; onProjectSelect?: (slug: string | null) => void; onConnections?: () => void }) {
   const { t } = usePortfolioLanguage();
   const [selected, setSelected] = useState<PlaceId>('studio');
   const [motion, setMotion] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [walking, setWalking] = useState(false);
   const selectedPlace = places.find(item => item.id === selected)!;
   const projectPlace = places.find(item => activeProject && item.slugs.includes(activeProject));
-  const place = previewOpen ? selectedPlace : projectPlace ?? selectedPlace;
-  const highlightedPlace = previewOpen ? selectedPlace.id : projectPlace?.id;
+  const place = previewOpen || walking ? selectedPlace : projectPlace ?? selectedPlace;
+  const highlightedPlace = previewOpen || walking ? selectedPlace.id : projectPlace?.id;
+  const destination = townDestination(place);
+  const externalDestination = destination.startsWith('https:');
+  const project = projects.find(item => item.slug === place.slugs[0]);
   const [previewAsSheet, setPreviewAsSheet] = useState(false);
   const [activation, setActivation] = useState(0);
   const previewId = useId();
@@ -78,12 +80,24 @@ export function PixelTown({ townOnly = false, embedded = false, directLinks = fa
   const trigger = useRef<HTMLButtonElement | null>(null);
   const townFrame = useRef<HTMLDivElement>(null);
   const previewProject = useRef<string | null>(null);
+  const walkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishWalk = useCallback(() => {
+    if (walkTimer.current === null) return;
+    clearTimeout(walkTimer.current);
+    walkTimer.current = null;
+    setWalking(false);
+    setPreviewOpen(true);
+  }, []);
   const closePreview = useCallback((restoreFocus = true) => {
+    if (walkTimer.current !== null) clearTimeout(walkTimer.current);
+    walkTimer.current = null;
+    setWalking(false);
     sheet.current?.close();
     setPreviewOpen(false);
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }, []);
   const choosePlace = (id: PlaceId, button: HTMLButtonElement) => {
+    closePreview(false);
     trigger.current = button;
     setSelected(id);
     const destination = places.find(item => item.id === id)!;
@@ -91,8 +105,18 @@ export function PixelTown({ townOnly = false, embedded = false, directLinks = fa
     onProjectSelect?.(previewProject.current);
     setPreviewAsSheet(window.matchMedia('(max-width: 800px)').matches);
     setActivation(value => value + 1);
-    setPreviewOpen(true);
+    if (motion && id !== place.id && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setWalking(true);
+      walkTimer.current = setTimeout(finishWalk, 1000);
+    } else setPreviewOpen(true);
   };
+  useEffect(() => () => { if (walkTimer.current !== null) clearTimeout(walkTimer.current); }, []);
+  useEffect(() => {
+    if (!walking) return;
+    const cancel = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); closePreview(); } };
+    document.addEventListener('keydown', cancel);
+    return () => document.removeEventListener('keydown', cancel);
+  }, [walking, closePreview]);
   useLayoutEffect(() => {
     // A selection made outside the town must not repurpose a preview anchored
     // to a different building. Projects without a building stay unhighlighted.
@@ -215,12 +239,14 @@ export function PixelTown({ townOnly = false, embedded = false, directLinks = fa
       document.removeEventListener('keydown', escape);
     };
   }, [previewOpen, previewAsSheet, selected, activation, closePreview]);
-  const previewContent = <div ref={preview} id={previewId} role={previewAsSheet ? undefined : 'region'} aria-labelledby={`${previewId}-title`} tabIndex={-1} className={`${styles.preview} ${place.id === 'studio' ? styles.commercialPreview : ''}`}>
+  const previewContent = <div ref={preview} id={previewId} data-town-preview role={previewAsSheet ? undefined : 'region'} aria-labelledby={`${previewId}-title`} tabIndex={-1} className={`${styles.preview} ${place.id === 'studio' ? styles.commercialPreview : ''}`}>
     <div className={styles.previewBar}><p>{t(place.name)}</p><button type="button" className={styles.previewClose} onClick={() => closePreview()} aria-label={t('Close preview')}>×</button></div>
     <h2 id={`${previewId}-title`}>{t(place.title)}</h2>
+    <p className={styles.previewDescription}>{t(place.description)}</p>
+    {place.id === 'studio' && <p className={styles.previewDescription}>{t('For the stories behind all my projects, visit Projects.')}</p>}
+    {project?.inDevelopment && <p className={styles.previewStatus}>{t(project.status ?? '')}</p>}
     <div className={styles.previewLinks}>
-      {place.slugs.filter(slug => slug !== place.href.replace('/projects/','')).map(slug => <Link key={slug} href={`/projects/${slug}`} onClick={() => closePreview(false)}>{t(projects.find(project => project.slug === slug)?.graphTitle ?? '')}<PreviewArrow /></Link>)}
-      <a className={styles.previewPrimary} href={place.href} onClick={() => closePreview(false)}>{t(place.action)}<PreviewArrow /></a>
+      <Link className={styles.previewPrimary} href={destination} target={externalDestination ? '_blank' : undefined} rel={externalDestination ? 'noopener noreferrer' : undefined} onClick={() => closePreview(externalDestination)}>{t(place.action)}<PreviewArrow /></Link>
       {onConnections && place.slugs.length === 1 && <button className={styles.connectionsLink} onClick={() => { closePreview(false); onConnections(); }}>{t('See connections')}</button>}
     </div>
   </div>;
@@ -245,7 +271,7 @@ export function PixelTown({ townOnly = false, embedded = false, directLinks = fa
     </div>
     </>}
     <div ref={townFrame} className={styles.gameWindow} data-town-frame>
-      <div className={styles.windowBar}><span>{t('Explore my town')}</span><button onClick={() => setMotion(value => !value)} aria-pressed={!motion} aria-label={t(motion ? 'Pause motion' : 'Resume motion')}><svg aria-hidden="true" viewBox="0 0 16 16">{motion ? <path d="M4 3h3v10H4zM10 3h3v10h-3z" /> : <path d="m5 3 8 5-8 5z" />}</svg>{t(motion ? 'Pause' : 'Resume')}</button></div>
+      <div className={styles.windowBar}><span>{t('Explore my town')}</span><button onClick={() => { if (motion) finishWalk(); setMotion(value => !value); }} aria-pressed={!motion} aria-label={t(motion ? 'Pause motion' : 'Resume motion')}><svg aria-hidden="true" viewBox="0 0 16 16">{motion ? <path d="M4 3h3v10H4zM10 3h3v10h-3z" /> : <path d="m5 3 8 5-8 5z" />}</svg>{t(motion ? 'Pause' : 'Resume')}</button></div>
       <div className={`${styles.map} ${motion ? '' : styles.paused}`} aria-describedby={`${previewId}-hint`}>
         <svg viewBox="0 0 1000 620" className={styles.landscape} aria-hidden="true" shapeRendering="crispEdges">
           <defs><linearGradient id={`${previewId}-sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfd9e1" /><stop offset="1" stopColor="#edf0dc" /></linearGradient><linearGradient id={`${previewId}-meadow`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d3dfbf" /><stop offset="1" stopColor="#dce8ce" /></linearGradient></defs>
@@ -263,11 +289,11 @@ export function PixelTown({ townOnly = false, embedded = false, directLinks = fa
           <rect x="584" y="353" width="56" height="9" fill="#a99b87" /><rect x="589" y="362" width="5" height="12" fill="#897f72" /><rect x="629" y="362" width="5" height="12" fill="#897f72" />
           <path d="M136 582H852" stroke="#b0a99d" strokeWidth="9" /><path d="M142 574V590M167 574V590M192 574V590M217 574V590M242 574V590M267 574V590M292 574V590M317 574V590" stroke="#c4b9a7" strokeWidth="4" />
         </svg>
-        {places.map(item => directLinks ? <a key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} href={townDestination(item)} target={townDestination(item).startsWith('https:') ? '_blank' : undefined} rel={townDestination(item).startsWith('https:') ? 'noopener noreferrer' : undefined} aria-label={t(directLabel(item))} data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(directLabel(item))}</span></a> : <button key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''} ${highlightedPlace === item.id ? styles.selected : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onClick={event => choosePlace(item.id, event.currentTarget)} aria-label={`${t('Explore')} ${t(item.id === 'studio' ? 'Commercial work' : item.name)}`} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-town-trigger data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(item.id === 'studio' ? 'Commercial work' : item.name)}</span></button>)}
-        <div className={styles.avatar} style={{ left: `${place.x+5}%`, top: `${place.y+23}%` }} aria-hidden="true"><span className={styles.avatarBubble}>Hi!</span><svg viewBox="0 0 24 34" shapeRendering="crispEdges"><ellipse cx="12" cy="32" rx="10" ry="2" fill="#65736a" opacity=".2" /><path d="M6 3H18V6H21V19H3V6H6Z" fill="#655867" /><rect x="7" y="8" width="11" height="12" fill="#efd0b5" /><rect x="7" y="7" width="12" height="4" fill="#655867" /><rect x="9" y="13" width="2" height="2" fill="#544c54" /><rect x="15" y="13" width="2" height="2" fill="#544c54" /><rect x="6" y="20" width="14" height="9" fill="#b890a4" /><rect x="3" y="22" width="4" height="7" fill="#efd0b5" /><rect x="19" y="22" width="3" height="7" fill="#efd0b5" /><path d="M7 29H11V33H5V31H7ZM15 29H19V31H21V33H15Z" fill="#6e747d" /></svg></div>
+        {places.map(item => <button key={item.id} className={`${styles.building} ${item.id === 'studio' ? styles.commercialBuilding : ''} ${highlightedPlace === item.id ? styles.selected : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onClick={event => choosePlace(item.id, event.currentTarget)} aria-label={`${t('Explore')} ${t(item.name)}`} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-town-trigger data-map-building="true"><Building place={item} /><span className={styles.buildingLabel}>{t(item.name)}</span></button>)}
+        <div className={`${styles.avatar} ${walking ? styles.walking : ''}`} data-town-avatar data-walking={walking} style={{ left: `${place.x+5}%`, top: `${place.y+23}%` }} aria-hidden="true"><span className={styles.avatarBubble}>Hi!</span><svg viewBox="0 0 24 34" shapeRendering="crispEdges"><ellipse cx="12" cy="32" rx="10" ry="2" fill="#65736a" opacity=".2" /><path d="M6 3H18V6H21V19H3V6H6Z" fill="#655867" /><rect x="7" y="8" width="11" height="12" fill="#efd0b5" /><rect x="7" y="7" width="12" height="4" fill="#655867" /><rect x="9" y="13" width="2" height="2" fill="#544c54" /><rect x="15" y="13" width="2" height="2" fill="#544c54" /><rect x="6" y="20" width="14" height="9" fill="#b890a4" /><rect x="3" y="22" width="4" height="7" fill="#efd0b5" /><rect x="19" y="22" width="3" height="7" fill="#efd0b5" /><path d="M7 29H11V33H5V31H7ZM15 29H19V31H21V33H15Z" fill="#6e747d" /></svg></div>
         <span id={`${previewId}-hint`} className={styles.mapBadge}>{t('Choose a building to explore')}</span>
       </div>
-      <div className={styles.locationNav} aria-label="Choose a place">{places.map(item => directLinks ? <a key={item.id} href={townDestination(item)} aria-label={t(directLabel(item))} target={townDestination(item).startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer">{t(item.id === 'studio' ? 'Projects' : item.id === 'post' ? 'Wordweave' : item.tab)}</a> : <button key={item.id} aria-label={t(item.name)} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-active={highlightedPlace === item.id} data-town-trigger onClick={event => choosePlace(item.id, event.currentTarget)}>{t(item.tab)}</button>)}</div>
+      <div className={styles.locationNav} aria-label="Choose a place">{places.map(item => <button key={item.id} aria-label={t(item.name)} aria-pressed={highlightedPlace === item.id} aria-expanded={previewOpen && place.id === item.id} aria-controls={previewId} data-active={highlightedPlace === item.id} data-town-trigger onClick={event => choosePlace(item.id, event.currentTarget)}>{t(item.tab)}</button>)}</div>
     </div>
     {previewOpen && createPortal(previewAsSheet ? <dialog ref={sheet} className={styles.previewSheet} aria-labelledby={`${previewId}-title`} onCancel={event => { event.preventDefault(); closePreview(); }} onPointerDown={event => {
       const bounds = event.currentTarget.getBoundingClientRect();

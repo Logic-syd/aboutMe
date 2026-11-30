@@ -265,10 +265,11 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI language learning', 'Browser extensions', 'Three.js & maps', 'Real-time interfaces', 'Games for hiking breaks']);
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
-  await expect(page.getByText('I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.', { exact: true })).toBeVisible();
-  const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('link', { name: 'All projects', exact: true }));
-  await expect(workBuilding).toHaveAttribute('href', '/projects');
-  await expect(page.locator('.world-featured-list a[href^="/projects#"]')).toHaveCount(8);
+  await expect(page.getByText('Choose a building, meet the project and try it for yourself.', { exact: true })).toBeVisible();
+  const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('button', { name: 'Explore All projects', exact: true }));
+  await expect(workBuilding).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.world-featured-list')).toHaveCount(0);
+  await expect(page.locator('.town-projects-link')).toHaveAttribute('href', '/projects');
   if (page.viewportSize()!.width > 800) {
     expect(await hero.evaluate(element => element.getBoundingClientRect().height), 'Portrait introduction fits one screen').toBeLessThanOrEqual(page.viewportSize()!.height);
     const town = page.locator('[data-town-frame]');

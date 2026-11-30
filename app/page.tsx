@@ -17,28 +17,7 @@ const editorialSerif = Instrument_Serif({ weight: '400', subsets: ['latin'], var
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
 const handwritten = Mrs_Saint_Delafield({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
 
-const featuredProjects = [
-  {
-    slug: 'renewable-energy-api', context: 'Energy API platform · NVT / Sungrow',
-    title: 'Developer platform for energy APIs',
-    reason: 'I lead the React frontend and European delivery, including API access, application management and online debugging.',
-  },
-  {
-    slug: 'ronghe-pay', context: 'Ronghe Pay · Fingard',
-    title: 'Insurance payments across banks',
-    reason: 'I replaced the PHP-based frontend with Vue 2, then added bank integrations with different response formats and checks for duplicate submissions.',
-  },
-  {
-    slug: 'sports-education', context: 'AI sports assessment · Danzhu',
-    title: 'Live feedback for school PE assessment',
-    reason: 'I migrated the frontend from jQuery to React and connected camera streams and WebSocket scores to each student’s result.',
-  },
-  {
-    slug: 'wordweave', context: 'Wordweave · Personal project',
-    title: 'Language learning with AI',
-    reason: 'I’m building a tool I use in my own language learning, combining contextual vocabulary with AI-assisted reading, listening and speaking practice.',
-  },
-];
+
 
 const profileSchema = {
   '@context': 'https://schema.org',
@@ -67,9 +46,9 @@ export default function Home() {
     <main id="main">
       <PortraitCover />
       <section id="work" className="shell work-section unified-work" aria-labelledby="work-title">
-        <div className="world-heading"><div><p className="world-section-label"><Text>What I make</Text></p><h2 id="work-title"><Text>Projects</Text></h2></div><p><Text>I have over seven years of frontend experience, including large-scale, high-traffic systems. My personal projects now focus on full-stack development and AI applications.</Text></p></div>
+        <div className="world-heading"><div><p className="world-section-label"><Text>What I make</Text></p><h2 id="work-title"><Text>Projects</Text></h2></div><p><Text>Choose a building, meet the project and try it for yourself.</Text></p></div>
         <div id="project-explorer">
-        <HomeProjectTown featured={featuredProjects}>
+        <HomeProjectTown>
         {[
           { kind: 'commercial', title: 'Work projects', id: 'work-notebooks' },
           { kind: 'independent', title: 'Personal projects', id: 'personal-notebooks' },

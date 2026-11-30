@@ -2,14 +2,16 @@ import Link from 'next/link';
 import { PixelTown } from '@/components/pixel-town';
 import { Text } from '@/components/portfolio-language';
 import { UniverseArrow } from '@/components/universe-arrow';
-import type { FeaturedProject } from '@/components/project-graph';
 
-export function HomeProjectTown({ featured, children }: { featured: FeaturedProject[]; children: React.ReactNode }) {
+export function HomeProjectTown({ children }: { children: React.ReactNode }) {
   return <div className="project-explorer three-explorer project-world" data-world-view="town">
-    <div className="world-toolbar"><p><Text>Explore my town</Text></p><Link className="world-list-toggle" href="/projects"><Text>All projects</Text><UniverseArrow /></Link></div>
+    <div className="world-toolbar"><p><Text>Explore my town</Text></p></div>
     <div id="work-projects" className="project-explorer-workspace">
-      <div className="world-viewport"><div className="world-town"><span id="town" className="world-anchor" /><PixelTown townOnly embedded directLinks /></div></div>
-      <aside className="world-project-notes" aria-label="Selected work"><p className="world-notes-heading"><Text>Selected work</Text></p><ul className="world-featured-list">{featured.map(item => <li key={item.slug}><Link href={`/projects#${item.slug}`}><small><Text>{item.context}</Text></small><h3><Text>{item.title}</Text></h3></Link><Link className="world-case-entry" href={`/projects#${item.slug}`} aria-label={`Explore ${item.title}`}><Text>Explore</Text><UniverseArrow /></Link></li>)}</ul></aside>
+      <div className="world-viewport"><div className="world-town"><span id="town" className="world-anchor" /><PixelTown townOnly embedded /></div></div>
+      <aside className="town-guide" aria-labelledby="town-guide-title">
+        <div><h3 id="town-guide-title"><Text>Come play.</Text></h3><p><Text>Chess, catching trains, sorting bottles, learning languages — and a coffee map in the making.</Text></p></div>
+        <Link className="town-projects-link" href="/projects"><span><Text>All projects</Text><UniverseArrow /></span><p><Text>Explore my work in energy, payments and real-time systems, alongside personal builds.</Text></p></Link>
+      </aside>
     </div>
     <noscript>{children}</noscript>
   </div>;
