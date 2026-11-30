@@ -35,7 +35,7 @@ test('life photographs belong to their stories and still open the original', asy
   await page.keyboard.press('Escape');
   await expect(aiDialog).not.toBeVisible();
   await expect(aiTrigger).toBeFocused();
-  await expect(track.getByRole('button', { name: 'Open photo: By a snowy river · Allgäu', exact: true })).toHaveCount(1);
+  await expect(track.getByRole('button', { name: 'Open photo: Hiking in Allgäu', exact: true })).toHaveCount(1);
   await expect(track.getByRole('button', { name: 'Open photo: Rome, waiting to see the Pope', exact: true })).toHaveCount(1);
   for (const caption of ['Kumu Art Museum, Tallinn — a Tenet filming location', 'Albertina Modern, Vienna', 'Rome, waiting to see the Pope']) {
     await expect(track.locator('figcaption').filter({ hasText: caption })).toBeVisible();

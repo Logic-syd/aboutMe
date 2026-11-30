@@ -289,7 +289,7 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
   }
   const top = page.getByRole('navigation', { name: 'Main navigation', exact: true });
   const sidebar = page.locator('.floating-sections');
-  const expected = ['Projects', 'Experience', 'Skills', 'About', 'Life', 'Contact'];
+  const expected = ['Projects', 'Experience', 'Skills', 'About', 'Life', 'Connect'];
   expect(await top.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(expected);
   for (const label of await top.locator(page.viewportSize()!.width <= 800 ? '.nav-short-label' : '.nav-full-label').all()) await expect(label).toBeVisible();
   for (const name of expected) await expect(top.getByRole('link', { name, exact: true })).toBeVisible();

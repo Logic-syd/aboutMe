@@ -9,7 +9,7 @@ type NavigationSection = { id: string; label: string; text: string; short: strin
 const baseSections: NavigationSection[] = [
   { id: 'work', label: 'Projects', text: 'Projects', short: 'Projects' },
   { id: 'about', label: 'About', text: 'About', short: 'About' },
-  { id: 'contact', label: 'Contact', text: 'Contact', short: 'Contact' },
+  { id: 'contact', label: 'Connect', text: 'Connect', short: 'Connect' },
 ];
 const homeSections: NavigationSection[] = [
   baseSections[0],

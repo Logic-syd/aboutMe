@@ -87,13 +87,13 @@
 .reference-home .career-history-detail h3 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 38px; }
 .reference-home .place-picker button, .reference-home .career-map-frame { background: #e5eae0; border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
 .reference-home .contact-section { background: transparent; border-top: 1px solid var(--line); }
-.reference-home .contact-inner { grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: clamp(32px, 6vw, 80px); }
-.reference-home .contact-copy { max-width: 640px; }
-.reference-home .contact-inner h2 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 58px; }
-.reference-home .contact-invitation { max-width: 500px; margin: 18px 0 24px; font-size: 18px; line-height: 1.65; color: var(--muted); }
-.reference-home .contact-inner .email-link { max-width: 100%; font-size: clamp(16px, 1.7vw, 22px); }
-.reference-home .contact-photo { width: 220px; }
-.reference-home .contact-photo .personal-photo-trigger { height: auto; border: 0; border-radius: 8px; box-shadow: none; background: transparent; }
+.reference-home .contact-inner { grid-template-columns: minmax(180px, .55fr) minmax(0, 1.65fr); align-items: center; column-gap: clamp(36px, 5vw, 72px); row-gap: 18px; }
+.reference-home .contact-copy { grid-column: 2; grid-row: 2; max-width: 760px; }
+.reference-home .contact-inner h2 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: clamp(80px, 10.6vw, 152px); line-height: .98; letter-spacing: -.035em; }
+.reference-home .contact-invitation { max-width: 590px; margin: 0 0 24px; font-size: 18px; line-height: 1.65; color: var(--muted); }
+.reference-home .contact-inner .email-link { max-width: 100%; font-size: clamp(18px, 2.15vw, 29px); padding-block: 8px 15px; border-color: var(--primary); }
+.reference-home .contact-photo { grid-column: 1; grid-row: 1 / 3; width: clamp(180px, 20vw, 250px); justify-self: center; transform: rotate(-3deg); }
+.reference-home .contact-photo .personal-photo-trigger { height: auto; border: 0; border-radius: 100px 100px 8px 8px; box-shadow: none; background: transparent; }
 .reference-home .contact-photo .personal-photo-trigger img { width: 100%; height: auto; }
 .reference-home .contact-photo > figcaption { margin-top: 10px; font: 12px/1.5 var(--sans); color: var(--muted); }
 @media (min-width: 801px) and (max-height: 760px) {
@@ -131,7 +131,7 @@
   .reference-home .language-profile dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reference-home .language-profile dl > div { padding: 17px; }
   .reference-home .language-profile dt { font-size: 23px; }
-  .reference-home .contact-inner h2 { font-size: 47px; }
+  .reference-home .contact-inner h2 { font-size: clamp(64px, 9.8vw, 82px); }
 }
 @media (max-width: 600px) {
 }
@@ -217,7 +217,6 @@
 .reference-home .life-chapter .personal-photo-trigger { height: auto; border: 0; border-radius: 5px; box-shadow: none; background: transparent; }
 .reference-home .life-chapter .personal-photo-trigger img { height: auto; width: 100%; }
 .reference-home .life-chapter .personal-photo figcaption { font: 12px/1.5 var(--sans); color: var(--muted); margin-top: 10px; }
-.reference-home .personal-photo-crop-label { display: block; font: inherit; margin-top: 2px; }
 .reference-home .life-cities { padding: 38px 0 52px; border-top: 1px solid #b4c4b3; }
 .reference-home .life-subheading { margin-bottom: 24px; }
 .reference-home .life-cities .career-location-picker { gap: 10px; margin: 0 0 28px; }
@@ -260,13 +259,26 @@
 .reference-home .life-interest-photo.life-cat-photo { --photo-scale: .9; --photo-shift: .1; margin-left: clamp(12px, 1.5vw, 24px); }
 .reference-home .life-chapter .life-cat-photo figcaption, .reference-home .life-chapter .life-ai-photo figcaption { font-size: 13px; line-height: 1.55; color: var(--ink); }
 .reference-home .life-interest-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
-.reference-home .life-tanzania { display: grid; grid-template-columns: .8fr 1.2fr; gap: 6%; align-items: center; padding: 44px 0 12px; border-top: 1px solid #b4c4b3; }
+.reference-home .life-tanzania { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: 32px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-tanzania .outside-work-story { border: 0; padding: 0; }
-.reference-home .life-tanzania .outside-work-story h3 { font-size: clamp(34px, 4vw, 54px); }
-.reference-home .life-tanzania .outside-work-story > p:not(.eyebrow) { font-size: 15px; line-height: 1.8; }
-.reference-home .life-tanzania .outside-work-photos { gap: 18px; }
+.reference-home .life-tanzania .outside-work-story h3 { max-width: none; margin: 10px 0 18px; font: 400 clamp(34px, 3.6vw, 48px)/1.15 var(--editorial-serif), Georgia, serif; letter-spacing: -.025em; }
+.reference-home .life-tanzania .outside-work-story > p:not(.eyebrow) { max-width: none; font-size: 15px; line-height: 1.65; margin-top: 12px; }
+.reference-home .life-tanzania .outside-work-photos { gap: 16px; align-items: start; }
+.reference-home .life-tanzania .outside-work-photo { width: 100%; max-width: 260px; }
+.reference-home .life-tanzania .outside-work-photo + .outside-work-photo { margin-top: 42px; }
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger img { height: 100%; }
+@media (min-width: 801px) {
+ .reference-home .life-cities { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(24px, 3vw, 44px); align-items: start; padding-block: 24px; }
+ .reference-home .life-cities > .life-subheading { grid-column: 1; grid-row: 1; margin-bottom: 16px; }
+ .reference-home .life-cities > .life-subheading h3 { font-size: clamp(32px, 3.4vw, 48px); }
+ .reference-home .life-cities .career-explorer, .reference-home .life-cities .career-map-panel { display: contents; }
+ .reference-home .life-cities .career-location-picker { grid-column: 1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; margin-bottom: 16px; }
+ .reference-home .life-cities .career-location-picker button { padding-block: 5px; }
+ .reference-home .life-cities .career-map-column { grid-column: 1; grid-row: 3; }
+ .reference-home .life-cities .career-selected { grid-column: 2; grid-row: 1 / 4; }
+ .reference-home .life-cities .career-map-canvas { height: clamp(260px, 34svh, 340px); }
+}
 @media (min-width: 801px) and (max-height: 760px) {
  .reference-home .world-heading { margin-bottom: 18px; gap: 32px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
@@ -278,8 +290,13 @@
  .reference-home .life-introduction-copy .life-lead { font-size: 20px; margin-block: 15px 12px; }
  .reference-home .life-graduation { max-width: 430px; }
  .reference-home .life-outside-work { --life-photo-shift: clamp(32px, calc((100svh - 500px) * .4), 65px); padding-block: 22px; }
- .reference-home .life-tanzania .outside-work-photos { max-width: 500px; margin-left: auto; }
- .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; }
+ .reference-home .life-tanzania { padding-block: 12px; }
+ .reference-home .life-tanzania .outside-work-story h3 { font-size: 36px; margin-bottom: 12px; }
+ .reference-home .life-tanzania .outside-work-story > p:not(.eyebrow) { line-height: 1.6; margin-top: 9px; }
+ .reference-home .life-cities { padding-block: 8px; }
+ .reference-home .life-cities > .life-subheading, .reference-home .life-cities .career-location-picker { margin-bottom: 8px; }
+ .reference-home .life-cities .map-note { margin-top: 4px; }
+ .reference-home .life-cities .career-map-canvas { height: clamp(220px, calc(100svh - 374px), 280px); }
 }
 @media (max-width: 1100px) and (min-width: 801px) {
  .reference-home .life-cities .place-memory-photo { width: 140px; margin-left: 18px; }
@@ -321,7 +338,8 @@
  .reference-home .life-interest-photo.life-cat-photo { --photo-scale: 1; margin-left: 10px; }
  .reference-home .life-photo-heading h3 { font-size: 38px; }
  .reference-home .life-tanzania { display: block; }
- .reference-home .life-tanzania .outside-work-photos { margin-top: 28px; }
+ .reference-home .life-tanzania .outside-work-photos { max-width: 536px; margin: 26px auto 0; gap: 14px; }
+ .reference-home .life-tanzania .outside-work-photo + .outside-work-photo { margin-top: 26px; }
 }
 @media (max-width: 520px) {
  .reference-home .life-background { grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -346,13 +364,18 @@
  .reference-home .world-project-notes { min-height: 0; }
 }
 
-.reference-home .contact-profile-links { display: flex; gap: 24px; margin-top: 22px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.reference-home .contact-profile-links { display: flex; gap: 28px; margin-top: 22px; font-size: 15px; }
+.reference-home .contact-profile-links a { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 1px solid var(--primary); }
+.reference-home .contact-profile-links svg { width: 14px; height: 14px; color: var(--primary); }
 @media (min-width: 651px) and (max-width: 800px) {
- .reference-home .contact-inner { grid-template-columns: minmax(0, 1fr) 180px; gap: 32px; }
+ .reference-home .contact-inner { grid-template-columns: 180px minmax(0, 1fr); column-gap: 32px; }
  .reference-home .contact-photo { width: 180px; }
 }
 @media (max-width: 650px) {
- .reference-home .contact-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
- .reference-home .contact-invitation { font-size: 16px; margin: 16px 0 22px; }
- .reference-home .contact-photo { width: 160px; }
+ .reference-home .contact-inner { grid-template-columns: 96px minmax(0, 1fr); gap: 24px 22px; }
+ .reference-home .contact-inner h2 { align-self: center; font-size: clamp(54px, 12vw, 76px); }
+ .reference-home .contact-copy { grid-column: 1 / -1; grid-row: 2; }
+ .reference-home .contact-invitation { font-size: 16px; margin: 0 0 18px; }
+ .reference-home .contact-photo { grid-row: 1; width: 96px; }
+ .reference-home .contact-photo > figcaption { margin-top: 7px; font-size: 11px; }
 }

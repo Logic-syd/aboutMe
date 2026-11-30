@@ -15,10 +15,10 @@ export const bladePhoto: PersonalPhoto = { src: '/images/personal/long-blade-por
 export const waterfallPhoto: PersonalPhoto = { src: '/images/personal/waterfall-portrait.jpg', alt: 'Yidan in a light checked dress beside turquoise water, small waterfalls and green foliage', caption: 'By the waterfalls', width: 960, height: 1280, fit: 'contain' };
 export const stoneWallPhoto: PersonalPhoto = { src: '/images/personal/stone-wall-portrait.jpg', alt: 'Yidan in a red-and-white checked outfit beside a wooden railing, with stone walls and flags behind her', caption: 'By the stone walls', width: 960, height: 1280, fit: 'contain' };
 export const outdoorPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/snowy-lake.jpg', alt: 'Yidan at a table beside a lake, with snow-covered hills behind her', caption: 'By a snowy mountain lake', width: 1280, height: 960, fit: 'contain', previewCrop: { x: 420, y: 0, width: 720, height: 960 } },
-  { src: '/images/personal/snowy-trail.jpg', alt: 'Yidan holding a plush toy on a sunny, snowy hillside near Tegernsee', caption: 'Sunshine in the snow · Tegernsee', shortCaption: 'Tegernsee', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/snowy-lake.jpg', alt: 'Yidan at a table beside a lake, with snow-covered hills behind her', caption: 'I love Munich beer, especially during a hiking break.', width: 1280, height: 960, fit: 'contain', previewCrop: { x: 420, y: 0, width: 720, height: 960 } },
+  { src: '/images/personal/snowy-trail.jpg', alt: 'Yidan holding a plush toy on a sunny, snowy hillside near Tegernsee', caption: 'Hiking in Tegernsee', width: 960, height: 1280, fit: 'contain' },
   { src: '/images/personal/evening-portrait.jpg', alt: 'Yidan beside illuminated stone arches at night', caption: 'After dark', width: 960, height: 1280, fit: 'contain' },
-  { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow in Allgäu', caption: 'By a snowy river · Allgäu', shortCaption: 'Allgäu', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow in Allgäu', caption: 'Hiking in Allgäu', width: 960, height: 1280, fit: 'contain' },
 ];
 export const museumPhotos: PersonalPhoto[] = [
   { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind at Kumu Art Museum in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },

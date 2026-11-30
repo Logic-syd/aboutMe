@@ -29,12 +29,14 @@ export function AboutMe() {
       </div>
     </div>
     <LifePhotos />
-    <section className="about-outside-work life-tanzania" aria-labelledby="kilimanjaro-title">
+    <section id="tanzania" className="about-outside-work life-tanzania" aria-labelledby="kilimanjaro-title">
       <div className="outside-work-story"><p className="eyebrow">{t('Outside work in Tanzania')}</p><h3 id="kilimanjaro-title">{t('Kilimanjaro, and the days after.')}</h3>
-        <p>{t('I reached the summit of Mount Kilimanjaro. After the descent, I visited a school and donated some notebooks, ballpoint pens and sanitary pads.')}</p>
+        <p>{t('I reached the summit of Kilimanjaro, and found the climb exhausting. Seeing how hard the porters and guides worked, I felt their pay was far too low. After coming home, I kept thinking about how I could help.')}</p>
+        <p>{t('A local guide told me it was difficult to get accurate answers from AI in their native language; asking in English gave more precise results. That conversation stayed with me. I still wonder whether the AI era could leave Africa further behind if access to useful tools depends on English.')}</p>
+        <p>{t('Last year, I looked up the local price of sanitary pads and found they were expensive. Before the trip, I bought ballpoint pens, notebooks and sanitary pads, then brought them to a school after the climb. I hoped these small, practical things could offer the girls a little support.')}</p>
         <p>{t('I want to do work that is useful to people, and contribute to a better world in the ways I can.')}</p>
       </div>
-      <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 64px) / 2), (max-width: 1440px) 23vw, 320px" />)}</div>
+      <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 62px) / 2), (max-width: 1440px) 18vw, 260px" />)}</div>
     </section>
     <section id="experience" className="life-cities" aria-labelledby="life-cities-title"><div className="life-subheading"><h3 id="life-cities-title">{t('Cities I’ve called home')}</h3></div><CareerMap /></section>
   </div></section>;
