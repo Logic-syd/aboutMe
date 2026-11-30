@@ -14,7 +14,7 @@ import { graphLeaves, type GraphSelection } from '@/lib/graph';
 const firstProjects = ['wordweave', 'renewable-energy-api', 'pfand-pause', 'mountain-chess', 'catch-that-train', 'discovery-map', 'isolarcloud', 'sports-education'];
 const directory = [...firstProjects.map(slug => projects.find(project => project.slug === slug)!), ...projects.filter(project => !firstProjects.includes(project.slug))];
 type Filter = 'all' | Project['kind'];
-const filters: { value: Filter; label: string }[] = [{ value: 'all', label: 'All projects' }, { value: 'independent', label: 'Personal' }, { value: 'commercial', label: 'Work' }];
+const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
 
 function projectFromHash() {
   const slug = window.location.hash.slice(1);
