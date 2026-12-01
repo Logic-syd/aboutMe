@@ -419,12 +419,14 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const positions = useRef(new Map<string, THREE.Vector3>());
   const bodies = useRef(new Map<string, ConstellationBody>());
+  const [expansion, setExpansion] = useState<{ project: number; width: number; height: number; positions: Record<string, Point>; camera: THREE.Camera } | null>(null);
   const [dragging, setDragging] = useState(false);
   const dragPointerRef = useRef<number | null>(null);
   const dragCancelRef = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
   const { camera, size, invalidate, gl, setDpr, viewport } = useThree();
   const resolutionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const viewSaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const setInteractionQuality = useCallback((active: boolean) => {
     clearTimeout(resolutionTimer.current);
     if (!mounted.current) return;
@@ -433,7 +435,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   }, [setDpr, viewport.initialDpr, invalidate]);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; clearTimeout(resolutionTimer.current); };
+    return () => { mounted.current = false; clearTimeout(resolutionTimer.current); clearTimeout(viewSaveTimer.current); };
   }, []);
   const handleDrag = useCallback((active: boolean, cancel?: () => void) => {
     dragCancelRef.current = active ? cancel ?? null : null;
@@ -471,7 +473,16 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   const { onViewChange, onUnavailable, visible } = props;
   const saveCamera = useCallback(() => {
     if (controls.current) onViewChange({ position: camera.position.toArray(), target: controls.current.target.toArray() });
+    if (mounted.current) {
+      camera.updateMatrixWorld();
+      setExpansion(current => !current || current.camera.matrixWorld.equals(camera.matrixWorld) && current.camera.projectionMatrix.equals(camera.projectionMatrix)
+        ? current : { ...current, camera: camera.clone() });
+    }
   }, [camera, onViewChange]);
+  const scheduleCameraSave = useCallback(() => {
+    clearTimeout(viewSaveTimer.current);
+    viewSaveTimer.current = setTimeout(saveCamera, 120);
+  }, [saveCamera]);
   useEffect(() => () => saveCamera(), [saveCamera]);
   useEffect(() => {
     const canvas = gl.domElement;
@@ -483,7 +494,6 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   // The shared town/space viewport also needs the compact label layout on laptops.
   const compact = size.width < 720;
   const { selection, onProject, onTechnology, onReset } = props;
-  const [expansion, setExpansion] = useState<{ project: number; width: number; height: number; positions: Record<string, Point>; camera: THREE.Camera } | null>(null);
   useFrame(() => {
     if (selection.project === null) { if (expansion) setExpansion(null); return; }
     if (expansion?.project === selection.project && expansion.width === size.width && expansion.height === size.height) return;
@@ -553,30 +563,32 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     let parentLabel = { width: titleWidth, height: 66,
       x: THREE.MathUtils.clamp(parentPoint.x, titleWidth / 2 + 12, width - titleWidth / 2 - 12) - parentPoint.x,
       y: parentPoint.y + titleY + 33 > height - (compact ? 96 : 72) ? -titleY : titleY };
+    const coreRadius = compact ? 12 : 16;
+    const core = { x: width / 2, y: height / 2, radius: coreRadius * 1.5, vx: 0, vy: 0, inverseMass: 0,
+      label: { x: 0, y: 0, width: 80, height: 24 } };
     if (expanded) {
       // Both centers are anchored. Place the project title around the core,
       // rather than asking collisions to move My work out of its center.
-      const coreRadius = compact ? 12 : 16;
-      const core = { x: width / 2, y: height / 2, radius: coreRadius, vx: 0, vy: 0, inverseMass: 0,
-        label: { x: 0, y: coreRadius + 25, width: 80, height: 22 } };
       const side = parentPoint.x >= width / 2 ? 1 : -1;
       const horizontal = titleWidth / 2 + (compact ? 24 : 34) + 12;
+      const sideY = THREE.MathUtils.clamp(parentPoint.y, 34 + parentLabel.height / 2,
+        height - (compact ? 96 : 72) - parentLabel.height / 2) - parentPoint.y;
       const candidates = [parentLabel, { ...parentLabel, y: -parentLabel.y },
-        { ...parentLabel, x: side * horizontal, y: 0 }, { ...parentLabel, x: -side * horizontal, y: 0 }];
+        { ...parentLabel, x: side * horizontal, y: sideY }, { ...parentLabel, x: -side * horizontal, y: sideY }];
       parentLabel = candidates.find(label => {
         const x = parentPoint.x + label.x, y = parentPoint.y + label.y;
         return x - label.width / 2 >= 12 && x + label.width / 2 <= width - 12 && y - label.height / 2 >= 34 && y + label.height / 2 <= height - (compact ? 96 : 72)
-          && !nodeContact(core, { ...parentPoint, radius: compact ? 24 : 34, vx: 0, vy: 0, inverseMass: 0, label }, 8);
+          && !nodeContact(core, { ...parentPoint, radius: 0, vx: 0, vy: 0, inverseMass: 0, label }, 8);
       }) ?? parentLabel;
     }
     const projectLabelOffset = unproject(parentPoint.x + parentLabel.x, parentPoint.y + parentLabel.y).sub(new THREE.Vector3(...selectedPosition)).toArray() as Point;
     const branchPoints = radialBranch(parentPoint, branchTags.length, width, height, compact,
-      { parentLabel, showLabels: true }).map(slot => {
+      { parentLabel, showLabels: true, obstacles: expanded ? [core] : [] }).map(slot => {
       const position = unproject(slot.x, slot.y);
       const labelOffset = unproject(slot.x + slot.label.x, slot.y + slot.label.y).sub(position);
       return { angle: -slot.angle, position: position.toArray() as Point, labelOffset: labelOffset.toArray() as Point };
     });
-    const result: Item[] = [{ id: 'root', kind: 'root', label: 'My work', position: rootPosition, radius: (expanded ? compact ? 12 : 16 : compact ? 20 : 27) * worldPerPixel, gradient: rootGradient, color: rootRingColor, quiet: false, muted: expanded, active: false, index: 0, onSelect: onReset }];
+    const result: Item[] = [{ id: 'root', kind: 'root', label: 'My work', position: rootPosition, labelOffset: expanded ? point(0, 0, .05) : undefined, radius: (expanded ? compact ? 12 : 16 : compact ? 20 : 27) * worldPerPixel, gradient: rootGradient, color: rootRingColor, quiet: false, muted: expanded, active: false, index: 0, onSelect: onReset }];
     projects.forEach((project, index) => {
       const active = selection.project === index;
       const commercial = project.kind === 'commercial';
@@ -661,7 +673,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       return <SphereNode bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
     <ConstellationPhysics bodies={bodies} positions={positions} visible={props.visible} animate={props.animate && !props.reducedMotion} />
-    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-orbitLimit} maxAzimuthAngle={orbitLimit} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
+    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-orbitLimit} maxAzimuthAngle={orbitLimit} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onChange={scheduleCameraSave} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
   </>;
 }
 
