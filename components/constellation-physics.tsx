@@ -7,7 +7,7 @@ import { separateNodes, type CollisionNode } from '@/lib/constellation-collision
 
 export type ConstellationBody = {
   object: THREE.Group; home: THREE.Vector3; target: THREE.Vector3; velocity: THREE.Vector3;
-  radius: number; labelOffset: number; inverseMass: number;
+  radius: number; labelOffset: [number, number, number]; inverseMass: number; reserveLabel: boolean;
   scale: RefObject<number>; dragging: RefObject<boolean>; label: RefObject<HTMLDivElement | null>;
   measured?: { element: HTMLElement; text: string; width: number; height: number };
 };
@@ -20,6 +20,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
 }) {
   const { camera, size, invalidate } = useThree();
   const previous = useRef<ConstellationBody[]>([]);
+  const wasAnimating = useRef(animate);
   const cameraMatrix = useRef<number[]>([]);
   const scratch = useMemo(() => ({ point: new THREE.Vector3(), label: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), change: new THREE.Vector3() }), []);
   const bounds = { left: 12, right: size.width - 12, top: 34, bottom: size.height - (size.width < 720 ? 96 : 72) };
@@ -40,7 +41,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
       inverseMass: body.dragging.current ? 0 : body.inverseMass,
       vx: body.velocity.dot(scratch.right) / pixel, vy: -body.velocity.dot(scratch.up) / pixel };
     if (body.measured && (home || body.scale.current > .5)) {
-      const anchor = scratch.label.copy(position); anchor.y -= body.labelOffset; anchor.z += .05; anchor.project(camera);
+      const anchor = scratch.label.copy(position); anchor.x += body.labelOffset[0]; anchor.y += body.labelOffset[1]; anchor.z += body.labelOffset[2]; anchor.project(camera);
       result.label = { x: (anchor.x + 1) * size.width / 2 - x, y: (1 - anchor.y) * size.height / 2 - y, width: body.measured.width, height: body.measured.height };
     }
     return result;
@@ -54,7 +55,9 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
     const entries = [...bodies.current.values()];
     let changed = entries.length !== previous.current.length || entries.some((body, index) => previous.current[index] !== body);
     for (const body of entries) {
-      const element = body.label.current;
+      // Hover hints are overlays, not physical objects. Letting them change
+      // the layout moves the hovered sphere out from under the pointer.
+      const element = body.reserveLabel ? body.label.current : null;
       if (!element) { if (body.measured) changed = true; body.measured = undefined; }
       else if (body.measured?.element !== element || body.measured.text !== element.textContent) {
         body.measured = { element, text: element.textContent ?? '', width: element.offsetWidth, height: element.offsetHeight };
@@ -72,6 +75,19 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
     for (const node of nodes) node.body.target.set(node.x / size.width * 2 - 1, 1 - node.y / size.height * 2, node.z).unproject(camera);
     invalidate();
   }, -3);
+
+  // Pause freezes the resolved arrangement, including collision offsets.
+  // Snapping back to the original spring targets can reintroduce contacts.
+  useFrame(() => {
+    if (!visible) return;
+    if (wasAnimating.current && !animate) {
+      for (const body of bodies.current.values()) {
+        body.target.copy(body.object.position);
+        body.velocity.set(0, 0, 0);
+      }
+    }
+    wasAnimating.current = animate;
+  }, -2.5);
 
   // Resolve actual contacts after integration. The impulse changes velocity,
   // so nearby planets visibly bounce away when a branch expands or is dragged.

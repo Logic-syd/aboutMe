@@ -38,7 +38,9 @@
 .projects-universe .universe-orbit .space-label { background: #f8f6ffeb; color: #36335a; border: 1px solid #fff9; border-radius: 12px; box-shadow: 0 3px 14px #34316314; }
 .projects-universe .universe-orbit .space-label span { color: #70648c; }
 .projects-universe .universe-orbit .space-label.active { background: #efe9ff; border-color: #f8d7a9; }
+.projects-universe .universe-orbit .label-technology { width: 132px; min-height: 36px; }
 .projects-universe .universe-orbit .space-node-label.is-project { background: #f8f6ff; }
+.projects-universe .universe-orbit .space-node-label.is-project[data-hover-hint] { grid-template-columns: minmax(0, 1fr); }
 .projects-universe .universe-orbit .space-node-label.is-project:has(.active) { background: #efe9ff; border-color: #f8d7a9; }
 .projects-universe .universe-orbit .space-node-label.is-project .label-project { background: transparent; border: 0; }
 .projects-universe .universe-orbit .label-root { background: #fff2d9; }

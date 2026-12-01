@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { projects } from '@/lib/projects';
 import { ConstellationPhysics, type ConstellationBody, type ConstellationBodies } from '@/components/constellation-physics';
+import { radialBranch } from '@/lib/constellation-branch';
 import type { SceneFailure } from '@/lib/scene-status';
 import type { CameraView } from '@/lib/home-view';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
@@ -15,7 +16,7 @@ import { graphLeaves, graphTitles, constellationPoints, projectFocusSide, type F
 
 type Gradient = readonly [string, string, string];
 type Point = [number, number, number];
-type Item = { id: string; kind: 'root' | 'project' | 'technology' | 'leaf'; label: string; position: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; satellite?: boolean; muted?: boolean; gradient?: Gradient; color: string; radius: number; active: boolean; index: number; onSelect?: () => void };
+type Item = { id: string; kind: 'root' | 'project' | 'technology' | 'leaf'; label: string; position: Point; labelOffset?: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; satellite?: boolean; muted?: boolean; gradient?: Gradient; color: string; radius: number; active: boolean; index: number; onSelect?: () => void };
 type LabelPortal = React.RefObject<HTMLDivElement>;
 type Props = { onOpenProject?: (index: number) => void; initialView?: CameraView; onViewChange: (view: CameraView) => void; projectDirections: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
 const colors = ['#9eb6a0', '#98b9cc', '#c2a0aa', '#8cb6ad', '#c8bd8d', '#9caec3', '#c3ad88', '#96b9a9', '#c7acb4', '#9cacc2', '#9fb39a', '#a3bfc0', '#b5adbf'];
@@ -54,6 +55,10 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   const ripple = useRef(0);
   const motionTime = useRef(0);
   const [hovered, setHovered] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hover = () => { clearTimeout(hoverTimer.current); setHovered(true); };
+  const leave = () => { clearTimeout(hoverTimer.current); hoverTimer.current = setTimeout(() => setHovered(false), 160); };
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
   useCursor(hovered, 'grab');
   const offset = useRef(new THREE.Vector3());
   const velocity = useRef(new THREE.Vector3());
@@ -67,6 +72,7 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   const scaleValue = useRef(item.spawn && !restorePosition ? 0 : 1);
   const scaleVelocity = useRef(0);
   const lastPulse = useRef(0);
+  const spawned = useRef(false);
   const pointerId = useRef<number | null>(null);
   const scratch = useMemo(() => ({ target: new THREE.Vector3(), tug: new THREE.Vector3(), delta: new THREE.Vector3(), anchor: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), movement: new THREE.Vector3() }), []);
   const staticMotion = reducedMotion || !animate;
@@ -75,8 +81,9 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   useLayoutEffect(() => {
     if (!group.current) return;
     const entry: ConstellationBody = { object: group.current, home: new THREE.Vector3(...item.position), target: new THREE.Vector3(...item.position), velocity: velocity.current,
-      radius: item.radius * (item.kind === 'root' || item.active ? 1.35 : 1), labelOffset: item.radius + pixelScale * (item.kind === 'project' ? 32 : 25),
-      inverseMass: item.active ? .22 : item.kind === 'root' ? .3 : item.kind === 'technology' ? .65 : 1, scale: scaleValue, dragging, label };
+      radius: item.radius * (item.kind === 'root' || item.active ? 1.35 : 1), labelOffset: item.labelOffset ?? [0, -item.radius - pixelScale * (item.kind === 'project' ? 32 : 25), .05],
+      inverseMass: item.kind === 'project' && item.active ? 0 : item.kind === 'root' ? .3 : item.kind === 'technology' ? .25 : 1,
+      reserveLabel: !item.quiet, scale: scaleValue, dragging, label };
     body.current = entry; bodies.current.set(item.id, entry);
     const registry = bodies.current;
     return () => { registry.delete(item.id); };
@@ -112,6 +119,8 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
     invalidate();
   }, [pulse, pulseStrength, staticMotion, pixelScale, item.kickDirection, invalidate, scratch]);
   useEffect(() => {
+    if (spawned.current) return;
+    spawned.current = true;
     const origin = item.spawnFrom ? positions.current.get(item.spawnFrom) : null;
     if (origin && group.current && !staticMotion && !restorePosition) group.current.position.copy(origin);
     invalidate();
@@ -132,7 +141,7 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   useFrame((_, delta) => {
     if (!visible || !group.current) return;
     const step = Math.min(delta, 1 / 30);
-    if (animate) motionTime.current += step;
+    if (animate && !hovered) motionTime.current += step;
     // R3F resets its clock when switching frame modes. Keep a local phase so
     // leaving and re-entering the viewport resumes the same gentle drift.
     const time = motionTime.current;
@@ -170,7 +179,7 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
       velocity.current.multiplyScalar(Math.exp(-step * 8.5));
       group.current.position.addScaledVector(velocity.current, step);
     }
-    const scaleTarget = !staticMotion && age.current < 0 ? 0 : (hovered ? 1.05 : 1) * (pressed.current ? .94 : 1);
+    const scaleTarget = !staticMotion && age.current < 0 ? 0 : (pressed.current ? .94 : 1);
     if (staticMotion) { scaleValue.current = scaleTarget; scaleVelocity.current = 0; }
     else {
       scaleVelocity.current += (scaleTarget - scaleValue.current) * step * 75;
@@ -235,22 +244,33 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
     }
     invalidate();
   }
+  const labelClass = `space-label label-${item.kind} ${item.active ? 'active' : ''}`;
+  const labelContent = item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>{t('My work')}</strong></>
+    : <>{item.kind === 'project' && <span>{t(projects[item.index].kind === 'commercial' ? 'Work' : 'Personal')}</span>}<strong>{t(item.label)}</strong></>;
   return <group ref={group} name={`${item.kind}-${item.id}`} position={initialPosition}>
-    <mesh ref={shell} geometry={geometry} scale={size} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerOver={event => { event.stopPropagation(); setHovered(true); }} onPointerOut={() => setHovered(false)}>
-      <meshPhysicalMaterial vertexColors color="#ffffff" metalness={.035}
+    <mesh ref={shell} geometry={geometry} scale={size} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerOver={event => { event.stopPropagation(); hover(); }} onPointerOut={leave}>
+      <meshPhysicalMaterial vertexColors color="#ffffff" metalness={.035} emissive={item.color} emissiveIntensity={hovered ? .12 : 0}
         roughness={item.kind === 'leaf' ? .75 : item.kind === 'technology' ? .16 : item.muted ? .45 : .18}
         clearcoat={item.kind === 'leaf' ? 0 : item.muted ? .2 : .95}
         clearcoatRoughness={.18} specularIntensity={item.kind === 'leaf' ? .18 : item.muted ? .35 : 1}
-        transparent={item.kind === 'technology'} opacity={item.kind === 'technology' ? .62 : 1} depthWrite={item.kind !== 'technology'}
+        transparent={item.kind === 'technology' || item.muted} opacity={item.muted ? .48 : item.kind === 'technology' ? .8 : 1} depthWrite={item.kind !== 'technology' && !item.muted}
         sheen={item.kind === 'root' ? .2 : item.kind === 'project' && !item.muted ? .15 : 0} sheenColor="#e8eee0" sheenRoughness={.65} />
     </mesh>
     <mesh ref={halo} visible={false} raycast={() => null}><ringGeometry args={[size * 1.25, size * 1.25 + pixelScale, 48]} /><meshBasicMaterial color="#deefff" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} /></mesh>
     {item.kind === 'technology' && <mesh><sphereGeometry args={[size * .35, 20, 16]} /><meshBasicMaterial color={item.color} transparent opacity={.24} depthWrite={false} /></mesh>}
     {item.kind === 'root' && <mesh rotation={[.8, .1, .3]}><torusGeometry args={[size * 1.35, pixelScale * 1.1, 8, 96]} /><meshStandardMaterial color={rootRingColor} metalness={.4} roughness={.28} /></mesh>}
     {item.active && (item.kind === 'project' || item.kind === 'technology') && <mesh rotation={[.5, .2, -.4]}><torusGeometry args={[size * 1.35, pixelScale * .8, 8, 64]} /><meshStandardMaterial color={item.color} roughness={.65} emissive={item.color} emissiveIntensity={.08} /></mesh>}
-    {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={[0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={[20, 1]} style={{ pointerEvents: 'none' }}>
-      <div ref={label} data-node-id={item.id} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>{item.onSelect ? <button className={`space-label label-${item.kind} ${item.active ? 'active' : ''}`} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>{t('My work')}</strong></> : <>{item.kind === 'project' && <span>{t(projects[item.index].kind === 'commercial' ? 'Work' : 'Personal')}</span>}<strong>{t(item.label)}</strong></>}</button> : <span className="space-label label-leaf"><strong>{t(item.label)}</strong></span>}
-        {item.kind === 'project' && <Link className="space-case-link" href={`/projects#${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
+    {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={item.labelOffset ?? [0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={item.quiet ? [28, 26] : [20, 1]} style={{ pointerEvents: 'none' }}
+      calculatePosition={item.quiet ? (object, viewCamera, viewport) => {
+        const point = scratch.delta.setFromMatrixPosition(object.matrixWorld).project(viewCamera);
+        const halfWidth = (label.current?.offsetWidth ?? 152) / 2, halfHeight = (label.current?.offsetHeight ?? 60) / 2;
+        return [THREE.MathUtils.clamp((point.x + 1) * viewport.width / 2, halfWidth + 8, viewport.width - halfWidth - 8),
+          THREE.MathUtils.clamp((1 - point.y) * viewport.height / 2, halfHeight + 8, viewport.height - halfHeight - 78)];
+      } : undefined}>
+      <div ref={label} data-node-id={item.id} role={item.quiet ? 'tooltip' : undefined} data-hover-hint={item.quiet || undefined} onPointerEnter={hover} onPointerLeave={leave} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>
+        {item.onSelect && !item.quiet ? <button className={labelClass} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{labelContent}</button>
+          : <span className={labelClass} style={{ pointerEvents: 'none' }}>{labelContent}</span>}
+        {item.kind === 'project' && !item.quiet && <Link className="space-case-link" href={`/projects#${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
       </div>
     </Html>}
   </group>;
@@ -458,14 +478,25 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     return () => canvas.removeEventListener('webglcontextlost', lost);
   }, [gl, saveCamera, onUnavailable]);
   useEffect(() => { if (visible) invalidate(); else saveCamera(); }, [visible, invalidate, saveCamera]);
-  const dense = size.height < 600;
   // The shared town/space viewport also needs the compact label layout on laptops.
   const compact = size.width < 720;
   const { selection, onProject, onTechnology, onReset } = props;
+  const [expansion, setExpansion] = useState<{ project: number; width: number; height: number; positions: Record<string, Point>; camera: THREE.Camera } | null>(null);
+  useFrame(() => {
+    if (selection.project === null) { if (expansion) setExpansion(null); return; }
+    if (expansion?.project === selection.project && expansion.width === size.width && expansion.height === size.height) return;
+    if (!positions.current.has(projects[selection.project].slug)) return;
+    // Keep the planet where it was clicked, together with the surrounding
+    // constellation. Only actual neighbours need to move out of the way.
+    setExpansion({ project: selection.project, width: size.width, height: size.height, camera: camera.clone(),
+      positions: Object.fromEntries([...positions.current].map(([id, point]) => [id, point.toArray() as Point])) });
+  }, -5);
   const expanded = selection.project !== null;
-  const compactLeaves = (compact || dense) && selection.technology !== null;
+  const compactLeaves = compact && selection.technology !== null;
   const aspect = size.width / size.height;
   const tangent = Math.tan(THREE.MathUtils.degToRad(43 / 2));
+  // Wide scenes must not rotate their edge planets up against the camera.
+  const orbitLimit = Math.min(Math.PI / 7, Math.asin(Math.min(.8, .28 / (tangent * aspect))));
   const frameWidth = compact ? 16 : 26;
   const distance = Math.max(22, frameWidth / (2 * tangent * aspect));
   const worldPerPixel = 2 * tangent * distance / size.height;
@@ -474,7 +505,6 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     const point = (x: number, y: number, z = 0): Point => [x * worldPerPixel, y * worldPerPixel, z];
     // The adjacent catalog carries names; a short scene reserves labels for focus and hover.
     const radiusY = Math.max(65, (height - 180) / 2);
-    const focusSide = selection.focusSide ?? 1;
     const rootY = 14;
     const radiusX = Math.min(width * .4, width / 2 - 32);
     const overview = constellationPoints(projects.length);
@@ -505,68 +535,73 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
         overview[index].spread = Math.hypot(position.x / radiusX, position.y / radiusY);
       });
     }
-    // Keep the constellation's bearings. Only the selected planet approaches
-    // its reading position; no shared angular offset or shrinking orbit.
-    const rootPosition = point(0, rootY);
+    const snapshot = expanded && expansion?.project === selection.project && expansion.width === width && expansion.height === height ? expansion.positions : null;
+    const rootPosition = snapshot?.root ?? point(0, rootY);
     const selectedNode = selection.project === null ? null : overview[selection.project];
-    const selectedY = rootY + (selectedNode ? THREE.MathUtils.clamp(Math.sin(selectedNode.angle) * radiusY * .24, -24, 24) : 0);
-    const selectedPosition = point(focusSide * width * .16, selectedY, .7);
-    const branchX = focusSide * width * (width < 400 ? .29 : .35);
-    const branchTop = dense ? height / 2 - 90 : height * .2;
+    const selectedPosition = (selection.project === null ? null : snapshot?.[projects[selection.project].slug]) ?? (selectedNode
+      ? point(Math.cos(selectedNode.angle) * radiusX * selectedNode.spread, rootY + Math.sin(selectedNode.angle) * radiusY * selectedNode.spread, selectedNode.depth)
+      : rootPosition);
     const branchTags = selection.project === null ? [] : projects[selection.project].tags;
-    const branchStep = dense ? Math.min(62, Math.max(30, (height - 210) / Math.max(1, branchTags.length - 1))) : 82;
-    const clearings = expanded ? [
-      { x: selectedPosition[0] / worldPerPixel, y: selectedY, radius: compact ? 35 : 52 },
-      ...branchTags.flatMap((_, index) => compactLeaves && selection.technology !== index ? [] : [{ x: branchX, y: branchTop - (compactLeaves ? 0 : index * branchStep), radius: compact ? 28 : 40 }]),
-    ] : [];
-    const result: Item[] = [{ id: 'root', kind: 'root', label: 'My work', position: rootPosition, radius: (compact ? 20 : 27) * worldPerPixel, gradient: rootGradient, color: rootRingColor, quiet: expanded, active: false, index: 0, onSelect: onReset }];
+    const layoutCamera = snapshot && expansion ? expansion.camera : new THREE.PerspectiveCamera(43, width / height, .1, 1000);
+    if (!snapshot) { layoutCamera.position.set(0, 0, distance); layoutCamera.updateMatrixWorld(); }
+    const parentScreen = new THREE.Vector3(...selectedPosition).project(layoutCamera);
+    const unproject = (x: number, y: number) => new THREE.Vector3(x / width * 2 - 1, 1 - y / height * 2, parentScreen.z).unproject(layoutCamera);
+    const parentPoint = { x: (parentScreen.x + 1) * width / 2, y: (1 - parentScreen.y) * height / 2 };
+    const titleWidth = width < 650 ? 98 : width < 900 ? 110 : 152;
+    const titleY = compact ? 62 : 76;
+    const parentLabel = { width: titleWidth, height: 66,
+      x: THREE.MathUtils.clamp(parentPoint.x, titleWidth / 2 + 12, width - titleWidth / 2 - 12) - parentPoint.x,
+      y: parentPoint.y + titleY + 33 > height - (compact ? 96 : 72) ? -titleY : titleY };
+    const projectLabelOffset = unproject(parentPoint.x + parentLabel.x, parentPoint.y + parentLabel.y).sub(new THREE.Vector3(...selectedPosition)).toArray() as Point;
+    const branchPoints = radialBranch(parentPoint, compactLeaves ? 1 : branchTags.length, width, height, compact,
+      { parentLabel, showLabels: !compact || compactLeaves }).map(slot => {
+      const position = unproject(slot.x, slot.y);
+      const labelOffset = unproject(slot.x + slot.label.x, slot.y + slot.label.y).sub(position);
+      return { angle: -slot.angle, position: position.toArray() as Point, labelOffset: labelOffset.toArray() as Point };
+    });
+    const result: Item[] = [{ id: 'root', kind: 'root', label: 'My work', position: rootPosition, radius: (compact ? 20 : 27) * worldPerPixel, gradient: rootGradient, color: rootRingColor, quiet: expanded, muted: expanded, active: false, index: 0, onSelect: onReset }];
     projects.forEach((project, index) => {
       const active = selection.project === index;
       const commercial = project.kind === 'commercial';
       const angle = overview[index].angle;
-      const projectRadius = (compact ? commercial ? 14 : 11 : commercial ? 21 : 15) * (1 + Math.sin(index * 2.1) * .16) * worldPerPixel * (active ? 1.1 : 1);
+      const projectRadius = (compact ? commercial ? 14 : 11 : commercial ? 21 : 15) * (1 + Math.sin(index * 2.1) * .16) * worldPerPixel * (active ? 1.1 : expanded ? .78 : 1);
       const baseX = Math.cos(angle) * radiusX * overview[index].spread;
       const baseY = rootY + Math.sin(angle) * radiusY * overview[index].spread;
-      const nudge = new THREE.Vector2();
-      for (const clearing of clearings) {
-        const dx = baseX - clearing.x, dy = baseY - clearing.y;
-        const length = Math.max(.01, Math.hypot(dx, dy));
-        if (length < clearing.radius) nudge.add(new THREE.Vector2(dx || .01, dy).normalize().multiplyScalar(clearing.radius - length));
-      }
-      nudge.clampLength(0, compact ? 20 : 30);
-      const position = active ? selectedPosition : point(
-        THREE.MathUtils.clamp(baseX + nudge.x, -width / 2 + 28, width / 2 - 28),
-        THREE.MathUtils.clamp(baseY + nudge.y, -height / 2 + 104, height / 2 - 64), overview[index].depth,
+      const position = active ? selectedPosition : snapshot?.[project.slug] ?? point(
+        THREE.MathUtils.clamp(baseX, -width / 2 + 28, width / 2 - 28),
+        THREE.MathUtils.clamp(baseY, -height / 2 + 104, height / 2 - 64), overview[index].depth,
       );
       result.push({ id: project.slug, kind: 'project', label: graphTitles[index], position,
+        labelOffset: active ? projectLabelOffset : undefined,
         kickDirection: [Math.cos(angle) * .55, .65 + Math.sin(angle) * .2, .35],
-        radius: projectRadius, quiet: !active || compactLeaves, muted: expanded && !active, gradient: gradients[index % gradients.length], color: colors[index % colors.length], active, index, onSelect: () => onProject(index) });
+        radius: projectRadius, quiet: !active, muted: expanded && !active, gradient: gradients[index % gradients.length], color: colors[index % colors.length], active, index, onSelect: () => onProject(index) });
     });
     if (selection.project !== null) {
       const project = projects[selection.project];
       project.tags.forEach((tag, index) => {
         if (compactLeaves && selection.technology !== index) return;
-        const position = point(branchX, branchTop - (compactLeaves ? 0 : index * branchStep), .1);
-        // Short atlas views carry the full technology names in the HTML controls.
-        // Show one focused/hovered label here instead of stacking long names.
-        result.push({ id: `${project.slug}-tech-${index}`, kind: 'technology', label: tag, position, quiet: (compact || height < 460) && selection.technology !== index,
-          kickDirection: [focusSide, 0, 0], radius: (compact ? 11 : 15) * worldPerPixel,
+        const { position, angle, labelOffset } = branchPoints[compactLeaves ? 0 : index];
+        result.push({ id: `${project.slug}-tech-${index}`, kind: 'technology', label: tag, position, labelOffset, quiet: compact && selection.technology !== index,
+          kickDirection: [Math.cos(angle), Math.sin(angle), 0], radius: (compact ? 10 : 12) * worldPerPixel,
           spawn: selectedPosition, spawnFrom: project.slug, delay: .06 + index * .055,
           gradient: satelliteGradients[selection.project! % gradients.length], color: colors[selection.project! % colors.length],
           active: selection.technology === index, index, onSelect: () => onTechnology(index) });
       });
       if (selection.technology !== null) {
         const technology = result.find(node => node.id === `${project.slug}-tech-${selection.technology}`)!;
-        graphLeaves(selection.project, selection.technology).forEach((label, index, all) => result.push({
+        graphLeaves(selection.project, selection.technology).forEach((label, index, all) => {
+          const angle = branchPoints[compactLeaves ? 0 : selection.technology!].angle + (index - (all.length - 1) / 2) * .8;
+          return result.push({
           id: `${technology.id}-leaf-${index}`, kind: 'leaf', label,
-          position: compactLeaves ? point(branchX, branchTop - 96 - index * Math.min(70, Math.max(30, (height - 240) / Math.max(1, all.length - 1))), .1)
-            : point(focusSide * width * .414, technology.position[1] / worldPerPixel + (all.length - 1) * 44 - index * 88, .1),
-          kickDirection: [focusSide, 0, 0], radius: 8 * worldPerPixel, spawn: technology.position, spawnFrom: technology.id, delay: index * .09,
-          gradient: leafGradient, color: '#a9b9a7', quiet: compact || height < 460, active: true, index }));
+          position: [technology.position[0] + Math.cos(angle) * (compact ? 55 : 100) * worldPerPixel,
+            technology.position[1] + Math.sin(angle) * (compact ? 55 : 70) * worldPerPixel, technology.position[2]],
+          kickDirection: [Math.cos(angle), Math.sin(angle), 0], radius: 8 * worldPerPixel, spawn: technology.position, spawnFrom: technology.id, delay: index * .09,
+          gradient: leafGradient, color: '#a9b9a7', quiet: compact || height < 460, active: true, index });
+        });
       }
     }
     return result;
-  }, [expanded, dense, compact, compactLeaves, selection, onReset, onProject, onTechnology, size.width, size.height, worldPerPixel]);
+  }, [expanded, expansion, distance, compact, compactLeaves, selection, onReset, onProject, onTechnology, size.width, size.height, worldPerPixel]);
   const [restoredIds] = useState(() => new Set(props.initialView ? items.map(item => item.id) : []));
   const anchors = useMemo(() => new Map(items.map(item => [item.id, items.filter(anchor => (item.kind === 'root' && anchor.kind === 'project' && anchor.active) || anchor.id === (item.kind === 'project' ? 'root' : item.spawnFrom) || anchor.spawnFrom === item.id)])), [items]);
   useEffect(() => {
@@ -625,7 +660,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       return <SphereNode bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
     <ConstellationPhysics bodies={bodies} positions={positions} visible={props.visible} animate={props.animate && !props.reducedMotion} />
-    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-Math.PI / 7} maxAzimuthAngle={Math.PI / 7} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
+    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-orbitLimit} maxAzimuthAngle={orbitLimit} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
   </>;
 }
 

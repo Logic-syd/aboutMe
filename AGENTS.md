@@ -4,6 +4,8 @@
 
 All project details open inside `/projects`; legacy `/projects/[slug]` URLs redirect to their collection fragment through `next.config.ts`. Keep the complete authored content in the inline readers and load the readers on demand. The homepage Projects navigation goes to the town at `#work`; the town's All projects entrances lead to the collection.
 
+In the constellation, clicking a planet expands its branch around the clicked position. Preserve the surrounding layout and let nearby spheres give way; do not move every selected project to a fixed left or right column. Hover only reveals a name or highlight and must never trigger layout changes. Verify actual sphere clicks and stationary-pointer hovering as well as catalog selection.
+
 Every expanded project reader must present complete, readable modules on a desktop screen. This applies to every new project and every edit, including bespoke case studies. Keep the same principle on the homepage; its short contact/footer area is intentionally compact.
 
 - Use `CaseIntro` and `CaseChapter` from `components/case-chapter.tsx`. Shared layout is in `app/project-case.css`. Mark custom interactive tools with `data-case-demo`.

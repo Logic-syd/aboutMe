@@ -37,7 +37,14 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState({ reset: 0, zoom: 0 });
   const [interaction, setInteraction] = useState({ nodeId: '', revision: 0 });
-  const pulse = (nodeId: string) => setInteraction(current => ({ nodeId, revision: current.revision + 1 }));
+  const selectProject = useCallback((index: number) => {
+    setInteraction(current => ({ nodeId: projects[index].slug, revision: current.revision + 1 }));
+    onProject(index);
+  }, [onProject]);
+  const selectTechnology = useCallback((index: number) => {
+    if (selection.project !== null) setInteraction(current => ({ nodeId: `${projects[selection.project!].slug}-tech-${index}`, revision: current.revision + 1 }));
+    onTechnology(index);
+  }, [onTechnology, selection.project]);
   const sceneReady = useCallback(() => setReady(true), []);
   const saveView = useCallback(() => {}, []);
   useEffect(() => {
@@ -48,14 +55,14 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
     visibility();
     return () => { observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
   }, []);
-  const reset = () => { setView(current => ({ reset: current.reset + 1, zoom: 0 })); onReset(); };
+  const reset = useCallback(() => { setView(current => ({ reset: current.reset + 1, zoom: 0 })); onReset(); }, [onReset]);
   return <div ref={region} className="three-stage universe-orbit" aria-label={t('3D project constellation')}>
     <div className="orbit-coordinate" aria-hidden="true">✦ &nbsp; YS / PROJECT ATLAS</div>
     {failure ? <div className="three-loading" role="status"><div><p>{t(sceneFailureMessages[failure])}</p><button onClick={() => {
       if (failure === 'download-failed') { window.location.reload(); return; }
       setFailure(null); setReady(false); setAttempt(current => current + 1);
     }}>{t('Retry 3D view')}</button><a href="#project-list">{t('Browse projects')} ↓</a></div></div> : <SceneBoundary key={attempt} onFailure={setFailure}>
-      <Scene onOpenProject={onOpenProject} selection={selection} onProject={index => { pulse(projects[index].slug); onProject(index); }} onTechnology={index => { if (selection.project !== null) pulse(`${projects[selection.project].slug}-tech-${index}`); onTechnology(index); }} onReset={reset}
+      <Scene onOpenProject={onOpenProject} selection={selection} onProject={selectProject} onTechnology={selectTechnology} onReset={reset}
         onViewChange={saveView} projectDirections={directions} onUnavailable={setFailure} onReady={sceneReady}
         interaction={interaction} animate={motion && !reducedMotion && visible && pageVisible}
         visible={visible && pageVisible} reducedMotion={reducedMotion} view={view} />

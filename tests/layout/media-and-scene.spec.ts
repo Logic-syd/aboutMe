@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { cameraView, locateRenderer } from '../helpers/constellation';
 
 async function nextPaint(page: Page) {
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -33,23 +34,19 @@ test('inline project navigation keeps the globe camera while browser history res
   await page.goto('/projects');
   await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const stage = page.locator('.three-stage');
-  await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
+  await locateRenderer(page);
   await page.locator('#open-wordweave').click();
   await stage.scrollIntoViewIfNeeded();
   await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await nextPaint(page);
-  const label = stage.locator('[data-node-id="wordweave"]');
-  const position = () => label.evaluate(el => {
-    const rect = el.getBoundingClientRect(), parent = el.closest('.three-stage')!.getBoundingClientRect();
-    return { x: rect.x - parent.x, y: rect.y - parent.y };
-  });
-  const before = await position();
+  // Collision offsets can settle locally; the camera itself must stay unchanged.
+  const before = await cameraView(page);
   await page.locator('#open-pfand-pause').click();
   await expect(page.locator('#reader-pfand-pause')).toBeInViewport();
   await page.goBack();
   await expect(page.locator('#reader-wordweave')).toBeInViewport();
   await stage.scrollIntoViewIfNeeded();
-  await expect.poll(async () => { const after = await position(); return Math.hypot(before.x - after.x, before.y - after.y); }).toBeLessThan(4);
+  await expect.poll(() => cameraView(page)).toEqual(before);
   await expect(stage.locator('canvas')).toHaveCount(1);
 });
 

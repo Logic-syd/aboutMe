@@ -102,7 +102,7 @@ export function ProjectsUniverse() {
     <main id="main">
       <section className="universe-hero" aria-labelledby="universe-title">
         <div className="universe-heading"><div><p className="universe-kicker">{t('A little universe of things I build')}</p><h1 id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></h1></div><p>{t('Useful tools, playful experiments, and the systems behind everyday work.')}<a href="#project-list">{t('Browse projects')} ↓</a></p></div>
-        <ProjectOrbit onOpenProject={index => openProject(projects[index].slug)} selection={selection} onProject={index => setSelection({ project: index, technology: null })}
+        <ProjectOrbit onOpenProject={index => openProject(projects[index].slug)} selection={selection} onProject={index => setSelection(current => ({ project: current.project === index ? null : index, technology: null }))}
           onTechnology={index => setSelection(current => ({ ...current, technology: current.technology === index ? null : index }))}
           onReset={() => setSelection({ project: null, technology: null })} />
         <div className="orbit-selection" aria-live="polite">
