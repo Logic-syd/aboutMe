@@ -1,25 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-test('the sports card shows movement capture, honors reduced motion and opens the complete case', async ({ page }) => {
+test('the sports card uses a static system illustration and opens the complete case', async ({ page }) => {
   await page.goto('/projects');
   const work = page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Work/ });
   await work.click();
   await expect(work).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('[data-project="sports-education"]');
   const link = page.locator('#open-sports-education');
-  const canvas = card.locator('[data-sports-preview] canvas');
+  const picture = card.locator('[data-sports-preview] img');
   await card.scrollIntoViewIfNeeded();
-  await expect(card.getByText('Camera view', { exact: true })).toBeVisible();
-  await expect(card.getByText('Illustrative preview · Sample data', { exact: true })).toBeVisible();
+  await expect(picture).toHaveAttribute('src', '/images/sports-assessment-flow.svg');
+  await expect.poll(() => picture.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(card.getByText('Illustrative workflow', { exact: true })).toBeVisible();
   await expect(card.locator('.project-cover-flow')).toHaveCount(0);
-  await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).getContext('2d')!.getImageData(10, 10, 1, 1).data[3])).toBe(255);
-  const still = await canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  await expect(card.locator('canvas, video')).toHaveCount(0);
+  const cover = await card.locator('.project-cover').boundingBox();
   await link.hover();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  expect(await canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL())).toBe(still);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect.poll(() => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL())).not.toBe(still);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await card.locator('.project-cover').boundingBox()).toEqual(cover);
 
   const boundaries = await card.evaluate(el => ({ card: el.getBoundingClientRect().top, link: el.querySelector('a')!.getBoundingClientRect().top }));
   expect(Math.abs(boundaries.link - boundaries.card), 'The cover margin must not push the selected outline below the card edge').toBeLessThanOrEqual(2);

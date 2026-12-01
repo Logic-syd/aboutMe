@@ -1,5 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { projects } from '../../lib/projects';
+
+async function expectAlignedRows(page: Page) {
+  if (page.viewportSize()!.width <= 700) return;
+  const cards = await page.locator('.universe-project-card').evaluateAll(elements => elements.map(element => {
+    const card = element.getBoundingClientRect();
+    const cover = element.querySelector('.project-cover')!.getBoundingClientRect();
+    return { top: card.top, bottom: card.bottom, coverTop: cover.top, coverBottom: cover.bottom, titleTop: element.querySelector('h3')!.getBoundingClientRect().top, footerBottom: element.querySelector('.project-card-bottom')!.getBoundingClientRect().bottom };
+  }));
+  for (let index = 0; index + 1 < cards.length; index += 2) {
+    for (const key of ['top', 'bottom', 'coverTop', 'coverBottom', 'titleTop', 'footerBottom'] as const) {
+      expect(Math.abs(cards[index][key] - cards[index + 1][key]), `Card pair ${index / 2 + 1}: ${key} aligns`).toBeLessThanOrEqual(1);
+    }
+  }
+}
 
 test('the collection exposes every project and filters without losing access to cases', async ({ page }) => {
   const response = await page.goto('/projects');
@@ -14,9 +28,11 @@ test('the collection exposes every project and filters without losing access to 
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(cards).toHaveCount(projects.filter(project => project.kind === kind).length);
     for (const card of await cards.all()) await expect(card).toHaveClass(new RegExp(kind));
+    await expectAlignedRows(page);
   }
   await filters.getByRole('button', { name: /^All projects/ }).click();
   await expect(cards).toHaveCount(projects.length);
+  await expectAlignedRows(page);
   await expect(page.locator('.drawer-handle')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

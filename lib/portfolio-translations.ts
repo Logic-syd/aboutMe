@@ -7,10 +7,8 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
-  'Camera view': { de: 'Kamerabild', zh: '摄像头画面' },
-  'Movement tracking': { de: 'Bewegungserfassung', zh: '运动追踪' },
-  'Illustrative preview · Sample data': { de: 'Illustrative Vorschau · Beispieldaten', zh: '演示画面 · 示例数据' },
-  'Illustration of three athletes exercising with individual tracking boxes and sample scores.': { de: 'Illustration von drei Trainierenden mit individuellen Erfassungsrahmen und Beispielwerten.', zh: '三人运动示意画面，展示各自的追踪框和示例成绩。' },
+  'Illustrative workflow': { de: 'Schematischer Ablauf', zh: '系统流程示意' },
+  'A camera captures an athlete; backend AI analyzes movement and returns individual scores to the screen.': { de: 'Eine Kamera erfasst die Bewegung; die KI im Backend analysiert sie und liefert individuelle Ergebnisse auf dem Bildschirm.', zh: '摄像头采集运动画面，后端 AI 分析动作，并在屏幕上展示个人成绩。' },
   'Play the demo': { de: 'Demo ausprobieren', zh: '体验演示' },
   'Follow the data': { de: 'Den Daten folgen', zh: '查看数据流程' },
   'Explore the migration': { de: 'Zur React-Migration', zh: '查看迁移过程' },

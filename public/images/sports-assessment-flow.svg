@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <defs>
+    <linearGradient id="capture" x1="196" y1="170" x2="290" y2="170" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b5a9df" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#b5a9df" stop-opacity=".38"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="359" cy="270" rx="103" ry="13" fill="#b9acd5" fill-opacity=".17"/>
+  <path d="m197 134 87-57v184l-87-69z" fill="url(#capture)"/>
+  <path d="m199 134 85-57m-85 115 85 69" stroke="#b7a9d8" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <g stroke="#6e608f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 200v60m0-16-29 26m29-26 29 26"/>
+    <rect x="72" y="126" width="105" height="73" rx="15" fill="#f8f6ff"/>
+    <path d="m177 145 22-13v61l-22-13z" fill="#cfc6e8"/>
+    <path d="M94 118h43"/>
+    <circle cx="111" cy="163" r="21" fill="#e3dcef"/>
+    <circle cx="111" cy="163" r="9" fill="#ada0ce" stroke="none"/>
+    <circle cx="157" cy="143" r="4" fill="#b68ba3" stroke="none"/>
+  </g>
+  <path d="M302 83h-18v22m132-22h18v22M284 239v22h18m114 0h18v-22" stroke="#9988bb" stroke-width="2.5" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="m342 195-16 42-16 23m53-65 20 42 17 23" stroke="#a4b8af" stroke-width="15"/>
+    <path d="m337 137-21 22-20-31m76 9 21 22 21-31" stroke="#b4a7d0" stroke-width="15"/>
+    <path d="M337 130q18-8 35 0l-4 64q-13 9-27 0z" fill="#c2b5dc"/>
+    <circle cx="354" cy="103" r="19" fill="#e8dccb"/>
+    <path d="M337 99q0-24 21-17 13 3 14 17" fill="#71627e"/>
+    <path d="m296 128 20 31 21-22h35l21 22 21-31M354 137v55m-12 3 12-3 9 3m-21 0-16 42-16 23m53-65 20 42 17 23" stroke="#fffdf8" stroke-width="2"/>
+    <g fill="#fffdf8" stroke="#8e7daf" stroke-width="1.5">
+      <circle cx="296" cy="128" r="4"/><circle cx="316" cy="159" r="4"/>
+      <circle cx="337" cy="137" r="4"/><circle cx="372" cy="137" r="4"/>
+      <circle cx="393" cy="159" r="4"/><circle cx="414" cy="128" r="4"/>
+      <circle cx="354" cy="192" r="4"/><circle cx="326" cy="237" r="4"/>
+      <circle cx="383" cy="237" r="4"/>
+    </g>
+  </g>
+  <path d="M443 167h42m-8-7 8 7-8 7" stroke="#8b7bab" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#7c6a9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="505" y="108" width="163" height="126" rx="12" fill="#fbfaff"/>
+    <path d="M505 214h163m-81 20v21m-24 0h48"/>
+    <path d="M549 137h76m-76 25h76m-76 25h76" stroke="#e9e3f2" stroke-width="8"/>
+    <path d="M549 137h63" stroke="#b4a1d1" stroke-width="8"/>
+    <path d="M549 162h49" stroke="#9fbcb0" stroke-width="8"/>
+    <path d="M549 187h68" stroke="#ceb0c4" stroke-width="8"/>
+    <g fill="#a18abf" stroke="none"><circle cx="529" cy="135" r="4"/><path d="M522 145a7 7 0 0 1 14 0z"/></g>
+    <g fill="#91afa0" stroke="none"><circle cx="529" cy="160" r="4"/><path d="M522 170a7 7 0 0 1 14 0z"/></g>
+    <g fill="#bc99af" stroke="none"><circle cx="529" cy="185" r="4"/><path d="M522 195a7 7 0 0 1 14 0z"/></g>
+    <path d="m638 135 3 3 6-7m-9 29 3 3 6-7m-9 29 3 3 6-7" stroke="#9bab9d" stroke-width="1.5"/>
+  </g>
+  <g fill="#574b70" font-family="Arial,sans-serif" font-size="22" text-anchor="middle">
+    <text x="135" y="306">Camera</text>
+    <text x="355" y="306">AI analysis</text>
+    <text x="587" y="306">Individual scores</text>
+  </g>
+</svg>
