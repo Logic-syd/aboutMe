@@ -1,6 +1,7 @@
 /* Homepage design study based on the owner's reference. Case pages keep their theme. */
 .reference-home {
   --paper: #f1f3ef;
+  --chapter-sage: #e2eadf;
   --surface: #fafbf7;
   --surface-soft: #e5e9e1;
   --ink: #202d27;
@@ -90,7 +91,7 @@
 .reference-home .career-history-detail[aria-hidden='true'] { visibility: hidden; pointer-events: none; }
 .reference-home .career-history-panels .experience-case-links { margin-top: auto; padding-top: 22px; }
 .reference-home .place-picker button, .reference-home .career-map-frame { background: #e5eae0; border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
-.reference-home .contact-section { background: transparent; border-top: 1px solid var(--line); }
+.reference-home .contact-section { background: var(--chapter-sage); border-top: 1px solid var(--line); }
 .reference-home .contact-inner { grid-template-columns: minmax(180px, .55fr) minmax(0, 1.65fr); align-items: center; column-gap: clamp(36px, 5vw, 72px); row-gap: 18px; }
 .reference-home .contact-copy { grid-column: 2; grid-row: 2; max-width: 760px; }
 .reference-home .contact-inner h2 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: clamp(80px, 10.6vw, 152px); line-height: .98; letter-spacing: -.035em; }
@@ -194,6 +195,14 @@
 .reference-home .work-section-links { display: flex; gap: 28px; margin-top: 24px; font-size: 13px; color: var(--muted); }
 .reference-home .work-section-links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
 .reference-home .work-history { padding-top: 52px; margin-top: 28px; border-top: 1px solid var(--line); }
+/* Paint full-width chapter bands without widening the content or clipping its controls. */
+.reference-home :is(.work-history, .life-outside-work, .life-cities, .footer) { position: relative; isolation: isolate; }
+.reference-home :is(.work-history, .life-outside-work, .life-cities, .footer)::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 var(--chapter-band-bottom, 0); pointer-events: none;
+  background: var(--chapter-band, var(--paper)); box-shadow: 0 0 0 100vmax var(--chapter-band, var(--paper)); clip-path: inset(0 -100vmax);
+}
+.reference-home .work-history { --chapter-band: var(--chapter-sage); --chapter-band-bottom: -28px; }
+.reference-home .footer { --chapter-band: var(--chapter-sage); }
 .reference-home .work-subheading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 22px; }
 .reference-home .work-subheading h3, .reference-home .life-subheading h3 { font: 400 clamp(38px, 4vw, 55px)/1.1 var(--editorial-serif), Georgia, serif; }
 .reference-home .work-subheading > p { font-size: 13px; color: var(--muted); }
@@ -226,7 +235,9 @@
 .reference-home .work-skills .skills-group:nth-child(3) li:nth-child(4) { font-size: 18px; }
 .reference-home .work-skills .skills-group:nth-child(4) li:first-child { font-size: clamp(26px, 2.4vw, 34px); background: #ead9e1; border-color: #d0abbc; border-radius: 6px; transform: rotate(-2deg); }
 .reference-home .work-skills .skills-group:nth-child(4) li:nth-child(2), .reference-home .work-skills .skills-group:nth-child(4) li:nth-child(3) { font-size: 19px; }
-.reference-home .life-chapter { border-top: 1px solid var(--line); background: #e8eee4; }
+.reference-home .life-chapter { border-top: 1px solid var(--line); background: var(--chapter-sage); }
+.reference-home.pixel-portfolio main > .life-chapter { --chapter-end-space: 52px; }
+.reference-home .life-cities { --chapter-band-bottom: calc(-1 * var(--chapter-end-space)); }
 .reference-home .life-introduction { display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); row-gap: 24px; align-items: start; padding-bottom: 40px; }
 .reference-home .life-introduction-copy { grid-column: 2; grid-row: 1; }
 .reference-home .life-introduction-copy > p { font-size: 15px; color: var(--muted); line-height: 1.8; }
@@ -318,6 +329,7 @@
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger { aspect-ratio: 3 / 4; }
 .reference-home .life-tanzania .outside-work-photo .personal-photo-trigger img { height: 100%; }
 @media (min-width: 801px) and (max-height: 760px) {
+ .reference-home.pixel-portfolio main > .life-chapter { --chapter-end-space: 32px; }
  .reference-home .work-history { padding-top: 20px; }
  .reference-home .work-subheading { margin-bottom: 14px; }
  .reference-home .work-skills { padding-top: 18px; }
@@ -345,6 +357,7 @@
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 1.6fr) 300px; }
 }
 @media (max-width: 800px) {
+ .reference-home.pixel-portfolio main > .life-chapter { --chapter-end-space: 34px; }
  .reference-home .site-header.craft-header { grid-template-columns: auto 1fr auto; gap: 10px 0; }
  .reference-home .header-connect { display: none; }
  .reference-home .language-switcher { grid-row: 1; grid-column: 3; }

@@ -5,12 +5,24 @@
   --accent: #6862bb; --pink: #7160a9; --line: #cbc8e3; --accent-border: #aaa4d4;
   --surface: #fcfbff; --surface-soft: #eeedf9; --surface-selected: #e3dff6; --paper: #f5f3fc; --blush: #e7e4f8;
   position: relative; isolation: isolate; min-height: 100svh; color: var(--ink); font-family: var(--sans);
-  background: radial-gradient(ellipse 90% 550px at 88% 30px, #a0a8e5 0%, transparent 75%), radial-gradient(ellipse 65% 650px at 5% 180px, #6b8bc7 0%, transparent 100%), linear-gradient(#54538c 0px, #9a9cd1 470px, #dfdcee 820px, #eeeaf7 1500px, #e7e9f7 100%);
+  background: radial-gradient(ellipse 90% 550px at 88% 30px, #a0a8e5 0%, transparent 75%), radial-gradient(ellipse 65% 650px at 5% 180px, #6b8bc7 0%, transparent 100%), linear-gradient(#54538c 0px, #9a9cd1 470px, #d6d6ef 900px, #e0d9ef 1900px, #d7dff1 100%);
+}
+.projects-universe::before, .projects-universe::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
 }
 .projects-universe::before {
-  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .65;
-  background: radial-gradient(1.2px 1.2px at 31px 62px, #fff 85%, transparent) 0 0 / 173px 157px, radial-gradient(1px 1px at 82px 20px, #fff 85%, transparent) 0 0 / 277px 211px, radial-gradient(2px 2px at 157px 105px, #f9e1c3 65%, transparent) 0 0 / 353px 337px;
-  mask-image: linear-gradient(#000, #000 650px, #0008 1200px);
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 48% 32% at 8% 28%, #89ade846, transparent 85%) 0 620px / 100% 1540px repeat-y,
+    radial-gradient(ellipse 55% 28% at 92% 68%, #b394dc40, transparent 85%) 0 380px / 100% 1860px repeat-y,
+    radial-gradient(ellipse 38% 30% at 52% 48%, #f7e5ef5c, transparent 80%) 0 700px / 100% 2200px repeat-y;
+}
+.projects-universe::after {
+  z-index: -1; opacity: .85;
+  background:
+    url('/images/project-starfield.svg') 0 0 / 960px 760px repeat,
+    radial-gradient(1px 1px at 63px 37px, #fff9 70%, transparent) 0 0 / 193px 227px,
+    radial-gradient(1px 1px at 128px 109px, #eaf3ffb3 70%, transparent) 0 0 / 307px 283px;
 }
 .projects-universe button, .projects-universe input, .projects-universe select { font-family: var(--sans); }
 .projects-universe button, .projects-universe a { -webkit-tap-highlight-color: transparent; }

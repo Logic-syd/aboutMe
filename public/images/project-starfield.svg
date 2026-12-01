@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" fill="none">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#fff5df" stop-opacity=".6"/><stop offset="1" stop-color="#fff5df" stop-opacity="0"/></radialGradient>
+    <path id="spark" d="M0-5.5 1-1 5.5 0 1 1 0 5.5-1 1-5.5 0-1-1Z"/>
+  </defs>
+  <g fill="#fff" opacity=".55">
+    <circle cx="29" cy="124" r=".8"/><circle cx="104" cy="320" r="1"/><circle cx="178" cy="71" r=".7"/>
+    <circle cx="210" cy="209" r="1.2"/><circle cx="298" cy="432" r=".8"/><circle cx="357" cy="154" r="1"/>
+    <circle cx="419" cy="49" r=".8"/><circle cx="497" cy="367" r=".7"/><circle cx="554" cy="109" r="1.1"/>
+    <circle cx="644" cy="287" r=".8"/><circle cx="711" cy="132" r="1"/><circle cx="759" cy="396" r=".8"/>
+    <circle cx="865" cy="249" r="1.2"/><circle cx="932" cy="56" r=".8"/><circle cx="67" cy="438" r=".7"/>
+    <circle cx="153" cy="672" r="1.1"/><circle cx="244" cy="538" r=".8"/><circle cx="328" cy="701" r="1"/>
+    <circle cx="411" cy="593" r=".7"/><circle cx="521" cy="724" r=".9"/><circle cx="596" cy="512" r=".8"/>
+    <circle cx="692" cy="657" r="1.2"/><circle cx="807" cy="576" r=".8"/><circle cx="924" cy="693" r="1"/>
+  </g>
+  <g fill="#fff8ec" opacity=".88">
+    <circle cx="93" cy="47" r="1.6"/><circle cx="276" cy="314" r="1.5"/><circle cx="467" cy="225" r="1.2"/>
+    <circle cx="678" cy="41" r="1.5"/><circle cx="903" cy="386" r="1.3"/><circle cx="368" cy="513" r="1.5"/>
+    <circle cx="56" cy="716" r="1.2"/><circle cx="570" cy="634" r="1.4"/><circle cx="822" cy="719" r="1.5"/>
+  </g>
+  <g fill="#e5edff" opacity=".75">
+    <circle cx="145" cy="185" r="1.3"/><circle cx="319" cy="37" r="1"/><circle cx="527" cy="458" r="1.4"/>
+    <circle cx="768" cy="262" r="1.2"/><circle cx="925" cy="538" r="1.4"/><circle cx="224" cy="735" r="1.2"/>
+  </g>
+  <g fill="url(#glow)">
+    <circle cx="77" cy="569" r="13"/><circle cx="612" cy="201" r="12"/>
+    <circle cx="836" cy="83" r="11"/><circle cx="744" cy="483" r="10"/>
+  </g>
+  <g fill="#fff7e6" opacity=".85">
+    <use href="#spark" transform="translate(77 569)"/><use href="#spark" transform="translate(612 201) scale(.8)"/>
+    <use href="#spark" transform="translate(836 83) scale(.7)"/><use href="#spark" transform="translate(744 483) scale(.65)"/>
+  </g>
+</svg>
