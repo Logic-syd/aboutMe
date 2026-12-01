@@ -231,6 +231,9 @@ test('the visible city map, selector and personal stories stay in sync inside Ab
   const map = cities.locator('#life-city-map');
   const overview = map.getByRole('region', { name: 'Interactive illustrated map of places Yidan has lived and worked', exact: true });
   const picker = cities.locator('.career-location-picker');
+  await expect(picker.locator('.city-name strong')).toHaveText(['Munich', 'Berlin', 'Shanghai', 'Hangzhou']);
+  const shanghai = picker.locator('.career-city').filter({ has: page.getByRole('button', { name: 'Shanghai', exact: true }) });
+  await expect(shanghai.locator('.city-neighbourhoods button')).toHaveText(['Caohejing', 'Zhangjiang']);
   const berlin = picker.getByRole('button', { name: /Berlin/ });
   const westLake = picker.getByRole('button', { name: /West Lake/ });
   const berlinMarker = overview.getByRole('button', { name: 'Berlin — Wedding · Germany', exact: true });
@@ -285,4 +288,11 @@ test('the visible city map, selector and personal stories stay in sync inside Ab
   await expect(westLakeMarker).toHaveAttribute('aria-pressed', 'true');
   await expect(cities.locator('.place-life-description')).toHaveText(placeStories.longshine.description);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  await picker.getByRole('button', { name: 'Shanghai', exact: true }).click();
+  await expect(cities.locator('.place-memory')).toHaveText(placeStories.danzhu.memory!);
+  await shanghai.getByRole('button', { name: 'Zhangjiang', exact: true }).click();
+  await expect(cities.locator('.place-memory')).toHaveText(placeStories.glp.memory!);
+  await expect(shanghai.getByRole('button', { name: 'Shanghai', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(shanghai.getByRole('button', { name: 'Zhangjiang', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

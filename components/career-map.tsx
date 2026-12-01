@@ -20,6 +20,12 @@ const stopLabels: Record<string, { name: string; region: string }> = {
   longshine: { name: 'West Lake', region: 'Hangzhou · Zhejiang' },
   fingard: { name: 'Xixi Wetland', region: 'Hangzhou · Zhejiang' },
 };
+const cityGroups = [
+  { name: 'Munich', stops: ['sungrow'], subtitle: 'Current base · Germany' },
+  { name: 'Berlin', stops: ['berlin'], subtitle: 'Wedding · Germany' },
+  { name: 'Shanghai', stops: ['danzhu', 'glp'] },
+  { name: 'Hangzhou', stops: ['longshine', 'fingard'] },
+];
 
 // Positions in our original schematic artwork, intentionally not GPS coordinates.
 const schematicPoints: Record<string, [number, number]> = { sungrow: [155, 310], berlin: [405, 245], danzhu: [385, 665], glp: [385, 855], longshine: [120, 855], fingard: [120, 675] };
@@ -109,7 +115,16 @@ export function CareerMap() {
     if (map.current) map.current.fitBounds(artworkBounds, { padding: [10, 10], animate: false });
   }
   return <div className="career-explorer place-story-explorer">
-    <div className="career-location-picker" aria-label="Choose a city or neighbourhood, most recent chapter first">{mapStops.map(id => <button key={id} className={id === 'sungrow' ? 'current-base-location' : ''} onClick={() => selectExperience(id)} aria-pressed={selectedId === id}><span><strong>{t(stopLabels[id].name)}</strong><small>{t(stopLabels[id].region)}</small></span></button>)}</div>
+    <div className="career-location-picker" aria-label="Choose a city or neighbourhood, most recent chapter first">{cityGroups.map(city => {
+      const active = city.stops.includes(selectedId);
+      return <div key={city.name} className={`career-city${active ? ' is-selected' : ''}`}>
+        <button className="city-name" onClick={() => selectExperience(active ? selectedId : city.stops[0])} aria-pressed={active}>
+          <strong>{t(city.name)}</strong>
+        </button>
+        {city.subtitle && <small className="city-subtitle">{t(city.subtitle)}</small>}
+        {city.stops.length > 1 && <div className="city-neighbourhoods">{city.stops.map(id => <button key={id} onClick={() => selectExperience(id)} aria-pressed={selectedId === id}>{t(stopLabels[id].name)}</button>)}</div>}
+      </div>;
+    })}</div>
     <div className="career-map-panel">
       <div className="career-map-column">
       <div id="life-city-map" className="career-map-visual">

@@ -12,11 +12,11 @@ import { radialBranch } from '@/lib/constellation-branch';
 import type { SceneFailure } from '@/lib/scene-status';
 import type { CameraView } from '@/lib/home-view';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
-import { graphLeaves, graphTitles, constellationPoints, projectFocusSide, type FocusSide, type GraphSelection } from '@/lib/graph';
+import { graphTitles, constellationPoints, projectFocusSide, type FocusSide, type GraphSelection } from '@/lib/graph';
 
 type Gradient = readonly [string, string, string];
 type Point = [number, number, number];
-type Item = { id: string; kind: 'root' | 'project' | 'technology' | 'leaf'; label: string; position: Point; labelOffset?: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; satellite?: boolean; muted?: boolean; gradient?: Gradient; color: string; radius: number; active: boolean; index: number; onSelect?: () => void };
+type Item = { id: string; kind: 'root' | 'project' | 'technology'; label: string; position: Point; labelOffset?: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; satellite?: boolean; muted?: boolean; gradient?: Gradient; color: string; radius: number; active: boolean; index: number; onSelect?: () => void };
 type LabelPortal = React.RefObject<HTMLDivElement>;
 type Props = { onOpenProject?: (index: number) => void; initialView?: CameraView; onViewChange: (view: CameraView) => void; projectDirections: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
 const colors = ['#9eb6a0', '#98b9cc', '#c2a0aa', '#8cb6ad', '#c8bd8d', '#9caec3', '#c3ad88', '#96b9a9', '#c7acb4', '#9cacc2', '#9fb39a', '#a3bfc0', '#b5adbf'];
@@ -25,7 +25,6 @@ const rootRingColor = '#c7d8e5';
 // The meadow-pearl core, colored planets and pale glass satellites
 // distinguish roles without depending only on their radius.
 const rootGradient: Gradient = ['#f7f9ee', '#cfdfc9', '#9fbea9'];
-const leafGradient: Gradient = ['#f7faf5', '#e5ece2', '#cad8ca'];
 const gradients: Gradient[] = [
   ['#e6eee0', '#c2d5bc', '#a3bea5'],
   ['#e0edf1', '#bfd8e3', '#9fbfce'],
@@ -92,7 +91,7 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   const geometry = useMemo(() => {
     // Radius changes with selection and viewport size; scale the mesh instead
     // of disposing and uploading all its vertex buffers again.
-    const sphere = new THREE.SphereGeometry(1, item.kind === 'leaf' ? 24 : 40, item.kind === 'leaf' ? 16 : 32);
+    const sphere = new THREE.SphereGeometry(1, 40, 32);
     const points = sphere.getAttribute('position');
     const shades = (item.gradient ?? rootGradient).map(color => new THREE.Color(color));
     const colors = new Float32Array(points.count * 3);
@@ -105,14 +104,14 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
     }
     sphere.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return sphere;
-  }, [item.gradient, item.kind]);
+  }, [item.gradient]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => {
     if (pulse > 0 && pulse !== lastPulse.current && !staticMotion) {
-      scaleValue.current = 1 - .07 * pulseStrength;
-      scaleVelocity.current = 1.1 * pulseStrength;
-      velocity.current.addScaledVector(scratch.delta.set(...(item.kickDirection ?? [0, 1, 0])), pixelScale * 105 * pulseStrength);
-      velocity.current.z += pixelScale * 60 * pulseStrength;
+      scaleValue.current = 1 - .035 * pulseStrength;
+      scaleVelocity.current = .5 * pulseStrength;
+      velocity.current.addScaledVector(scratch.delta.set(...(item.kickDirection ?? [0, 1, 0])), pixelScale * 28 * pulseStrength);
+      velocity.current.z += pixelScale * 12 * pulseStrength;
       if (pulseStrength === 1) ripple.current = 1;
     }
     lastPulse.current = pulse;
@@ -250,9 +249,9 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
   return <group ref={group} name={`${item.kind}-${item.id}`} position={initialPosition}>
     <mesh ref={shell} geometry={geometry} scale={size} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerOver={event => { event.stopPropagation(); hover(); }} onPointerOut={leave}>
       <meshPhysicalMaterial vertexColors color="#ffffff" metalness={.035} emissive={item.color} emissiveIntensity={hovered ? .12 : 0}
-        roughness={item.kind === 'leaf' ? .75 : item.kind === 'technology' ? .16 : item.muted ? .45 : .18}
-        clearcoat={item.kind === 'leaf' ? 0 : item.muted ? .2 : .95}
-        clearcoatRoughness={.18} specularIntensity={item.kind === 'leaf' ? .18 : item.muted ? .35 : 1}
+        roughness={item.kind === 'technology' ? .16 : item.muted ? .45 : .18}
+        clearcoat={item.muted ? .2 : .95}
+        clearcoatRoughness={.18} specularIntensity={item.muted ? .35 : 1}
         transparent={item.kind === 'technology' || item.muted} opacity={item.muted ? .48 : item.kind === 'technology' ? .8 : 1} depthWrite={item.kind !== 'technology' && !item.muted}
         sheen={item.kind === 'root' ? .2 : item.kind === 'project' && !item.muted ? .15 : 0} sheenColor="#e8eee0" sheenRoughness={.65} />
     </mesh>
@@ -260,7 +259,7 @@ const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, anima
     {item.kind === 'technology' && <mesh><sphereGeometry args={[size * .35, 20, 16]} /><meshBasicMaterial color={item.color} transparent opacity={.24} depthWrite={false} /></mesh>}
     {item.kind === 'root' && <mesh rotation={[.8, .1, .3]}><torusGeometry args={[size * 1.35, pixelScale * 1.1, 8, 96]} /><meshStandardMaterial color={rootRingColor} metalness={.4} roughness={.28} /></mesh>}
     {item.active && (item.kind === 'project' || item.kind === 'technology') && <mesh rotation={[.5, .2, -.4]}><torusGeometry args={[size * 1.35, pixelScale * .8, 8, 64]} /><meshStandardMaterial color={item.color} roughness={.65} emissive={item.color} emissiveIntensity={.08} /></mesh>}
-    {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={item.labelOffset ?? [0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={item.quiet ? [28, 26] : [20, 1]} style={{ pointerEvents: 'none' }}
+    {(!item.quiet || hovered) && <Html portal={labelPortal} center position={item.labelOffset ?? [0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={item.quiet ? [28, 26] : [20, 1]} style={{ pointerEvents: 'none' }}
       calculatePosition={item.quiet ? (object, viewCamera, viewport) => {
         const point = scratch.delta.setFromMatrixPosition(object.matrixWorld).project(viewCamera);
         const halfWidth = (label.current?.offsetWidth ?? 152) / 2, halfHeight = (label.current?.offsetHeight ?? 60) / 2;
@@ -492,7 +491,6 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       positions: Object.fromEntries([...positions.current].map(([id, point]) => [id, point.toArray() as Point])) });
   }, -5);
   const expanded = selection.project !== null;
-  const compactLeaves = compact && selection.technology !== null;
   const aspect = size.width / size.height;
   const tangent = Math.tan(THREE.MathUtils.degToRad(43 / 2));
   // Wide scenes must not rotate their edge planets up against the camera.
@@ -553,8 +551,8 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
       x: THREE.MathUtils.clamp(parentPoint.x, titleWidth / 2 + 12, width - titleWidth / 2 - 12) - parentPoint.x,
       y: parentPoint.y + titleY + 33 > height - (compact ? 96 : 72) ? -titleY : titleY };
     const projectLabelOffset = unproject(parentPoint.x + parentLabel.x, parentPoint.y + parentLabel.y).sub(new THREE.Vector3(...selectedPosition)).toArray() as Point;
-    const branchPoints = radialBranch(parentPoint, compactLeaves ? 1 : branchTags.length, width, height, compact,
-      { parentLabel, showLabels: !compact || compactLeaves }).map(slot => {
+    const branchPoints = radialBranch(parentPoint, branchTags.length, width, height, compact,
+      { parentLabel, showLabels: true }).map(slot => {
       const position = unproject(slot.x, slot.y);
       const labelOffset = unproject(slot.x + slot.label.x, slot.y + slot.label.y).sub(position);
       return { angle: -slot.angle, position: position.toArray() as Point, labelOffset: labelOffset.toArray() as Point };
@@ -579,29 +577,16 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     if (selection.project !== null) {
       const project = projects[selection.project];
       project.tags.forEach((tag, index) => {
-        if (compactLeaves && selection.technology !== index) return;
-        const { position, angle, labelOffset } = branchPoints[compactLeaves ? 0 : index];
+        const { position, angle, labelOffset } = branchPoints[index];
         result.push({ id: `${project.slug}-tech-${index}`, kind: 'technology', label: tag, position, labelOffset, quiet: compact && selection.technology !== index,
           kickDirection: [Math.cos(angle), Math.sin(angle), 0], radius: (compact ? 10 : 12) * worldPerPixel,
           spawn: selectedPosition, spawnFrom: project.slug, delay: .06 + index * .055,
           gradient: satelliteGradients[selection.project! % gradients.length], color: colors[selection.project! % colors.length],
           active: selection.technology === index, index, onSelect: () => onTechnology(index) });
       });
-      if (selection.technology !== null) {
-        const technology = result.find(node => node.id === `${project.slug}-tech-${selection.technology}`)!;
-        graphLeaves(selection.project, selection.technology).forEach((label, index, all) => {
-          const angle = branchPoints[compactLeaves ? 0 : selection.technology!].angle + (index - (all.length - 1) / 2) * .8;
-          return result.push({
-          id: `${technology.id}-leaf-${index}`, kind: 'leaf', label,
-          position: [technology.position[0] + Math.cos(angle) * (compact ? 55 : 100) * worldPerPixel,
-            technology.position[1] + Math.sin(angle) * (compact ? 55 : 70) * worldPerPixel, technology.position[2]],
-          kickDirection: [Math.cos(angle), Math.sin(angle), 0], radius: 8 * worldPerPixel, spawn: technology.position, spawnFrom: technology.id, delay: index * .09,
-          gradient: leafGradient, color: '#a9b9a7', quiet: compact || height < 460, active: true, index });
-        });
-      }
     }
     return result;
-  }, [expanded, expansion, distance, compact, compactLeaves, selection, onReset, onProject, onTechnology, size.width, size.height, worldPerPixel]);
+  }, [expanded, expansion, distance, compact, selection, onReset, onProject, onTechnology, size.width, size.height, worldPerPixel]);
   const [restoredIds] = useState(() => new Set(props.initialView ? items.map(item => item.id) : []));
   const anchors = useMemo(() => new Map(items.map(item => [item.id, items.filter(anchor => (item.kind === 'root' && anchor.kind === 'project' && anchor.active) || anchor.id === (item.kind === 'project' ? 'root' : item.spawnFrom) || anchor.spawnFrom === item.id)])), [items]);
   useEffect(() => {
@@ -646,17 +631,14 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     if (camera.position.distanceToSquared(destination.current) < .0001) { destination.current = null; saveCamera(); } else invalidate();
   }, -4);
   const root = items[0];
-  const interactionNode = items.find(item => item.id === props.interaction.nodeId);
   return <>
     <fog attach="fog" args={[sceneFog, distance + 10, distance + 55]} />
     <OrbitalAtmosphere width={size.width * worldPerPixel} height={size.height * worldPerPixel} animate={props.animate && !props.reducedMotion && props.visible} />
     <ambientLight intensity={.65} /><hemisphereLight args={['#dcecff', '#34495f', 1.35]} /><directionalLight position={[-6, 8, 6]} intensity={2.5} color="#faf8ff" /><directionalLight position={[4, -3, 3]} intensity={1.1} color="#9ed4f5" /><directionalLight position={[1, 4, -5]} intensity={.65} color="#d2c6f2" />
     {expanded && items.filter(item => item.kind === 'project' && item.active).map(item => <Connection key={`root-${item.id}`} start={root} end={item} active positions={positions} animate={props.animate} visible={props.visible} />)}
     {expanded && items.filter(item => item.kind === 'technology').map(item => <Connection key={`tech-${item.id}`} start={items.find(node => node.id === projects[props.selection.project!].slug)!} end={item} active={props.selection.technology === null || item.active} positions={positions} animate={props.animate} visible={props.visible} />)}
-    {props.selection.technology !== null && items.filter(item => item.kind === 'leaf').map(item => <Connection key={`leaf-${item.id}`} start={items.find(node => node.id === `${projects[props.selection.project!].slug}-tech-${props.selection.technology}`)!} end={item} active positions={positions} animate={props.animate} visible={props.visible} />)}
     {items.map(item => {
-      const separation = interactionNode ? Math.hypot(item.position[0] - interactionNode.position[0], item.position[1] - interactionNode.position[1], item.position[2] - interactionNode.position[2]) / worldPerPixel : Infinity;
-      const pulseStrength = props.interaction.nodeId === item.id ? 1 : item.kind === 'project' ? Math.max(0, 1 - separation / 120) * .2 : 0;
+      const pulseStrength = props.interaction.nodeId === item.id ? 1 : 0;
       return <SphereNode bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
     <ConstellationPhysics bodies={bodies} positions={positions} visible={props.visible} animate={props.animate && !props.reducedMotion} />

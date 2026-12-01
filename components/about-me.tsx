@@ -12,9 +12,9 @@ export function AboutMe() {
   return <section id="about" className="about-section life-chapter" aria-labelledby="about-title"><div className="shell">
     <div className="life-introduction">
       <div className="life-introduction-copy"><h2 id="about-title">{t('About me')}</h2>
-        <p className="life-lead">{t('I moved to Germany because I liked its working culture.')}</p>
-        <p>{t('I saw it as Europe’s most technologically advanced country. After two years here, life has turned out to be even better than I imagined.')}</p>
-        <p>{t('Wordweave started with my own language learning. I made Love Story Theater for a friend going through a breakup.')}</p>
+        <p className="life-lead">{t('I love writing code—and understanding how to make it better.')}</p>
+        <p>{t('I like digging into how things work, questioning technical choices and refining the details. My own projects give me room to experiment with 3D and AI, and turn what I learn into tools I use.')}</p>
+        <p>{t('Germany drew me with its engineering and working culture. After two years, life here is better than I imagined. I’m building my life and career here for the long term.')}</p>
       </div>
       <div className="life-graduation">
         <PhotoViewer photo={personalPhotos[0]} className="life-graduation-main" sizes="(max-width: 800px) min(42vw, 234px), 260px" />

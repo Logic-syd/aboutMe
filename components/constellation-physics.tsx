@@ -21,6 +21,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
   const { camera, size, invalidate } = useThree();
   const previous = useRef<ConstellationBody[]>([]);
   const wasAnimating = useRef(animate);
+  const needsStaticSolve = useRef(true);
   const cameraMatrix = useRef<number[]>([]);
   const scratch = useMemo(() => ({ point: new THREE.Vector3(), label: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), change: new THREE.Vector3() }), []);
   const bounds = { left: 12, right: size.width - 12, top: 34, bottom: size.height - (size.width < 720 ? 96 : 72) };
@@ -67,6 +68,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
     const matrix = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, size.width, size.height];
     if (matrix.some((value, index) => Math.abs(value - (cameraMatrix.current[index] ?? Infinity)) > .00001)) changed = true;
     if (!changed) return;
+    needsStaticSolve.current = true;
     previous.current = entries; cameraMatrix.current = matrix;
     scratch.right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     scratch.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
@@ -81,6 +83,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
   useFrame(() => {
     if (!visible) return;
     if (wasAnimating.current && !animate) {
+      needsStaticSolve.current = true;
       for (const body of bodies.current.values()) {
         body.target.copy(body.object.position);
         body.velocity.set(0, 0, 0);
@@ -93,10 +96,14 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
   // so nearby planets visibly bounce away when a branch expands or is dragged.
   useFrame(() => {
     if (!visible) return;
+    const dragging = [...bodies.current.values()].some(body => body.dragging.current);
+    // A paused scene resolves each new layout once, then rests. Tiny residual
+    // contacts against a boundary must not keep scheduling frames indefinitely.
+    if (!animate && !dragging && !needsStaticSolve.current) return;
     scratch.right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     scratch.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     const nodes = [...bodies.current.values()].filter(body => body.scale.current > .08).map(body => project(body, false));
-    separateNodes(nodes, bounds, 12, 5, animate);
+    separateNodes(nodes, bounds, animate || dragging ? 12 : 60, 5, animate);
     for (const node of nodes) {
       const body = node.body;
       if (Math.abs(node.x - node.startX) + Math.abs(node.y - node.startY) > .01) {
@@ -114,6 +121,7 @@ export function ConstellationPhysics({ bodies, positions, visible, animate }: {
       const cached = positions.current.get(id);
       if (cached) cached.copy(body.object.position); else positions.current.set(id, body.object.position.clone());
     }
+    needsStaticSolve.current = animate || dragging;
   }, -.5);
   return null;
 }

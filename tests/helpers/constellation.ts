@@ -28,7 +28,7 @@ export async function spherePositions(page: Page) {
     const rect = state.gl.domElement.getBoundingClientRect();
     const positions: Record<string, { x: number; y: number }> = {};
     state.scene.traverse(object => {
-      if (!/^(project|technology|root)-/.test(object.name)) return;
+      if (!/^(project|technology|root|leaf)-/.test(object.name)) return;
       const point = object.getWorldPosition(object.position.clone()).project(state.camera);
       positions[object.name] = { x: rect.x + (point.x + 1) * rect.width / 2, y: rect.y + (1 - point.y) * rect.height / 2 };
     });

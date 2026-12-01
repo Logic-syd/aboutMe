@@ -2,6 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { locateRenderer, spherePositions } from '../helpers/constellation';
 
 async function hoverWithoutReflow(page: Page, slug: string) {
+  // Let the preceding expansion/collapse finish before measuring hover alone.
+  // Background spheres can still be giving way after the branch has appeared.
+  await expect.poll(async () => {
+    const before = await spherePositions(page);
+    await page.waitForTimeout(150);
+    const after = await spherePositions(page);
+    return Math.max(...Object.entries(before).map(([name, point]) => after[name]
+      ? Math.hypot(point.x - after[name].x, point.y - after[name].y) : 0));
+  }, { message: 'The preceding click animation settles before checking hover', timeout: 5000 }).toBeLessThan(1.5);
   const before = await spherePositions(page), point = before[`project-${slug}`];
   await page.mouse.move(point.x, point.y);
   await expect(page.locator(`[data-node-id="${slug}"]`)).toBeVisible();
@@ -54,6 +63,21 @@ test('real sphere clicks expand locally on either side and hover never rearrange
     await stage.screenshot({ path: testInfo.outputPath(`${slug}-expanded.png`) });
     await hoverWithoutReflow(page, 'isolarcloud');
     await expect(stage.locator(`[data-node-id="${slug}"] button`)).toHaveAttribute('aria-pressed', 'true');
+
+    // Technologies give a small click response, without creating another tier
+    // of spheres or moving the branch to a new reading position.
+    const technologyId = `technology-${slug}-tech-0`;
+    const beforeTechnology = await spherePositions(page);
+    await page.mouse.click(beforeTechnology[technologyId].x, beforeTechnology[technologyId].y);
+    await page.mouse.move(1, 1);
+    await expect(page.locator('.orbit-technologies > button').first()).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(600);
+    const afterTechnology = await spherePositions(page);
+    expect(Object.keys(afterTechnology)).toEqual(Object.keys(beforeTechnology));
+    expect(Object.keys(afterTechnology).some(name => name.startsWith('leaf-'))).toBe(false);
+    expect(Math.hypot(afterTechnology[technologyId].x - beforeTechnology[technologyId].x,
+      afterTechnology[technologyId].y - beforeTechnology[technologyId].y), 'A technology click only gives a gentle bounce').toBeLessThan(20);
+    await stage.screenshot({ path: testInfo.outputPath(`${slug}-technology-selected.png`) });
 
     const selected = (await spherePositions(page))[`project-${slug}`];
     await page.mouse.click(selected.x, selected.y);
