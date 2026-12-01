@@ -77,10 +77,12 @@
 .cover-pfand-pause { background: radial-gradient(ellipse at 60% 15%, #cbd4ee, #ddd1f0) !important; }
 .cover-mountain-chess { background: radial-gradient(ellipse at 20% 20%, #d1e0df, #d9d9f0) !important; }
 .cover-catch-that-train img { max-height: 100%; width: auto; }
-.project-cover.has-sports-scene { padding: 0; background: radial-gradient(ellipse at 38% 45%, #f7f4fc, #e3def3); }
-.sports-project-preview { position: absolute; inset: 0; }
-.sports-project-preview img { filter: none; }
-.sports-preview-caption { position: absolute; top: 12px; right: 14px; font-size: 10px; color: #776a91; }
+.project-cover.has-illustration { padding: 0; background: radial-gradient(ellipse at 38% 45%, #f7f4fc, #e3def3); }
+.cover-renewable-energy-api.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f3f8fc, #dce5f4); }
+.cover-low-code-platform.has-illustration { background: radial-gradient(ellipse at 38% 45%, #fcf6f5, #e9dff1); }
+.project-workflow-preview { position: absolute; inset: 0; }
+.project-workflow-preview img { filter: none; }
+.project-workflow-caption { position: absolute; top: 12px; right: 14px; font-size: 10px; color: #776a91; }
 .project-status { position: absolute; left: 10px; right: auto; bottom: 8px; max-width: calc(100% - 20px); font-size: 10px; padding: 5px 10px; border-radius: 12px; color: #41405c; background: #fbfaffed; border: 1px solid #fff; }
 .project-status.is-pending { background: #fcf0d9f0; color: #705936; }
 .project-cover-flow { position: relative; z-index: 1; display: flex; gap: 10px; align-items: center; justify-content: center; width: 100%; }

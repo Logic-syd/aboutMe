@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <rect x="53" y="86" width="388" height="184" rx="14" fill="#c9b7d4" fill-opacity=".2"/>
+  <g stroke="#9681a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="45" y="77" width="388" height="184" rx="14" fill="#fcfaff"/>
+    <path d="M46 106h386" stroke="#e1d6e8" stroke-width="1.5"/>
+    <circle cx="61" cy="92" r="3" fill="#ceaabd" stroke="none"/>
+    <circle cx="74" cy="92" r="3" fill="#d7c6a9" stroke="none"/>
+    <circle cx="87" cy="92" r="3" fill="#aec6b9" stroke="none"/>
+    <path d="M163 107v153" stroke="#e1d6e8" stroke-width="1.5"/>
+    <rect x="61" y="121" width="86" height="23" rx="5" fill="#f1edf7" stroke="none"/>
+    <path d="M73 127h9m-4-1v13m13-9h42" stroke="#aa96bf" stroke-width="1.5"/>
+    <rect x="61" y="153" width="86" height="23" rx="5" fill="#f1edf7" stroke="none"/>
+    <rect x="72" y="160" width="13" height="9" rx="2" stroke="#aa96bf" stroke-width="1.5"/>
+    <path d="M94 165h39" stroke="#c4b8d2" stroke-width="3"/>
+    <rect x="61" y="185" width="86" height="23" rx="5" fill="#e3d8ed" stroke="#b79bc7" stroke-width="1.5"/>
+    <rect x="72" y="192" width="15" height="9" rx="4" fill="#b296c5" stroke="none"/>
+    <path d="M96 197h37" stroke="#b296c5" stroke-width="3"/>
+    <rect x="61" y="217" width="86" height="23" rx="5" fill="#f1edf7" stroke="none"/>
+    <path d="M74 233v-5m6 5v-12m6 12v-8m10 3h37" stroke="#aa96bf" stroke-width="2"/>
+    <rect x="180" y="121" width="236" height="123" rx="7" fill="#f9f6fc" stroke="#dfd6e8" stroke-width="1.5"/>
+    <path d="M199 137h93" stroke="#c4b6d2" stroke-width="5"/>
+    <rect x="199" y="152" width="197" height="23" rx="4" fill="#fff" stroke="#d9d2e2" stroke-width="1.5"/>
+    <rect x="199" y="190" width="197" height="38" rx="5" stroke="#bea5ce" stroke-width="1.5" stroke-dasharray="5 5"/>
+  </g>
+  <path d="M147 195c33-49 90-52 120-7m-1-12 1 12-12-3" stroke="#b5a0c9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+  <g transform="rotate(-6 281 196)">
+    <rect x="228" y="181" width="108" height="32" rx="7" fill="#cbb6dc" fill-opacity=".35" transform="translate(3 5)"/>
+    <rect x="228" y="181" width="108" height="32" rx="7" fill="#b69bce" stroke="#9677b2" stroke-width="1.5"/>
+    <text x="282" y="202" fill="#fff" font-family="Arial,sans-serif" font-size="15" text-anchor="middle">Button</text>
+  </g>
+  <path d="m325 196 0 32 8-8 9 14 6-4-9-13 12-3z" fill="#fffdfa" stroke="#745c8c" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M451 168h67m-9-8 9 8-9 8" stroke="#a58bb8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m483 136 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#c9b0d8"/>
+  <g stroke="#90749f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="547" y="86" width="123" height="178" rx="15" fill="#fbfaff"/>
+    <path d="M596 95h24" stroke="#d2c2de" stroke-width="3"/>
+    <path d="M565 115h72" stroke="#b295c8" stroke-width="8"/>
+    <rect x="561" y="133" width="95" height="28" rx="5" fill="#eee9f4" stroke="none"/>
+    <rect x="561" y="172" width="95" height="28" rx="5" fill="#eee9f4" stroke="none"/>
+    <path d="M570 144h47m-47 8h70m-70 31h47m-47 8h70" stroke="#cdc1da" stroke-width="2"/>
+    <rect x="561" y="215" width="95" height="25" rx="6" fill="#b69bce" stroke="none"/>
+    <circle cx="665" cy="86" r="14" fill="#e3eee8" stroke="#9bb2a5" stroke-width="1.5"/>
+    <path d="m659 86 4 4 8-9" stroke="#7e9c8b" stroke-width="2"/>
+  </g>
+  <text x="608" y="232" fill="#fff" font-family="Arial,sans-serif" font-size="13" text-anchor="middle">Submit</text>
+  <g fill="#6b567d" font-family="Arial,sans-serif" font-size="21" text-anchor="middle">
+    <text x="107" y="306">Components</text>
+    <text x="298" y="306">Drag &amp; compose</text>
+    <text x="607" y="306">Generated app</text>
+  </g>
+</svg>

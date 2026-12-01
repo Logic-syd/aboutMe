@@ -8,6 +8,8 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
   'Illustrative workflow': { de: 'Schematischer Ablauf', zh: '系统流程示意' },
+  'Home solar and storage devices connect to the API platform, which developers and applications call to access device data.': { de: 'Solaranlagen und Speicher zu Hause sind mit der API-Plattform verbunden. Entwickler und Anwendungen rufen darüber Gerätedaten ab.', zh: '用户家中的光伏和储能设备连接 API 平台，开发者和应用通过调用平台获取设备数据。' },
+  'Reusable components are dragged into a page builder to generate an application.': { de: 'Wiederverwendbare Komponenten werden in einen Seiteneditor gezogen, um eine Anwendung zu erstellen.', zh: '将可复用组件拖入页面编辑器，搭建页面并生成应用。' },
   'A camera captures an athlete; backend AI analyzes movement and returns individual scores to the screen.': { de: 'Eine Kamera erfasst die Bewegung; die KI im Backend analysiert sie und liefert individuelle Ergebnisse auf dem Bildschirm.', zh: '摄像头采集运动画面，后端 AI 分析动作，并在屏幕上展示个人成绩。' },
   'Play the demo': { de: 'Demo ausprobieren', zh: '体验演示' },
   'Follow the data': { de: 'Den Daten folgen', zh: '查看数据流程' },

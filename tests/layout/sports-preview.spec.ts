@@ -7,7 +7,7 @@ test('the sports card uses a static system illustration and opens the complete c
   await expect(work).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('[data-project="sports-education"]');
   const link = page.locator('#open-sports-education');
-  const picture = card.locator('[data-sports-preview] img');
+  const picture = card.locator('[data-workflow-preview] img');
   await card.scrollIntoViewIfNeeded();
   await expect(picture).toHaveAttribute('src', '/images/sports-assessment-flow.svg');
   await expect.poll(() => picture.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);

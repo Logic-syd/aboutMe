@@ -7,7 +7,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectOrbit } from '@/components/project-orbit';
 import { ProjectReader } from '@/components/project-reader';
-import { SportsProjectPreview } from '@/components/sports-project-preview';
+import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
 import { projects, type Project } from '@/lib/projects';
 import { displayImage } from '@/lib/image-assets';
 import { graphLeaves, type GraphSelection } from '@/lib/graph';
@@ -135,9 +135,9 @@ export function ProjectsUniverse() {
 function ProjectCover({ project }: { project: Project }) {
   const { t } = usePortfolioLanguage();
   const screen = project.screenshots?.[0];
-  const sports = project.slug === 'sports-education';
-  return <div className={`project-cover cover-${project.slug} ${sports ? 'has-sports-scene' : screen ? 'has-screenshot' : 'has-workflow'}`}>
-    {sports ? <SportsProjectPreview /> : screen ? <Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 90vw, 44vw" /> : <><span className="workflow-caption">{t('Project workflow')}</span><div className="project-cover-flow">{project.flow.map((step, index) => <Fragment key={step}><div><span>{String(index + 1).padStart(2, '0')}</span>{t(step)}</div>{index < project.flow.length - 1 && <span aria-hidden="true"><UniverseArrow /></span>}</Fragment>)}</div><span className="workflow-orbit" aria-hidden="true" /></>}
+  const illustration = projectWorkflowIllustrations[project.slug];
+  return <div className={`project-cover cover-${project.slug} ${illustration ? 'has-illustration' : screen ? 'has-screenshot' : 'has-workflow'}`}>
+    {illustration ? <ProjectWorkflowPreview illustration={illustration} /> : screen ? <Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 90vw, 44vw" /> : <><span className="workflow-caption">{t('Project workflow')}</span><div className="project-cover-flow">{project.flow.map((step, index) => <Fragment key={step}><div><span>{String(index + 1).padStart(2, '0')}</span>{t(step)}</div>{index < project.flow.length - 1 && <span aria-hidden="true"><UniverseArrow /></span>}</Fragment>)}</div><span className="workflow-orbit" aria-hidden="true" /></>}
     {project.status && <span className={`project-status ${project.inDevelopment || project.archived ? 'is-pending' : ''}`}>{t(project.status)}</span>}
   </div>;
 }
