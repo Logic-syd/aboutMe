@@ -252,6 +252,7 @@
 @media (prefers-reduced-motion: reduce) { .universe-project-card { transition: none; } }
 
 .work-reader-facts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin: 20px 0; }
+.work-reader-facts:has(> div:only-child) { grid-template-columns: minmax(0, 1fr); }
 .work-reader-facts h3 { font: 500 13px/1.5 var(--sans); margin: 0 0 6px; }
 .work-reader-facts p { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .work-reader-contents { margin-top: 24px; }

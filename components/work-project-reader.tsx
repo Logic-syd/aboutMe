@@ -20,6 +20,11 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
     { id: 'migration', label: 'China-to-Europe migration' },
     { id: 'features', label: 'Plants & devices' },
     { id: 'data-access', label: 'Interactive demo' },
+  ] : project.slug === 'operations-monitoring' ? [
+    { id: 'problem', label: 'People & coordination' },
+    { id: 'contribution', label: 'Composite components' },
+    { id: 'workflow', label: 'Roles & workflows' },
+    { id: 'approach', label: 'Technical approach' },
   ] : [
     ...(project.slug === 'running-mini-program' ? [{ id: 'running-product', label: 'The running interface' }] : []),
     ...(project.slug === 'low-code-platform' ? [{ id: 'app-builder', label: 'Build your own app' }] : []),

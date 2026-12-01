@@ -1,0 +1,68 @@
+.chapter { --operations-accent: #746498; }
+.contextLayout, .componentLayout, .workflowLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.copy > p, .personalScope p, .workflowLead, .roleCopy > p, .integrationScope p { font-size: 15px; line-height: 1.75; color: var(--muted); }
+.copy > p + p { margin-top: 16px; }
+.personalScope { border-left: 2px solid #b6a4cc; padding-left: 18px; margin: 24px 0; }
+.personalScope:last-child { margin-bottom: 0; }
+.personalScope h3 { font: 500 17px/1.4 var(--sans); margin: 0 0 8px; color: var(--ink); }
+.collaboration, .composition, .workflowFigure { margin: 0; min-width: 0; }
+.collaboration { padding: 18px; background: linear-gradient(140deg, #f1ecf8, #e8eef9); border-radius: 20px; }
+.chapter figcaption { margin-top: 12px; color: var(--muted); font: 11px/1.5 var(--sans); text-align: center; }
+.teamMap { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 80px; padding: 8px 0; }
+.connections { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #b7aaca; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.team { position: relative; min-width: 0; text-align: center; }
+.team > div { display: flex; justify-content: center; }
+.team svg { width: 30px; height: 30px; stroke: #84749e; stroke-width: 2.5; stroke-linecap: round; fill: #fdfaff; }
+.team span { font-size: 11px; color: #66577d; }
+.sharedHub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 18px; border: 1px solid #c5b6d6; border-radius: 30px; white-space: nowrap; color: #5b497a; background: #fcfaff; font: 500 14px/1.4 var(--sans); }
+.workplaces { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #cfc5de; }
+.workplaces > div { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #615676; }
+.workplaces svg { width: 42px; height: 42px; flex-shrink: 0; stroke: #746498; stroke-width: 2.2; fill: #f7f3fc; }
+.componentLayout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.composition { padding: 24px; border-radius: 20px; background: #f1edf8; }
+.componentFrame { padding: 16px; border: 1.5px solid #b3a0c9; border-radius: 13px; background: #fdfbff; }
+.frameLabel { display: block; font-size: 13px; font-weight: 500; color: #66527f; margin-bottom: 16px; }
+.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.parts > div { min-width: 0; font-size: 11px; text-align: center; color: #6b5d82; }
+.partShape { height: 45px; display: flex; flex-direction: column; justify-content: center; gap: 5px; background: #f0e9f7; border-radius: 7px; padding: 9px; margin-bottom: 7px; }
+.partShape i { height: 3px; border-radius: 2px; background: #b6a2cd; }.partShape i:last-child { width: 65%; }
+.partShape[data-shape='1'] i { height: 9px; background: #fdfaff; border: 1px solid #c4b1d6; }.partShape[data-shape='1'] i:last-child { display: none; }
+.partShape[data-shape='2'] { flex-direction: row; align-items: center; }.partShape[data-shape='2'] i { width: 8px; height: 8px; border-radius: 50%; }.partShape[data-shape='2'] i:last-child { background: #a4c4bf; }
+.partShape[data-shape='3'] i { height: 9px; border-radius: 6px; background: #b6a2cd; }.partShape[data-shape='3'] i:last-child { display: none; }
+.reuseArrow { text-align: center; margin: 9px 0; font-size: 22px; color: #9f8bb8; }
+.screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.screens > div { display: grid; gap: 5px; border: 1px solid #c8b9d8; background: #faf8fd; border-radius: 6px; padding: 8px; transform: rotate(-3deg); }.screens > div:nth-child(2) { transform: translateY(3px); }.screens > div:nth-child(3) { transform: rotate(3deg); }
+.screens i { height: 4px; background: #ddd2e9; margin-bottom: 3px; }.screens span { height: 8px; background: #e2d9ed; border-radius: 3px; }.screens span:last-child { width: 65%; }
+.workflowLead { margin: 0 0 18px; max-width: 900px; }
+.contextPicker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.contextPicker button { padding: 10px 16px; min-height: 44px; border-radius: 24px; border: 1px solid #c8bddb; background: transparent; color: #655579; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.contextPicker button[aria-pressed='true'] { background: #6f5a90; color: #fff; border-color: #6f5a90; }
+.workflowLayout { gap: 32px; }
+.cycle { position: relative; width: min(100%, 380px); aspect-ratio: 360 / 280; margin-inline: auto; }
+.cycleArrows { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #baaaca; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cycle ol { position: absolute; inset: 0; list-style: none; padding: 0; margin: 0; }
+.cycle li { position: absolute; display: grid; place-items: center; width: 34%; min-height: 44px; padding: 10px 7px; border: 1px solid #d6cbdf; border-radius: 30px; background: #f4eff9; color: #7a6c8c; font-size: 12px; text-align: center; line-height: 1.4; }
+.cycle li[data-stage='0'] { top: 4%; left: 33%; }.cycle li[data-stage='1'] { right: 0; top: 42%; }.cycle li[data-stage='2'] { bottom: 4%; left: 33%; }.cycle li[data-stage='3'] { left: 0; top: 42%; }
+.cycle li[data-highlight='true'] { background: #e2d7ee; border-color: #a58cbe; color: #4e3b69; box-shadow: 0 3px 12px #76628c14; }
+.cycleCenter { position: absolute; top: 42%; left: 37%; width: 26%; font: 500 13px/1.4 var(--sans); text-align: center; color: #6c5985; overflow-wrap: anywhere; }
+.rolePanels { display: grid; min-width: 0; }
+.roleCopy { grid-area: 1 / 1; min-width: 0; padding: 22px 24px; border-left: 2px solid #c1afd4; }
+.roleCopy[aria-hidden='true'] { visibility: hidden; }
+.roleCopy > svg { width: 58px; height: 52px; stroke: #8d78a6; stroke-width: 2; stroke-linecap: round; fill: #f1eaf7; }
+.roleCopy .roleLabel { font-size: 12px; color: #897399; margin: 8px 0; }
+.roleCopy h3 { font: 500 23px/1.25 var(--sans); margin: 0 0 12px; color: var(--ink); }
+.integrationScope { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 22px; }
+@media (min-width: 801px) and (max-height: 760px) {
+  .copy > p, .personalScope p, .workflowLead, .roleCopy > p, .integrationScope p { font-size: 14px; line-height: 1.6; }
+  .contextLayout, .componentLayout { gap: 24px; }.personalScope { margin: 16px 0; }
+  .composition { padding: 18px; }.cycle { width: min(100%, 300px); }.roleCopy { padding: 14px 20px; }
+  .workflowLead { margin-bottom: 12px; }.contextPicker { margin-bottom: 12px; }.roleCopy > svg { height: 38px; }
+}
+@media (max-width: 800px) {
+  .contextLayout, .componentLayout, .workflowLayout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .componentLayout > .composition { grid-row: 2; }.integrationScope { grid-template-columns: 1fr; gap: 12px; }
+  .collaboration, .composition { padding: 16px 12px; }.teamMap { gap: 62px 26px; }.team svg { width: 24px; height: 28px; }.sharedHub { font-size: 12px; padding: 10px 12px; }
+  .workplaces { gap: 8px; }.workplaces > div { flex-direction: column; text-align: center; }.workplaces svg { height: 36px; }
+  .parts { gap: 6px; }.parts > div { font-size: 10px; }.partShape { padding: 6px; }.screens { gap: 10px; }
+  .roleCopy { padding: 8px 0 8px 18px; }.contextPicker button { padding-inline: 12px; font-size: 12px; }
+}

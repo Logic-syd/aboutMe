@@ -9,7 +9,7 @@ async function completeChapter(page: Page, chapter: Locator) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
-for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education'].includes(item.slug))) {
+for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education', 'operations-monitoring'].includes(item.slug))) {
   test(`${project.slug} retains the original work case in the collection`, async ({ page }) => {
     const originals = Object.entries(originalCases[project.slug as keyof typeof originalCases] as Record<string, string>).map(([id, text]) => ({ id, text }));
     await page.goto(`/projects#${project.slug}`);
@@ -34,6 +34,49 @@ for (const project of projects.filter(item => item.kind === 'commercial' && !['r
     await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
   });
 }
+
+test('State Grid explains collaboration and role handoffs while retaining the original engineering details', async ({ page }) => {
+  const project = projects.find(item => item.slug === 'operations-monitoring')!;
+  await page.goto('/projects#operations-monitoring');
+  const reader = page.locator('#reader-operations-monitoring');
+  await expect(reader).toBeVisible();
+  for (const responsibility of project.responsibilities) await expect(reader).toContainText(responsibility);
+  await expect(reader.locator('#reader-operations-monitoring-problem')).toContainText('around 1,000 people');
+  await expect(reader.locator('#reader-operations-monitoring-contribution')).toContainText('Composite business component');
+  await expect(reader.getByText('Written case study', { exact: false })).toHaveCount(0);
+
+  const workflow = reader.locator('#reader-operations-monitoring-workflow');
+  for (const language of ['English', 'Deutsch', '中文']) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    const buttons = workflow.getByRole('group').getByRole('button');
+    expect(await workflow.locator('[class*="cycleCenter"]').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    const height = (await workflow.boundingBox())!.height;
+    for (const button of await buttons.all()) {
+      await button.focus();
+      await page.keyboard.press('Space');
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(workflow.locator('article[aria-hidden="false"]')).toHaveCount(1);
+      for (const hidden of await workflow.locator('article[aria-hidden="true"]').all()) {
+        await expect(hidden).not.toBeVisible();
+        await expect(hidden).toHaveAttribute('inert', '');
+      }
+      expect(Math.abs((await workflow.boundingBox())!.height - height)).toBeLessThan(1);
+      for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
+    }
+  }
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  const notes = reader.locator('#reader-operations-monitoring-approach');
+  for (const decision of project.decisions) {
+    expect(originalCases['operations-monitoring'].approach).toContain(decision.text);
+    await notes.getByRole('tab', { name: decision.title, exact: true }).click();
+    await expect(notes.getByRole('tabpanel')).toContainText(decision.text);
+  }
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Roles & workflows/ }).click();
+  await expect(workflow).toBeFocused();
+  await expect(workflow).toBeInViewport();
+  await reader.locator('.reader-close').click();
+  await expect(page.locator('#open-operations-monitoring')).toBeFocused();
+});
 
 test('the inline API case opens the complete case without hiding chapters behind tabs', async ({ page }) => {
   const tools = originalCases['renewable-energy-api']['api-product'];

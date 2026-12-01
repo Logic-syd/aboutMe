@@ -1,12 +1,14 @@
 import { placeStories } from './place-stories';
 import { experiences } from './experience';
 import { projects } from './projects';
+import { operationsCaseTranslations } from './operations-case-translations';
 
 // A short navigation label, distinct from the Work project category.
 export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '经历' };
 
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
+  ...operationsCaseTranslations,
   'Illustrative workflow': { de: 'Schematischer Ablauf', zh: '系统流程示意' },
   'On the left, a student follows camera exercises on a phone. On the right, a runner records a route on a phone.': { de: 'Links trainiert ein Schüler mit Kameraübungen auf dem Smartphone. Rechts zeichnet ein Läufer seine Strecke auf dem Smartphone auf.', zh: '左侧用手机摄像头进行跟练，右侧使用手机记录跑步路线。' },
   'A large demonstration screen shows a three-dimensional sphere connecting courses and knowledge points.': { de: 'Ein großer Präsentationsbildschirm zeigt eine dreidimensionale Kugel, die Kurse und Wissenspunkte verbindet.', zh: '大屏展示课程与知识点相连的三维球形关系图。' },
@@ -35,6 +37,9 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Filter projects': { de: 'Projekte filtern', zh: '筛选项目' },
   'Reading': { de: 'Geöffnet', zh: '正在查看' },
   'Project workflow': { de: 'Projektablauf', zh: '项目流程' },
+  'Used by schools': { de: 'An Schulen eingesetzt', zh: '已在学校使用' },
+  'Public source': { de: 'Quellcode öffentlich einsehbar', zh: '源码可公开查看' },
+  'In development': { de: 'In Entwicklung', zh: '开发中' },
   'Something in common?': { de: 'Etwas gemeinsam?', zh: '发现共同的兴趣了吗？' },
   'Close project': { de: 'Projekt schließen', zh: '收起项目' },
   'Open project': { de: 'Projekt öffnen', zh: '打开项目' },
@@ -260,7 +265,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'discovery-map': { de: 'Ein eigenständig entwickeltes Produkt mit über 500 kuratierten Orten: eine React-/Next.js-Karte, verbunden mit strukturierten Standortdaten.', zh: '独立开发的探索地图，收录 500 多个精选地点，将 React / Next.js 地图界面与结构化地点数据连接起来。' },
   'sports-education': { de: 'Migration eines TV-basierten Sportprüfungs- und Trainingsfrontends von jQuery zu React, mit Kamerastreams, KI-Bewertung im Backend, Canvas und WebSocket-Updates. Das System wird in regionalen Sportaufnahmeprüfungen und im Schultraining in China eingesetzt.', zh: '将电视端体育考试与训练前端从 jQuery 迁移到 React，集成摄像头视频流、后端 AI 评分、Canvas 和 WebSocket 更新。系统用于中国部分地区的中考体育及学校训练。' },
   'low-code-platform': { de: 'Eine interne Low-Code-Plattform, mit der Marketing- und Bauteams einfache Apps zusammenstellen. Ich entwickelte zusammengesetzte Komponenten und den Theme-Wechsel mit einem Klick.', zh: '让营销和施工团队搭建简单应用的内部低代码平台。我开发了复合组件和一键主题切换。' },
-  'operations-monitoring': { de: 'Gemeinsame React-/TypeScript-Komponenten und Auftragsoberflächen für ein State-Grid-Verwaltungssystem bei Longshine, innerhalb eines Entwicklungsprogramms mit etwa 1.000 Beteiligten.', zh: '在朗新的国家电网管理系统中开发共用 React / TypeScript 组件和工单界面，所在开发项目约有 1,000 人参与。' },
+  'operations-monitoring': { de: 'Ich entwarf zusammengesetzte React-/TypeScript-Komponenten und Auftragsabläufe für ein State-Grid-System für Mitarbeitende am Serviceschalter und im Außeneinsatz. Dabei arbeitete ich teamübergreifend in einem Entwicklungsprogramm mit rund 1.000 Beteiligten.', zh: '在约千人参与的国家电网项目中跨团队协作，为一线营业员和现场工人使用的系统设计 React / TypeScript 复合组件与工单业务流程。' },
   'ronghe-pay': { de: 'Ich entwickelte 2018 das Vue-2-Frontend eines zuvor PHP-basierten Versicherungszahlungsprodukts und unterstützte anschließend die Anbindung weiterer Versicherer und Banken.', zh: '2018 年为原有 PHP 保险支付产品开发 Vue 2 前端，之后随平台发展接入更多保险公司和银行。' },
   'mountain-chess': { de: 'Ich wandere und spiele gern Schach. Deshalb baute ich ein Spiel für Pausen allein in den Bergen: mit lokalem Computergegner, gespeicherten Partien und Offline-Spiel nach der ersten Online-Einrichtung.', zh: '我喜欢徒步和国际象棋，所以做了一个适合山间独自休息时玩的游戏：本地电脑对手、棋局存档，以及首次联网设置后的离线对弈。' },
   'pfand-pause': { de: 'Ein Flaschenrückgabe-Puzzle, inspiriert von meinem Umzug nach Deutschland. Ich recherchierte, gestaltete und entwickelte Pfand Pause. Version 2.0 bietet zwanzig Runden ohne Zeitdruck, Glassortierung und ein separates Verpackungsquiz.', zh: '搬到德国后，我做了这个退瓶解谜游戏，独立完成调研、设计和开发。2.0 版本有二十个不限时关卡、玻璃分类和独立的包装知识问答。' },
@@ -341,7 +346,7 @@ const projectLabels: Record<string, { de: [string, string]; zh: [string, string]
   'discovery-map': { de: ['Kaffee- & Bierkarte', 'Eigenständige Entwicklung · Frontend und Backend'], zh: ['咖啡与精酿地图', '独立开发 · 前端与后端'] },
   'sports-education': { de: ['KI-Sportbewertung', 'Frontend-Entwicklung · React-Migration & Echtzeitbewertung'], zh: ['AI 体育测评', '前端开发 · React 迁移与实时测评'] },
   'low-code-platform': { de: ['Low-Code-Plattform', 'Frontend-Entwicklung · Zusammengesetzte Komponenten & Themes'], zh: ['低代码平台', '前端开发 · 复合组件与主题'] },
-  'operations-monitoring': { de: ['Komponenten & Arbeitsabläufe', 'Frontend-Entwicklung · Komponentenbibliothek & Auftragssystem'], zh: ['组件库与业务流程', '前端开发 · 组件库与工单系统'] },
+  'operations-monitoring': { de: ['Komponenten & Arbeitsabläufe', 'Frontend-Entwicklung · Komponenten- und Workflow-Design'], zh: ['组件库与业务流程', '前端开发 · 复合组件与工作流设计'] },
   'ronghe-pay': { de: ['Ronghe Pay', 'Frontend-Entwicklung · Upgrade und laufende Integrationen'], zh: ['融和支付', '前端开发 · 产品升级与持续集成'] },
   'mountain-chess': { de: ['Mountain Chess', 'Eigenständige Entwicklung · Produkt, Oberfläche und Spiellogik'], zh: ['山间国际象棋', '独立开发 · 产品、界面与游戏逻辑'] },
   'pfand-pause': { de: ['Pfand Pause', 'Eigenständige Entwicklung · Recherche, Spieldesign und Veröffentlichung'], zh: ['Pfand Pause', '独立开发 · 调研、游戏设计、开发与发布'] },
