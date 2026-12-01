@@ -1,12 +1,13 @@
 'use client';
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, OrbitControls, Line, useCursor } from '@react-three/drei';
 import Link from 'next/link';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { projects } from '@/lib/projects';
+import { ConstellationPhysics, type ConstellationBody, type ConstellationBodies } from '@/components/constellation-physics';
 import type { SceneFailure } from '@/lib/scene-status';
 import type { CameraView } from '@/lib/home-view';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
@@ -44,7 +45,7 @@ function satelliteGradient(gradient: Gradient): Gradient {
   return [lighten(gradient[0]), lighten(gradient[1]), lighten(gradient[2])];
 }
 const satelliteGradients = gradients.map(satelliteGradient);
-const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { onOpenProject?: (index: number) => void; anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
+const SphereNode = memo(function SphereNode({ item, bodies, onOpenProject, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { bodies: ConstellationBodies; onOpenProject?: (index: number) => void; anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
   const { t } = usePortfolioLanguage();
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
@@ -70,6 +71,16 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
   const scratch = useMemo(() => ({ target: new THREE.Vector3(), tug: new THREE.Vector3(), delta: new THREE.Vector3(), anchor: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), movement: new THREE.Vector3() }), []);
   const staticMotion = reducedMotion || !animate;
   const size = item.radius;
+  const body = useRef<ConstellationBody | null>(null);
+  useLayoutEffect(() => {
+    if (!group.current) return;
+    const entry: ConstellationBody = { object: group.current, home: new THREE.Vector3(...item.position), target: new THREE.Vector3(...item.position), velocity: velocity.current,
+      radius: item.radius * (item.kind === 'root' || item.active ? 1.35 : 1), labelOffset: item.radius + pixelScale * (item.kind === 'project' ? 32 : 25),
+      inverseMass: item.active ? .22 : item.kind === 'root' ? .3 : item.kind === 'technology' ? .65 : 1, scale: scaleValue, dragging, label };
+    body.current = entry; bodies.current.set(item.id, entry);
+    const registry = bodies.current;
+    return () => { registry.delete(item.id); };
+  }, [bodies, item, pixelScale]);
   const { camera, size: screen, invalidate } = useThree();
   const geometry = useMemo(() => {
     // Radius changes with selection and viewport size; scale the mesh instead
@@ -125,7 +136,7 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
     // R3F resets its clock when switching frame modes. Keep a local phase so
     // leaving and re-entering the viewport resumes the same gentle drift.
     const time = motionTime.current;
-    const target = scratch.target.set(...item.position).add(offset.current);
+    const target = scratch.target.copy(body.current?.target ?? scratch.anchor.set(...item.position)).add(offset.current);
     if (animate && !dragging.current) {
       const phase = item.index * 1.37 + (item.kind === 'technology' ? 2 : 0);
       const drift = item.kind === 'project' && !item.active ? 7 : 2;
@@ -149,7 +160,11 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
     }
     age.current += step;
     const positionChanged = group.current.position.distanceToSquared(target) > .000001;
-    if (staticMotion || dragging.current) { group.current.position.copy(target); velocity.current.set(0, 0, 0); }
+    if (staticMotion || dragging.current) {
+      group.current.position.copy(target);
+      if (dragging.current && !staticMotion && performance.now() - last.current.time < 80) velocity.current.copy(releaseVelocity.current);
+      else velocity.current.set(0, 0, 0);
+    }
     else if (age.current >= 0) {
       velocity.current.addScaledVector(scratch.delta.copy(target).sub(group.current.position), step * 64);
       velocity.current.multiplyScalar(Math.exp(-step * 8.5));
@@ -181,13 +196,13 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
     onPosition(item.id, group.current.position);
     // HTML labels need the next frame's updated world matrices after an immediate move.
     if (ripple.current > 0 || (staticMotion && positionChanged) || group.current.position.distanceToSquared(target) > .000004 || velocity.current.lengthSq() > .0001 || (!staticMotion && age.current < 0) || Math.abs(scaleValue.current - scaleTarget) > .002 || Math.abs(scaleVelocity.current) > .01) invalidate();
-  });
+  }, -2);
   function down(event: ThreeEvent<PointerEvent>) {
     if (event.button !== 0) return;
     if (dragPointerRef.current !== null) { event.stopPropagation(); return; }
     dragPointerRef.current = event.pointerId;
     event.stopPropagation(); pressed.current = true; dragging.current = true; pointerId.current = event.pointerId; moved.current = 0;
-    if (group.current) offset.current.copy(group.current.position).sub(scratch.anchor.set(...item.position));
+    if (group.current) offset.current.copy(group.current.position).sub(body.current?.target ?? scratch.anchor.set(...item.position));
     releaseVelocity.current.set(0, 0, 0); last.current.x = event.clientX; last.current.y = event.clientY; last.current.time = event.timeStamp; onDrag(true, cancelDrag);
     (event.target as unknown as { setPointerCapture: (id: number) => void }).setPointerCapture(event.pointerId);
     invalidate();
@@ -215,7 +230,7 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
     if (moved.current < 6 && item.onSelect) item.onSelect();
     else if (!staticMotion) {
       // Preserve the release direction briefly before the spring settles home.
-      if (event.timeStamp - last.current.time < 100) velocity.current.addScaledVector(releaseVelocity.current, .35);
+      if (event.timeStamp - last.current.time < 100) velocity.current.copy(releaseVelocity.current).multiplyScalar(.35);
       scaleVelocity.current = .35;
     }
     invalidate();
@@ -235,7 +250,7 @@ const SphereNode = memo(function SphereNode({ item, onOpenProject, animate, redu
     {item.active && (item.kind === 'project' || item.kind === 'technology') && <mesh rotation={[.5, .2, -.4]}><torusGeometry args={[size * 1.35, pixelScale * .8, 8, 64]} /><meshStandardMaterial color={item.color} roughness={.65} emissive={item.color} emissiveIntensity={.08} /></mesh>}
     {(!item.quiet || hovered && item.kind !== 'leaf') && <Html portal={labelPortal} center position={[0, -size - pixelScale * (item.kind === 'project' ? 32 : 25), .05]} zIndexRange={[20, 1]} style={{ pointerEvents: 'none' }}>
       <div ref={label} data-node-id={item.id} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.satellite ? 'is-satellite' : ''}`}>{item.onSelect ? <button className={`space-label label-${item.kind} ${item.active ? 'active' : ''}`} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{item.kind === 'root' ? <><span>YIDAN SHAO</span><strong>{t('My work')}</strong></> : <>{item.kind === 'project' && <span>{t(projects[item.index].kind === 'commercial' ? 'Work' : 'Personal')}</span>}<strong>{t(item.label)}</strong></>}</button> : <span className="space-label label-leaf"><strong>{t(item.label)}</strong></span>}
-        {item.kind === 'project' && <Link className="space-case-link" href={`/projects/${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
+        {item.kind === 'project' && <Link className="space-case-link" href={`/projects#${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`Read ${projects[item.index].title} case study`} title="Read case study" style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
       </div>
     </Html>}
   </group>;
@@ -381,6 +396,7 @@ function OrbitalAtmosphere({ width, height, animate }: { width: number; height: 
 function Scene(props: Props & { labelPortal: LabelPortal }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const positions = useRef(new Map<string, THREE.Vector3>());
+  const bodies = useRef(new Map<string, ConstellationBody>());
   const [dragging, setDragging] = useState(false);
   const dragPointerRef = useRef<number | null>(null);
   const dragCancelRef = useRef<(() => void) | null>(null);
@@ -567,7 +583,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   useEffect(() => {
     if (skipInitialZoom.current) { skipInitialZoom.current = false; return; }
     if (!controls.current) return;
-    const zoomDistance = THREE.MathUtils.clamp(distance - props.view.zoom * 2, compact ? 13 : 9, Math.max(50, distance + 20));
+    const zoomDistance = THREE.MathUtils.clamp(distance - props.view.zoom * 2, distance * .85, Math.max(50, distance + 20));
     const direction = scratch.direction.copy(camera.position).sub(controls.current.target).normalize();
     destination.current = scratch.destination.copy(controls.current.target).addScaledVector(direction, zoomDistance);
     invalidate();
@@ -593,7 +609,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     const speed = props.reducedMotion || !props.animate ? 1 : 1 - Math.exp(-Math.min(delta, .05) * 4);
     camera.position.lerp(destination.current, speed); controls.current.target.lerp(lookAt.current, speed); controls.current.update();
     if (camera.position.distanceToSquared(destination.current) < .0001) { destination.current = null; saveCamera(); } else invalidate();
-  });
+  }, -4);
   const root = items[0];
   const interactionNode = items.find(item => item.id === props.interaction.nodeId);
   return <>
@@ -606,9 +622,10 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     {items.map(item => {
       const separation = interactionNode ? Math.hypot(item.position[0] - interactionNode.position[0], item.position[1] - interactionNode.position[1], item.position[2] - interactionNode.position[2]) / worldPerPixel : Infinity;
       const pulseStrength = props.interaction.nodeId === item.id ? 1 : item.kind === 'project' ? Math.max(0, 1 - separation / 120) * .2 : 0;
-      return <SphereNode onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
+      return <SphereNode bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
-    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minPolarAngle={.45} maxPolarAngle={Math.PI * .7} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
+    <ConstellationPhysics bodies={bodies} positions={positions} visible={props.visible} animate={props.animate && !props.reducedMotion} />
+    <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-Math.PI / 7} maxAzimuthAngle={Math.PI / 7} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />
   </>;
 }
 

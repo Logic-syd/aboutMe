@@ -5,6 +5,7 @@ import { Component, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { classifySceneError, sceneFailureMessages, type SceneFailure } from '@/lib/scene-status';
 import type { FocusSide, GraphSelection } from '@/lib/graph';
+import { projects } from '@/lib/projects';
 
 const Scene = dynamic(() => import('./three-project-scene'), { ssr: false, loading: () => <div className="three-loading">✦</div> });
 const subscribeMotion = (callback: () => void) => {
@@ -35,6 +36,8 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
   const [failure, setFailure] = useState<SceneFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState({ reset: 0, zoom: 0 });
+  const [interaction, setInteraction] = useState({ nodeId: '', revision: 0 });
+  const pulse = (nodeId: string) => setInteraction(current => ({ nodeId, revision: current.revision + 1 }));
   const sceneReady = useCallback(() => setReady(true), []);
   const saveView = useCallback(() => {}, []);
   useEffect(() => {
@@ -52,9 +55,9 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
       if (failure === 'download-failed') { window.location.reload(); return; }
       setFailure(null); setReady(false); setAttempt(current => current + 1);
     }}>{t('Retry 3D view')}</button><a href="#project-list">{t('Browse projects')} ↓</a></div></div> : <SceneBoundary key={attempt} onFailure={setFailure}>
-      <Scene onOpenProject={onOpenProject} selection={selection} onProject={onProject} onTechnology={onTechnology} onReset={reset}
+      <Scene onOpenProject={onOpenProject} selection={selection} onProject={index => { pulse(projects[index].slug); onProject(index); }} onTechnology={index => { if (selection.project !== null) pulse(`${projects[selection.project].slug}-tech-${index}`); onTechnology(index); }} onReset={reset}
         onViewChange={saveView} projectDirections={directions} onUnavailable={setFailure} onReady={sceneReady}
-        interaction={{ nodeId: '', revision: 0 }} animate={motion && !reducedMotion && visible && pageVisible}
+        interaction={interaction} animate={motion && !reducedMotion && visible && pageVisible}
         visible={visible && pageVisible} reducedMotion={reducedMotion} view={view} />
     </SceneBoundary>}
     {!ready && !failure && <p className="orbit-loading" role="status">{t('Preparing the 3D constellation…')} <a href="#project-list">{t('Browse projects')} ↓</a></p>}

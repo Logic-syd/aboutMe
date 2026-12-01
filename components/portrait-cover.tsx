@@ -68,7 +68,7 @@ export function PortraitCover() {
       <div className={styles.roleCard}><span>{t('Frontend engineering')}</span><small>{t('Full-stack projects & AI')}</small></div>
       <a className={styles.educationCard} href="#about"><span>{t('Jilin University')}</span><small>{t('School of Software')}</small></a>
       <a className={styles.apiCard} href="#career-history"><span>{t('API platform lead')}</span><small>{t('Renewable energy')}</small></a>
-      <Link className={styles.wordweaveCard} href="/projects/wordweave" prefetch={false} hrefLang="en" aria-label={`${t('Building Wordweave')} — ${t('Read case study')}`}><span>{t('Building Wordweave')}</span><small>{t('AI language learning')}</small></Link>
+      <Link className={styles.wordweaveCard} href="/projects#wordweave" prefetch={false} hrefLang="en" aria-label={`${t('Building Wordweave')} — ${t('Read case study')}`}><span>{t('Building Wordweave')}</span><small>{t('AI language learning')}</small></Link>
       <a className={styles.hikingCard} href="#experience">{t('Hiking & chess')}</a>
       <a className={styles.languageCard} href="#languages">中文 · EN · DE · 粵語</a>
       <div className={styles.identity}><h1 id="town-title">Yidan Shao</h1><p>{t('Senior Frontend Engineer')}</p></div>

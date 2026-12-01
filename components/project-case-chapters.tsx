@@ -12,7 +12,7 @@ import type { Project } from '@/lib/projects';
 
 const LowCodeDemo = dynamic(() => import('./low-code-demo').then(module => module.LowCodeDemo));
 
-// The standalone case and collection reader use the same original chapters.
+// Preserve the complete original case chapters inside the collection.
 export function ProjectCaseChapters({ project, prefix = '' }: { project: Project; prefix?: string }) {
   const { t } = usePortfolioLanguage();
   return <>

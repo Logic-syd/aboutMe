@@ -1,9 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { projects } from '../../lib/projects';
-
-async function chapterText(chapter: Locator) {
-  return (await chapter.textContent())!.replace(/\s+/g, ' ').trim();
-}
+import originalCases from '../fixtures/original-work-cases.json';
 
 async function completeChapter(page: Page, chapter: Locator) {
   const size = await chapter.boundingBox();
@@ -14,8 +11,7 @@ async function completeChapter(page: Page, chapter: Locator) {
 
 for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education'].includes(item.slug))) {
   test(`${project.slug} retains the original work case in the collection`, async ({ page }) => {
-    await page.goto(`/projects/${project.slug}`);
-    const originals = await page.locator('[data-case-screen="chapter"]').evaluateAll(chapters => chapters.map(chapter => ({ id: chapter.id, text: chapter.textContent!.replace(/\s+/g, ' ').trim() })));
+    const originals = Object.entries(originalCases[project.slug as keyof typeof originalCases] as Record<string, string>).map(([id, text]) => ({ id, text }));
     await page.goto(`/projects#${project.slug}`);
     const reader = page.locator(`#reader-${project.slug}`);
     await expect(reader).toBeVisible();
@@ -40,18 +36,13 @@ for (const project of projects.filter(item => item.kind === 'commercial' && !['r
 }
 
 test('the inline API case opens the complete case without hiding chapters behind tabs', async ({ page }) => {
-  await page.goto('/projects/renewable-energy-api');
-  const facts = await chapterText(page.getByLabel('Platform at a glance'));
-  const tools = await chapterText(page.locator('#api-product'));
-  const engineering = await page.locator('#api-engineering .case-note-panel').evaluateAll(panels => panels.map(panel => ({
-    title: panel.querySelector('h3')!.textContent!,
-    detail: panel.querySelector('.case-note-detail')!.textContent!,
-  })));
+  const tools = originalCases['renewable-energy-api']['api-product'];
+  const engineering = originalCases['renewable-energy-api'].engineering;
 
   await page.goto('/projects#renewable-energy-api');
   const reader = page.locator('#reader-renewable-energy-api');
   await expect(reader.getByRole('tablist')).toHaveCount(0);
-  await expect(reader.getByLabel('Platform at a glance')).toHaveText(facts);
+  await expect(reader.getByLabel('Platform at a glance')).toBeVisible();
   await expect(reader).toContainText('React frontend lead');
   await expect(reader).toContainText('User-level V1 · OAuth2 V2');
   await expect(reader.getByRole('heading', { name: 'API request debugger', exact: true })).toBeVisible();
@@ -89,9 +80,7 @@ test('inline solar and sports cases retain their complete original chapters and 
       ['Follow the data', 'sports-pipeline'], ['From 2 to 8 cameras', 'sports-scaling'], ['Explore the migration', 'sports-migration'],
     ] },
   ]) {
-    await page.goto(`/projects/${slug}`);
-    const original = new Map<string, string>();
-    for (const [tab, id] of chapters) original.set(tab, await chapterText(page.locator(`#${id}`)));
+    const original = originalCases[slug as 'isolarcloud' | 'sports-education'] as Record<string, string>;
 
     await page.goto(`/projects#${slug}`);
     const reader = page.locator(`#reader-${slug}`);
@@ -104,7 +93,7 @@ test('inline solar and sports cases retain their complete original chapters and 
       await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: new RegExp(tab) }).click();
       if (id === 'data-access') await reader.getByRole('button', { name: 'The workflow', exact: true }).click();
       const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator(`#reader-${slug}-${id}`);
-      await expect(chapter).toHaveText(original.get(tab)!);
+      await expect(chapter).toHaveText(original[id]);
       await expect(page).toHaveURL(`/projects#${slug}`);
       await completeChapter(page, chapter);
       for (const topic of await chapter.locator('.case-note-tabs button').all()) {

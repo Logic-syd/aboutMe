@@ -67,89 +67,67 @@ async function expectDemoFits(demo: Locator) {
   expect(issues).toEqual([]);
 }
 
-// Iterate the source catalog so additions automatically inherit this layout contract.
+// Every project is read in the collection; inspect all tabs and chapter topics.
 for (const project of projects) {
   test(`${project.slug}: complete chapters and readable alternatives`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`/projects/${project.slug}`);
-    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', `${siteUrl}/projects/${project.slug}`);
-    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${siteUrl}/projects/${project.slug}`);
-    await expect(page.locator('[data-case-screen="intro"]')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'Open project list', exact: true })).toBeVisible();
-    await expect(page.locator('dialog a[aria-current="page"]')).toHaveAttribute('href', `/projects/${project.slug}`);
-    expect(await page.locator('[data-case-screen="chapter"]').count()).toBeGreaterThan(0);
+    await page.goto(`/projects#${project.slug}`);
+    const reader = page.locator(`#reader-${project.slug}`);
+    await expect(reader).toBeVisible();
+    await expect(reader.getByRole('heading', { name: project.title, exact: true })).toBeVisible();
+    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', `${siteUrl}/projects`);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${siteUrl}/projects`);
+    await expect(reader.getByRole('link', { name: /Full case study|Open standalone page/ })).toHaveCount(0);
     await expectCompleteScreens(page);
-    const home = page.getByRole('link', { name: 'Back to home', exact: true });
-    await expect(home).toBeHidden();
-    await expect(page.locator('[data-case-screen="intro"]').getByRole('link', { name: 'All projects' })).toHaveCount(0);
-    for (const screen of await page.locator('[data-case-screen]').all()) {
-      await screen.evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().top + scrollY + 1, behavior: 'instant' }));
-      await expect(home).toBeVisible();
-      await expect(home).toHaveAttribute('href', '/');
-      expect(await home.evaluate(element => getComputedStyle(element).position)).toBe('fixed');
-      const accessible = await home.evaluate(element => {
-        const bounds = element.getBoundingClientRect();
-        const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-        const main = document.querySelector('main')!;
-        const contentLeft = main.getBoundingClientRect().left + parseFloat(getComputedStyle(main).paddingLeft);
-        return bounds.top >= 0 && bounds.top <= 16 && bounds.left >= 0 && bounds.left <= 16
-          && bounds.width >= 44 && bounds.height >= 44 && bounds.right <= contentLeft && element.contains(hit);
-      });
-      expect(accessible, 'Back arrow stays clickable in the upper-left corner, clear of each chapter').toBe(true);
-    }
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(home).toBeHidden();
 
-    for (const notes of await page.locator('.case-notes').all()) {
-      const tabs = notes.getByRole('tab');
-      const initialHeight = await notes.evaluate(element => element.getBoundingClientRect().height);
-      for (const tab of await tabs.all()) {
-        await tab.click();
-        await expect(tab).toHaveAttribute('aria-selected', 'true');
-        await expect(notes.getByRole('tabpanel')).toBeVisible();
-        expect(Math.abs(await notes.evaluate(element => element.getBoundingClientRect().height) - initialHeight), 'Topic selections keep the chapter stable').toBeLessThan(2);
-        if (await tabs.count() > 1) await expect(notes.locator('.case-note-panel[aria-hidden=true]').first()).toHaveAttribute('inert', '');
-        await expectCompleteScreens(page);
+    const checkContent = async () => {
+      expect(await reader.locator('[data-case-screen="chapter"]').count()).toBeGreaterThan(0);
+      for (const notes of await reader.locator('.case-notes').all()) {
+        const tabs = notes.getByRole('tab');
+        const initialHeight = await notes.evaluate(element => element.getBoundingClientRect().height);
+        for (const tab of await tabs.all()) {
+          await tab.click();
+          await expect(tab).toHaveAttribute('aria-selected', 'true');
+          await expect(notes.getByRole('tabpanel')).toBeVisible();
+          expect(Math.abs(await notes.evaluate(element => element.getBoundingClientRect().height) - initialHeight), 'Topic selections keep the chapter stable').toBeLessThan(2);
+          if (await tabs.count() > 1) await expect(notes.locator('.case-note-panel[aria-hidden=true]').first()).toHaveAttribute('inert', '');
+          await expectCompleteScreens(page);
+        }
+        await tabs.first().focus();
+        await page.keyboard.press('End');
+        await expect(tabs.last()).toBeFocused();
       }
-      await tabs.first().focus();
-      await page.keyboard.press('End');
-      await expect(tabs.last()).toBeFocused();
-    }
-
-    for (const group of await page.locator('.case-media-tabs, [aria-label="Explore iSolarCloud product screens"]').all()) {
-      for (const button of await group.getByRole('button').all()) {
-        await button.click();
-        await expect(button).toHaveAttribute('aria-pressed', 'true');
-        await expectCompleteScreens(page);
-        for (const image of await group.locator('..').locator('img').all()) {
-          await image.scrollIntoViewIfNeeded();
-          await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+      for (const group of await reader.locator('.case-media-tabs, .reader-image-picker, [aria-label="Explore iSolarCloud product screens"]').all()) {
+        for (const button of await group.getByRole('button').all()) {
+          await button.click();
+          await expect(button).toHaveAttribute('aria-pressed', 'true');
+          await expectCompleteScreens(page);
         }
       }
-    }
-    for (const image of await page.locator('.case-gallery-view img, .case-mobile-screen img, .case-portrait-grid img, figure[class*="productFigure"] img').all()) {
-      await expect(image).toBeVisible();
-      await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
-      expect(await image.evaluate(element => getComputedStyle(element).objectFit)).toBe('contain');
-      await expect(image.locator('..')).toHaveAttribute('target', '_blank');
-    }
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    await expect(home).toBeVisible();
-    await home.focus();
-    await expect(home).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL('/');
-    await expect(page.locator('.case-home-link')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      for (const image of await reader.locator('.case-gallery-view img, .case-mobile-screen img, .case-portrait-grid img, .reader-screen img, figure[class*="productFigure"] img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+        expect(await image.evaluate(element => getComputedStyle(element).objectFit)).toBe('contain');
+        await expect(image.locator('..')).toHaveAttribute('target', '_blank');
+      }
+      await expectCompleteScreens(page);
+    };
+    const views = reader.getByRole('tablist', { name: 'Project details', exact: true });
+    if (await views.count()) for (const tab of await views.getByRole('tab').all()) { await tab.click(); await checkContent(); }
+    else await checkContent();
+
+    await reader.locator('.reader-close').click();
+    await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
+    await expect(page).toHaveURL('/projects');
     expect(errors).toEqual([]);
   });
 }
 
 test('Catch That Train shows all portrait screenshots without switching', async ({ page }) => {
-  await page.goto('/projects/catch-that-train');
-  const gallery = page.locator('#product-screens');
+  await page.goto('/projects#catch-that-train');
+  await page.locator('#reader-catch-that-train').getByRole('tab', { name: 'Screenshots', exact: true }).click();
+  const gallery = page.locator('#reader-catch-that-train-screens');
   await expect(gallery.locator('img')).toHaveCount(3);
   await expect(gallery.getByRole('button')).toHaveCount(0);
   await expect(page.locator('#mobile-screens')).toHaveCount(0);
@@ -176,15 +154,19 @@ test('Catch That Train shows all portrait screenshots without switching', async 
 });
 
 test('Pfand Pause presents the 2.0 release with separate desktop and mobile captures', async ({ page }) => {
-  await page.goto('/projects/pfand-pause');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pfand Pause 2.0');
-  const desktop = page.locator('#product-screens');
-  const mobile = page.locator('#mobile-screens');
-  await expect(desktop.locator('img')).toHaveCount(1);
-  await expect(mobile.locator('img')).toHaveCount(1);
-  await desktop.getByRole('button', { name: 'Packaging guide', exact: true }).click();
-  await mobile.getByRole('button', { name: 'Touch puzzle', exact: true }).click();
-  for (const [chapter, orientation] of [[desktop, 'landscape'], [mobile, 'portrait']] as const) {
+  await page.goto('/projects#pfand-pause');
+  const reader = page.locator('#reader-pfand-pause');
+  await expect(reader.locator('.reader-heading h2')).toContainText('Pfand Pause 2.0');
+  await reader.getByRole('tab', { name: 'Project outcome', exact: true }).click();
+  await expect(reader).toContainText('English, German and Chinese');
+  for (const [tab, id, selection, orientation, file] of [
+    ['Screenshots', 'screens', 'Packaging guide', 'landscape', 'pfand-pause-v2-desktop-recycling'],
+    ['Mobile interface', 'mobile', 'Touch puzzle', 'portrait', 'pfand-pause-v2-mobile-game'],
+  ]) {
+    await reader.getByRole('tab', { name: tab, exact: true }).click();
+    const chapter = reader.locator(`#reader-pfand-pause-${id}`);
+    await expect(chapter.locator('img')).toHaveCount(1);
+    await chapter.getByRole('button', { name: selection, exact: true }).click();
     const image = chapter.locator('img');
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -196,16 +178,13 @@ test('Pfand Pause presents the 2.0 release with separate desktop and mobile capt
       return { captionBelow: caption.top >= image.bottom - 1, captionFits: caption.bottom <= frame.bottom + 1 };
     });
     expect(bounds).toEqual({ captionBelow: true, captionFits: true });
+    await expect(image).toHaveAttribute('src', new RegExp(file));
+    await expectCompleteScreens(page);
   }
-  await expect(desktop.locator('img')).toHaveAttribute('src', /pfand-pause-v2-desktop-recycling/);
-  await expect(mobile.locator('img')).toHaveAttribute('src', /pfand-pause-v2-mobile-game/);
-  // Language support belongs to the release summary, not a repeated device-specific claim.
-  await expect(page.locator('main')).toContainText('English, German and Chinese');
-  await expectCompleteScreens(page);
 });
 
 test('interactive consoles keep a complete frame when results expand', async ({ page }) => {
-  await page.goto('/projects/renewable-energy-api');
+  await page.goto('/projects#renewable-energy-api');
   const api = page.locator('[data-case-demo="api"]');
   await api.getByRole('button', { name: 'Run sample request', exact: true }).click();
   await expect(api.getByRole('status')).toHaveText('Sample response received');
@@ -218,7 +197,7 @@ test('interactive consoles keep a complete frame when results expand', async ({ 
   await expectDemoFits(api);
   await expectCompleteScreens(page);
 
-  await page.goto('/projects/sports-education');
+  await page.goto('/projects#sports-education');
   const sports = page.locator('[data-case-demo="sports"]');
   await expectDemoFits(sports);
   await page.clock.install();
@@ -229,7 +208,7 @@ test('interactive consoles keep a complete frame when results expand', async ({ 
   await expectDemoFits(sports);
   await expectCompleteScreens(page);
 
-  await page.goto('/projects/isolarcloud');
+  await page.goto('/projects#isolarcloud');
   await page.getByRole('button', { name: 'Try sample export', exact: true }).click();
   const exporter = page.locator('[data-case-demo="export"]');
   await exporter.getByRole('button', { name: 'Request sample export', exact: true }).click();
@@ -296,7 +275,7 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await expect(top.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'location');
   } else {
     await expect(sidebar).toBeHidden();
-    await expect(top.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects');
+    await expect(top.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '#work');
   }
   for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'life-outside-work', 'About']]) {
     await top.getByRole('link', { name: label, exact: true }).click();

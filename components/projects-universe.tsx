@@ -1,12 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectOrbit } from '@/components/project-orbit';
-import { ProjectReader } from '@/components/project-reader';
 import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
 import { projects, type Project } from '@/lib/projects';
 import { displayImage } from '@/lib/image-assets';
@@ -16,6 +16,7 @@ const firstProjects = ['wordweave', 'renewable-energy-api', 'pfand-pause', 'moun
 const directory = [...firstProjects.map(slug => projects.find(project => project.slug === slug)!), ...projects.filter(project => !firstProjects.includes(project.slug))];
 type Filter = 'all' | Project['kind'];
 const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
+const ProjectReader = dynamic(() => import('./project-reader').then(module => module.ProjectReader));
 
 function projectFromHash() {
   const slug = window.location.hash.slice(1);
@@ -36,13 +37,16 @@ export function ProjectsUniverse() {
   const rows = Array.from({ length: Math.ceil(filtered.length / columns) }, (_, index) => filtered.slice(index * columns, index * columns + columns));
 
   const revealReader = useCallback((slug: string, focus: boolean) => setReveal({ slug, focus }), []);
+  const readerReady = useCallback(() => setReveal(current => current ? { ...current } : null), []);
   // Scroll after the expanded row has committed, including direct hash entries.
   // A frame scheduled in the click/hash handler can run before React mounts it.
   useLayoutEffect(() => {
     if (!reveal || reveal.slug !== opened) return;
     const reader = document.getElementById(`reader-${reveal.slug}`);
-    if (reveal.focus) reader?.focus({ preventScroll: true });
-    const scroll = () => reader?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const chapter = window.location.hash.startsWith(`#reader-${reveal.slug}-`) ? document.getElementById(window.location.hash.slice(1)) : null;
+    const target = chapter ?? reader;
+    if (reveal.focus) target?.focus({ preventScroll: true });
+    const scroll = () => target?.scrollIntoView({ block: 'start', behavior: 'instant' });
     scroll();
     const frame = requestAnimationFrame(scroll);
     return () => cancelAnimationFrame(frame);
@@ -52,7 +56,8 @@ export function ProjectsUniverse() {
     const resize = () => setNarrow(query.matches);
     resize(); query.addEventListener('change', resize);
     const restore = () => {
-      const slug = projectFromHash();
+      const chapterProject = projects.find(project => window.location.hash.startsWith(`#reader-${project.slug}-`));
+      const slug = projectFromHash() ?? chapterProject?.slug ?? null;
       const cardTarget = projects.find(project => window.location.hash === `#open-${project.slug}`);
       setOpened(slug); setFilter(slug ? 'all' : cardTarget?.kind ?? 'commercial');
       setSelection({ project: slug ? projects.findIndex(project => project.slug === slug) : null, technology: null });
@@ -115,7 +120,7 @@ export function ProjectsUniverse() {
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
-            <a id={`open-${project.slug}`} href={`/projects/${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
+            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
               <div className="project-card-copy"><div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span><span>{String(directory.indexOf(project) + 1).padStart(2, '0')}</span></div>
                 <h3>{t(project.graphTitle ?? project.title)}<span aria-hidden="true"><UniverseArrow /></span></h3>
@@ -124,9 +129,9 @@ export function ProjectsUniverse() {
               </div>
             </a>
           </article>)}
-          {opened && row.some(project => project.slug === opened) && <ProjectReader key={opened} project={projects.find(project => project.slug === opened)!} onClose={closeReader} />}
+          {opened && row.some(project => project.slug === opened) && <ProjectReader key={opened} project={projects.find(project => project.slug === opened)!} onClose={closeReader} onReady={readerReady} />}
         </Fragment>)}</div>
-        <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li key={project.slug}><Link href={`/projects/${project.slug}`}>{project.graphTitle ?? project.title}</Link></li>)}</ul></nav></noscript>
+        <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
       <section className="universe-connect"><span aria-hidden="true">✦</span><h2>{t('Something in common?')}</h2><a href="mailto:yidanshao622@gmail.com">{t('Let’s connect')} <UniverseArrow /></a></section>
     </main>

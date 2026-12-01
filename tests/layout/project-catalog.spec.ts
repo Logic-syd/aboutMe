@@ -18,7 +18,7 @@ async function expectAlignedRows(page: Page) {
 test('the collection exposes every project and filters without losing access to cases', async ({ page }) => {
   const response = await page.goto('/projects');
   const html = await response!.text();
-  for (const project of projects) expect(html).toContain(`href="/projects/${project.slug}"`);
+  for (const project of projects) expect(html).toContain(`href="/projects#${project.slug}"`);
   const cards = page.locator('.universe-project-card');
   await expect(cards).toHaveCount(projects.filter(project => project.kind === 'commercial').length);
   const filters = page.getByRole('group', { name: 'Filter projects' });

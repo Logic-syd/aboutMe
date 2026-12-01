@@ -69,10 +69,13 @@ test('English, German and Chinese change the homepage and persist after reload',
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('Projects navigation opens the new page while section navigation stays on the homepage', async ({ page }) => {
+test('Projects navigation reaches the town before the collection', async ({ page }) => {
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true });
-  await expect(navigation.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects');
+  await expect(navigation.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '#work');
+  await navigation.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(page).toHaveURL('/#work');
+  await expect(page.locator('#work-title')).toBeInViewport();
   await expect(navigation.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '#about');
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
   await expect(page.locator('.town-guide')).toContainText('Chess, catching trains, sorting bottles, learning languages');

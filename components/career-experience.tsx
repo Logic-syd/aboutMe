@@ -16,7 +16,7 @@ export function CareerExperience() {
     <div id="career-history-detail" className="career-history-panels" aria-live="polite">
       {experiences.map(experience => <article key={experience.id} id={`career-experience-${experience.id}`} className="career-history-detail" aria-hidden={selectedId !== experience.id} inert={selectedId !== experience.id}>
         <p className="eyebrow">{t(experience.city)} / {t(experience.domain)}</p><h3>{experience.company}</h3><div className={`career-history-story ${workPhotos[experience.id] ? 'has-photo' : ''}`}><p className="experience-description">{t(experience.description)}</p>{workPhotos[experience.id] && <PhotoViewer photo={workPhotos[experience.id]} className="career-team-photo" sizes="(max-width: 800px) 380px, (max-width: 1100px) 180px, 230px" />}</div>
-        <div className="experience-case-links">{[experience.project, ...(experience.relatedProjects ?? [])].map(slug => <Link key={slug} className="text-link experience-case-link" href={`/projects/${slug}`}>{t(projects.find(project => project.slug === slug)?.title ?? '')}</Link>)}</div>
+        <div className="experience-case-links">{[experience.project, ...(experience.relatedProjects ?? [])].map(slug => <Link key={slug} className="text-link experience-case-link" href={`/projects#${slug}`}>{t(projects.find(project => project.slug === slug)?.title ?? '')}</Link>)}</div>
       </article>)}
     </div>
   </div>;

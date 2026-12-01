@@ -46,10 +46,10 @@ test('homepage refresh clears a previous catalog anchor but explicit section lin
 });
 
 test('refresh preserves a project detail chapter link', async ({ page }) => {
-  await page.goto('/projects/isolarcloud#data-access');
-  await expect(page.locator('#data-access')).toBeInViewport();
+  await page.goto('/projects#reader-isolarcloud-data-access');
+  await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
   await page.reload();
   await page.waitForLoadState('networkidle');
-  await expect(page).toHaveURL('/projects/isolarcloud#data-access');
-  await expect(page.locator('#data-access')).toBeInViewport();
+  await expect(page).toHaveURL('/projects#reader-isolarcloud-data-access');
+  await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
 });

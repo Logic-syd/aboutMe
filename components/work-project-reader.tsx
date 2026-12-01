@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { CaseIntro } from '@/components/case-chapter';
 import { ProjectCaseChapters } from '@/components/project-case-chapters';
@@ -50,7 +49,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
         <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
       </>}
       {!!project.links?.length && <div className="reader-actions">{project.links.map(link => <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{t(link.label)} <UniverseArrow /></a>)}</div>}
-      <nav className="work-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`/projects/${project.slug}#${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
+      <nav className="work-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
     </CaseIntro>
 
     {isSolar ? <>
@@ -60,6 +59,6 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
       <DataAccessChapter id={`${prefix}-data-access`} inline />
     </> : <ProjectCaseChapters project={project} prefix={`${prefix}-`} />}
 
-    <div className="reader-actions work-reader-ending"><Link href={`/projects/${project.slug}`}>{t('Open standalone page')} <UniverseArrow /></Link><button onClick={onClose}>{t('Close project')} ×</button></div>
+    <div className="reader-actions work-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>
   </section>;
 }

@@ -36,5 +36,5 @@ export function SportsMigrationChapter({ id = "sports-migration" }: { id?: strin
 
 export function SportsRelatedProject({ inline = false }: { inline?: boolean }) {
   const RelatedLink = inline ? 'a' : Link;
-  return <RelatedLink href={inline ? "/projects#running-mini-program" : "/projects/running-mini-program"} className={styles.related}><div><span className={styles.kicker}>Also at Danzhu</span><h2>Student training mini-program</h2><p>The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.</p></div></RelatedLink>;
+  return <RelatedLink href={"/projects#running-mini-program"} className={styles.related}><div><span className={styles.kicker}>Also at Danzhu</span><h2>Student training mini-program</h2><p>The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.</p></div></RelatedLink>;
 }
