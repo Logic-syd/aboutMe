@@ -261,19 +261,21 @@ export const projects: Project[] = [
   {
     kind: 'commercial', slug: 'smart-city-dashboards', number: '10', title: 'Smart City Dashboards', shortTitle: 'Regional maps and operational dashboards',
     graphTitle: 'Smart city dashboards', category: 'Smart city · Geographic visualization', organization: 'Longshine',
-    description: "Large-screen smart-city dashboards with map views and route tracking for Wuxi, Hainan and Taiyuan. I was the sole frontend developer for the initial dashboard, then adapted it for regional requirements.",
-    caseHeadings: {"problem": "Dashboards for different cities", "approach": "Host systems and older browsers"},
-    tags: ['Map APIs', 'Route tracking', 'Large-screen interfaces', 'Regional customization', 'Browser compatibility'], role: 'Sole frontend developer for the initial dashboard · Regional delivery',
+    description: "Smart-city displays combining ECharts visualisations, maps and route tracking into a shared operational view. I independently built the initial frontend at Longshine, then delivered regional versions for Wuxi, Hainan and Taiyuan.",
+    caseHeadings: {"problem": "A shared view of city operations", "approach": "Host systems and older browsers"},
+    tags: ['ECharts', 'Map APIs', 'Route tracking', 'Large-screen interfaces', 'Regional customization', 'Browser compatibility'], role: 'Sole frontend developer for the initial dashboard · Regional delivery',
     contributions: [
+      ['ECharts visualisations', 'Charts within the large-screen dashboard'],
       ['Map API integration', 'Geographic views within the dashboards'],
       ['Route tracking on maps'],
       ['Sole frontend ownership of the initial dashboard', 'Multiple regional dashboards'],
       ['Wuxi, Hainan and Taiyuan', 'Location-specific customizations'],
       ['Chrome 54 compatibility', 'iframe integration', 'Local cross-origin debugging']
     ],
-    problem: "The locations shared a dashboard foundation but needed different customizations. The frontend also had to fit existing host systems and the browser versions actually used on site.",
+    problem: "A large screen brings operational data, locations and routes into one shared view. It gives on-site teams a common reference for understanding the situation, discussing changes and deciding what needs a closer look.",
     responsibilities: [
-      "Built the initial frontend and subsequent regional dashboard versions at Longshine.",
+      "I was the sole frontend developer for the initial dashboard at Longshine, then delivered regional versions for Wuxi, Hainan and Taiyuan.",
+      "I built ECharts visualisations as part of the large-screen frontend, presenting operational data alongside the map.",
       "Integrated map APIs and map-based route tracking into the large-screen interfaces.",
       "Handled host-system embedding and browser compatibility requirements.",
     ],
@@ -282,7 +284,7 @@ export const projects: Project[] = [
       {"title": "Work within the iframe boundary", "text": "One dashboard was embedded in an existing system through an iframe. I resolved local cross-origin issues within browser same-origin policy constraints so development and integration could work with the host system."},
       {"title": "Support Chrome 54 in 2021", "text": "The required environment included Chrome 54. I adapted frontend behavior and added compatibility fallbacks for that deployment target, rather than assuming current-browser support."},
     ],
-    flow: ['Shared dashboard foundation', 'Maps + route tracking', 'Regional customizations']
+    flow: ['ECharts visualisations', 'Maps + route tracking', 'Shared operational view']
   },
   {
     kind: 'commercial', slug: 'glp-sme-financing', number: '11', title: 'SME Financing Platform', shortTitle: 'React interfaces for international financing',

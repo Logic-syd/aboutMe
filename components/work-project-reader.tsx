@@ -25,6 +25,10 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
     { id: 'contribution', label: 'Composite components' },
     { id: 'workflow', label: 'Roles & workflows' },
     { id: 'approach', label: 'Technical approach' },
+  ] : project.slug === 'smart-city-dashboards' ? [
+    { id: 'problem', label: 'The shared view' },
+    { id: 'contribution', label: 'Charts, maps & my role' },
+    { id: 'approach', label: 'Technical approach' },
   ] : [
     ...(project.slug === 'running-mini-program' ? [{ id: 'running-product', label: 'The running interface' }] : []),
     ...(project.slug === 'low-code-platform' ? [{ id: 'app-builder', label: 'Build your own app' }] : []),

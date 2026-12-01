@@ -7,6 +7,7 @@ import { Diagram } from '@/components/diagram';
 import { ProjectGallery } from '@/components/project-gallery';
 import { RunningShowcase } from '@/components/running-showcase';
 import { OperationsCaseChapters } from '@/components/operations-case-content';
+import { SmartCityCaseChapters } from '@/components/smart-city-case-content';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
@@ -17,6 +18,7 @@ const LowCodeDemo = dynamic(() => import('./low-code-demo').then(module => modul
 export function ProjectCaseChapters({ project, prefix = '' }: { project: Project; prefix?: string }) {
   const { t } = usePortfolioLanguage();
   if (project.slug === 'operations-monitoring') return <OperationsCaseChapters project={project} prefix={prefix} />;
+  if (project.slug === 'smart-city-dashboards') return <SmartCityCaseChapters project={project} prefix={prefix} />;
   return <>
     {project.slug === 'running-mini-program' && <RunningShowcase id={`${prefix}running-product`} />}
     {project.slug === 'low-code-platform' && <CaseChapter id={`${prefix}app-builder`} kicker={t('Interactive demo')} title={t(caseDemos['low-code-platform'].title)} description={t(caseDemos['low-code-platform'].description)} layout="demo">{prefix ? <div className="reader-demo"><LowCodeDemo /></div> : <LowCodeDemo />}</CaseChapter>}

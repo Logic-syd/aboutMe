@@ -2,6 +2,7 @@ import { placeStories } from './place-stories';
 import { experiences } from './experience';
 import { projects } from './projects';
 import { operationsCaseTranslations } from './operations-case-translations';
+import { smartCityCaseTranslations } from './smart-city-case-translations';
 
 // A short navigation label, distinct from the Work project category.
 export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '经历' };
@@ -9,6 +10,7 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
   ...operationsCaseTranslations,
+  ...smartCityCaseTranslations,
   'Illustrative workflow': { de: 'Schematischer Ablauf', zh: '系统流程示意' },
   'On the left, a student follows camera exercises on a phone. On the right, a runner records a route on a phone.': { de: 'Links trainiert ein Schüler mit Kameraübungen auf dem Smartphone. Rechts zeichnet ein Läufer seine Strecke auf dem Smartphone auf.', zh: '左侧用手机摄像头进行跟练，右侧使用手机记录跑步路线。' },
   'A large demonstration screen shows a three-dimensional sphere connecting courses and knowledge points.': { de: 'Ein großer Präsentationsbildschirm zeigt eine dreidimensionale Kugel, die Kurse und Wissenspunkte verbindet.', zh: '大屏展示课程与知识点相连的三维球形关系图。' },
@@ -269,7 +271,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'ronghe-pay': { de: 'Ich entwickelte 2018 das Vue-2-Frontend eines zuvor PHP-basierten Versicherungszahlungsprodukts und unterstützte anschließend die Anbindung weiterer Versicherer und Banken.', zh: '2018 年为原有 PHP 保险支付产品开发 Vue 2 前端，之后随平台发展接入更多保险公司和银行。' },
   'mountain-chess': { de: 'Ich wandere und spiele gern Schach. Deshalb baute ich ein Spiel für Pausen allein in den Bergen: mit lokalem Computergegner, gespeicherten Partien und Offline-Spiel nach der ersten Online-Einrichtung.', zh: '我喜欢徒步和国际象棋，所以做了一个适合山间独自休息时玩的游戏：本地电脑对手、棋局存档，以及首次联网设置后的离线对弈。' },
   'pfand-pause': { de: 'Ein Flaschenrückgabe-Puzzle, inspiriert von meinem Umzug nach Deutschland. Ich recherchierte, gestaltete und entwickelte Pfand Pause. Version 2.0 bietet zwanzig Runden ohne Zeitdruck, Glassortierung und ein separates Verpackungsquiz.', zh: '搬到德国后，我做了这个退瓶解谜游戏，独立完成调研、设计和开发。2.0 版本有二十个不限时关卡、玻璃分类和独立的包装知识问答。' },
-  'smart-city-dashboards': { de: 'Smart-City-Dashboards für große Bildschirme mit Karten und Routenverfolgung für Wuxi, Hainan und Taiyuan. Das erste Dashboard entwickelte ich allein im Frontend und passte es danach an regionale Anforderungen an.', zh: '为无锡、海南和太原开发包含地图与轨迹追踪的智慧城市大屏。我独立完成首个大屏的前端，之后根据区域需求适配。' },
+  'smart-city-dashboards': { de: 'Smart-City-Großanzeigen verbinden ECharts-Visualisierungen, Karten und Routenverfolgung zu einem gemeinsamen Betriebsüberblick. Das erste Frontend bei Longshine entwickelte ich allein, danach lieferte ich Varianten für Wuxi, Hainan und Taiyuan.', zh: '将 ECharts 图表、地图和轨迹追踪整合为共同运行视图的智慧城市大屏。我在朗新独立完成首个前端，随后交付无锡、海南和太原的区域版本。' },
   'glp-sme-financing': { de: 'React-Frontend-Entwicklung für GLPs KMU-Finanzierungsplattform und ihre Geschäftsabläufe in China und im Ausland.', zh: '为普洛斯中小企业融资平台开发 React 前端，支持国内外市场的业务流程。' },
   'running-mini-program': { de: 'Ein Vue-/uni-app-Sport-Mini-Programm mit Lehrer-Dashboard: Lauftraining und kamerabasierte Übungen am Handy, Ergebnisse und Berichtsexporte für Lehrkräfte.', zh: '基于 Vue / uni-app 的学生运动小程序及配套教师管理端：手机跑步和摄像头练习，以及教师端的成绩查看和报告导出。' },
   'weibo-deleter': { de: 'Eine kleine React-Browsererweiterung, die ich für einen Freund zum stapelweisen Löschen alter Weibo-Beiträge gebaut habe.', zh: '为一位想批量删除旧微博的朋友开发的小型 React 浏览器扩展。' },

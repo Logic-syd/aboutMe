@@ -9,7 +9,7 @@ async function completeChapter(page: Page, chapter: Locator) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
-for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education', 'operations-monitoring'].includes(item.slug))) {
+for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education', 'operations-monitoring', 'smart-city-dashboards'].includes(item.slug))) {
   test(`${project.slug} retains the original work case in the collection`, async ({ page }) => {
     const originals = Object.entries(originalCases[project.slug as keyof typeof originalCases] as Record<string, string>).map(([id, text]) => ({ id, text }));
     await page.goto(`/projects#${project.slug}`);
@@ -34,6 +34,55 @@ for (const project of projects.filter(item => item.kind === 'commercial' && !['r
     await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
   });
 }
+
+test('smart-city detail connects charts and maps to the shared display and preserves deployment details', async ({ page }) => {
+  const project = projects.find(item => item.slug === 'smart-city-dashboards')!;
+  await page.goto('/projects#smart-city-dashboards');
+  const reader = page.locator('#reader-smart-city-dashboards');
+  await expect(reader).toBeVisible();
+  for (const text of [project.problem, ...project.tags, ...project.responsibilities]) await expect(reader).toContainText(text);
+  await expect(reader).toContainText('Wuxi');
+  await expect(reader).toContainText('Hainan');
+  await expect(reader).toContainText('Taiyuan');
+  await expect(reader).toContainText('The locations shared a dashboard foundation but needed different customizations.');
+  await expect(reader.locator('video, canvas')).toHaveCount(0);
+
+  const chapter = reader.locator('#reader-smart-city-dashboards-problem');
+  const diagram = chapter.locator('[data-city-view]');
+  await expect(diagram.locator('figcaption')).toContainText('Sample data and schematic geography');
+  for (const language of ['English', 'Deutsch', '中文']) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    const height = (await chapter.boundingBox())!.height;
+    const diagramHeight = (await diagram.boundingBox())!.height;
+    for (const [index, button] of (await chapter.getByRole('group').getByRole('button').all()).entries()) {
+      await button.focus();
+      await page.keyboard.press('Space');
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(diagram).toHaveAttribute('data-city-view', ['all', 'charts', 'map'][index]);
+      await expect(chapter.locator('article[aria-hidden="false"]')).toBeVisible();
+      for (const hidden of await chapter.locator('article[aria-hidden="true"]').all()) {
+        await expect(hidden).not.toBeVisible();
+        await expect(hidden).toHaveAttribute('inert', '');
+      }
+      expect(Math.abs((await chapter.boundingBox())!.height - height)).toBeLessThan(1);
+      expect(Math.abs((await diagram.boundingBox())!.height - diagramHeight)).toBeLessThan(1);
+      for (const screen of await reader.locator('[data-case-screen]').all()) await completeChapter(page, screen);
+      if (page.viewportSize()!.width > 800) expect((await reader.locator('[data-case-screen="intro"]').boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 64);
+    }
+  }
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  const technical = reader.locator('#reader-smart-city-dashboards-approach');
+  for (const decision of project.decisions) {
+    expect(originalCases['smart-city-dashboards'].approach).toContain(decision.text);
+    await technical.getByRole('tab', { name: decision.title, exact: true }).click();
+    await expect(technical.getByRole('tabpanel')).toContainText(decision.text);
+  }
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Charts, maps & my role/ }).click();
+  await expect(reader.locator('#reader-smart-city-dashboards-contribution')).toBeFocused();
+  await expect(reader.locator('#reader-smart-city-dashboards-contribution')).toBeInViewport();
+  await reader.locator('.reader-close').click();
+  await expect(page.locator('#open-smart-city-dashboards')).toBeFocused();
+});
 
 test('State Grid explains collaboration and role handoffs while retaining the original engineering details', async ({ page }) => {
   const project = projects.find(item => item.slug === 'operations-monitoring')!;
