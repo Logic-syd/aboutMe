@@ -15,7 +15,7 @@
   font-family: var(--sans);
 }
 .reference-home .site-header.craft-header { height: 80px; max-width: none; padding: 12px 3vw; gap: 24px; background: #f1f3eff2; border-bottom: 0; }
-.reference-home .wordmark { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 32px; letter-spacing: -.04em; color: var(--primary); }
+.reference-home .wordmark { font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: 32px; letter-spacing: -.025em; color: var(--primary); font-variation-settings: "opsz" 36; }
 .reference-home .craft-header .header-sections { flex: 1; min-width: 0; max-width: 960px; margin-left: 0; border: 1px solid var(--line); border-radius: 40px; padding: 4px 6px; background: #f8faf4c9; }
 .reference-home .craft-header .header-sections .nav-sections { width: 100%; justify-content: space-around; gap: 3px; }
 .reference-home .craft-header .header-sections .nav-sections a { padding: 8px clamp(7px, .9vw, 15px); min-height: 44px; border-radius: 30px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
@@ -29,7 +29,7 @@
 .reference-home.pixel-portfolio .section-heading { align-items: end; margin-bottom: 30px; gap: 24px; }
 .reference-home.pixel-portfolio .section-heading h2,
 .reference-home #skills > h2,
-.reference-home .about-introduction > h2 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: clamp(48px, 5.5vw, 80px); letter-spacing: -.035em; line-height: 1.03; margin: 0; }
+.reference-home .about-introduction > h2 { font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: clamp(48px, 5.5vw, 80px); letter-spacing: -.015em; line-height: 1.08; margin: 0; font-variation-settings: "opsz" 36; }
 .reference-home .section-heading > p { font-size: 14px; }
 .reference-home .home-introduction { display: flex; justify-content: space-between; align-items: center; gap: 56px; padding-top: 38px; padding-bottom: 38px; }
 .reference-home .home-introduction p { max-width: 790px; font-size: clamp(19px, 1.85vw, 26px); line-height: 1.5; letter-spacing: -.025em; }
@@ -44,10 +44,10 @@
 .reference-home .featured-work-link:hover { background: transparent; color: var(--primary); }
 .reference-home .featured-work-link > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; flex: 1; }
 .reference-home .featured-work-context { grid-column: 1; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-.reference-home .featured-work-link h3 { grid-column: 1; font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(28px, 2.8vw, 40px); font-weight: 400; line-height: 1.1; }
+.reference-home .featured-work-link h3 { grid-column: 1; font-family: var(--display-serif), Georgia, serif; font-size: clamp(28px, 2.8vw, 40px); font-weight: 500; line-height: 1.1; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .featured-work-reason { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 15px; line-height: 1.65; max-width: 460px; }
 .reference-home .all-work-heading { margin-top: 48px; margin-bottom: 22px; }
-.reference-home .all-work-heading h3 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 40px; }
+.reference-home .all-work-heading h3 { font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: 40px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .graph-project-navigation { --catalog-glass: #fafbf7; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: none; backdrop-filter: none; }
 .reference-home .graph-project-navigation::before, .reference-home .graph-project-navigation::after { display: none; }
 .reference-home .graph-project-entry { background: transparent; border-color: var(--line); }
@@ -57,35 +57,35 @@
 .reference-home .skills-section { border-block: 1px solid var(--line); }
 .reference-home .skills-overview { margin-top: 28px; gap: 28px; }
 .reference-home .skills-group { background: transparent; border: 0; box-shadow: none; padding: 0; }
-.reference-home .skills-group h3 { font-family: var(--editorial-serif), Georgia, serif; font-size: 26px; font-weight: 400; margin-bottom: 15px; }
+.reference-home .skills-group h3 { font-family: var(--display-serif), Georgia, serif; font-size: 26px; font-weight: 500; margin-bottom: 15px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .skills-group ul { gap: 8px 16px; }
 .reference-home .skills-group li { background: transparent; border: 0; padding: 0; font-size: 14px; }
 .reference-home .skills-context { margin-top: 26px; }
 .reference-home .language-profile { margin-top: 34px; scroll-margin-top: 100px; }
-.reference-home .language-profile h3 { font-family: var(--editorial-serif), Georgia, serif; font-size: 29px; font-weight: 400; margin-bottom: 17px; }
+.reference-home .language-profile h3 { font-family: var(--display-serif), Georgia, serif; font-size: 29px; font-weight: 500; margin-bottom: 17px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .language-profile dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--line); background: var(--line); }
 .reference-home .language-profile dl > div { padding: 19px 22px; background: var(--paper); }
-.reference-home .language-profile dt { font-family: var(--editorial-serif), Georgia, serif; font-size: 25px; line-height: 1.2; }
+.reference-home .language-profile dt { font-family: var(--display-serif), Georgia, serif; font-size: 25px; font-weight: 500; line-height: 1.2; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .language-profile dd { margin: 7px 0 0; font-size: 14px; color: var(--primary); }
 .reference-home .about-section { background: transparent; border: 0; }
 .reference-home .about-grid { column-gap: 70px; row-gap: 52px; }
 .reference-home .about-motivation { margin-top: 22px; max-width: 420px; font-size: 21px; line-height: 1.5; }
 .reference-home .about-current-project { margin-top: 34px; max-width: 440px; }
-.reference-home .about-current-project h3 { font-family: var(--editorial-serif), Georgia, serif; font-size: 32px; font-weight: 400; }
+.reference-home .about-current-project h3 { font-family: var(--display-serif), Georgia, serif; font-size: 32px; font-weight: 500; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .about-current-project p { font-size: 15px; line-height: 1.8; margin-top: 14px; color: var(--muted); }
 .reference-home .about-current-project a { margin-top: 17px; }
 .reference-home .about-story-list > li { border: 0; padding: 0 0 22px; }
-.reference-home .about-story-list h3 { font-family: var(--editorial-serif), Georgia, serif; font-size: 29px; font-weight: 400; }
+.reference-home .about-story-list h3 { font-family: var(--display-serif), Georgia, serif; font-size: 29px; font-weight: 500; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .about-outside-work { padding-top: 36px; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
 .reference-home .outside-work-story { border-left: 0; padding-left: 0; }
-.reference-home .outside-work-story h3 { font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(35px, 4vw, 54px); font-weight: 400; }
+.reference-home .outside-work-story h3 { font-family: var(--display-serif), Georgia, serif; font-size: clamp(35px, 4vw, 54px); font-weight: 500; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .outside-work-photo .personal-photo-trigger { border-radius: 3px; box-shadow: none; border: 0; }
 .reference-home .career-history-browser { background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; }
 .reference-home .career-history-picker { border-bottom: 1px solid var(--line); }
 .reference-home .career-history-picker button { border: 1px solid var(--line); background: transparent; border-radius: 4px; }
 .reference-home .career-history-picker button[aria-pressed='true'] { background: #dce5d6; box-shadow: none; }
 .reference-home .career-history-detail { padding-inline: 0; }
-.reference-home .career-history-detail h3 { font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: 38px; }
+.reference-home .career-history-detail h3 { font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: 38px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .career-history-panels { display: grid; min-width: 0; }
 .reference-home .career-history-panels .career-history-detail { grid-area: 1 / 1; align-self: stretch; display: flex; flex-direction: column; }
 .reference-home .career-history-detail[aria-hidden='true'] { visibility: hidden; pointer-events: none; }
@@ -94,7 +94,7 @@
 .reference-home .contact-section { background: var(--chapter-sage); border-top: 1px solid var(--line); }
 .reference-home .contact-inner { grid-template-columns: minmax(180px, .55fr) minmax(0, 1.65fr); align-items: center; column-gap: clamp(36px, 5vw, 72px); row-gap: 18px; }
 .reference-home .contact-copy { grid-column: 2; grid-row: 2; max-width: 760px; }
-.reference-home .contact-inner h2 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font-family: var(--editorial-serif), Georgia, serif; font-weight: 400; font-size: clamp(80px, 10.6vw, 152px); line-height: .98; letter-spacing: -.035em; }
+.reference-home .contact-inner h2 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: clamp(80px, 10.6vw, 152px); line-height: 1.05; letter-spacing: -.015em; font-variation-settings: "opsz" 36; }
 .reference-home .contact-invitation { max-width: 590px; margin: 0 0 24px; font-size: 18px; line-height: 1.65; color: var(--muted); }
 .reference-home .contact-inner .email-link { max-width: 100%; font-size: clamp(18px, 2.15vw, 29px); padding-block: 8px 15px; border-color: var(--primary); }
 .reference-home .contact-photo { grid-column: 1; grid-row: 1 / 3; width: clamp(180px, 20vw, 250px); justify-self: center; transform: rotate(-3deg); }
@@ -149,7 +149,7 @@
 .reference-home .craft-header .header-sections { max-width: 960px; margin-left: auto; }
 .reference-home .world-heading { display: grid; grid-template-columns: 1fr 1.1fr; align-items: end; gap: 50px; margin-bottom: 28px; }
 .reference-home .world-section-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-.reference-home .world-heading h2, .reference-home .life-introduction h2 { font: 400 clamp(60px, 7vw, 96px)/1 var(--editorial-serif), Georgia, serif; letter-spacing: -.035em; }
+.reference-home .world-heading h2, .reference-home .life-introduction h2 { font: 500 clamp(60px, 7vw, 96px)/1.08 var(--display-serif), Georgia, serif; letter-spacing: -.015em; font-variation-settings: "opsz" 36; }
 .reference-home .world-heading > p { font-size: 17px; line-height: 1.65; max-width: 620px; color: var(--muted); }
 .reference-home .world-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .reference-home .world-toolbar [role='tablist'] { display: flex; gap: 22px; }
@@ -166,10 +166,10 @@
 .reference-home .world-horizon { position: absolute; bottom: 0; left: 0; width: 100%; height: 38px; fill: #83a19a; opacity: .22; pointer-events: none; }
 .reference-home .world-project-notes { min-height: var(--scene-height); padding: 0; }
 .reference-home .town-guide { min-width: 0; min-height: var(--scene-height); display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 8px 0; }
-.reference-home .town-guide h3 { font: 400 clamp(34px, 3.2vw, 48px)/1.08 var(--editorial-serif), Georgia, serif; margin: 0 0 14px; }
+.reference-home .town-guide h3 { font: 500 clamp(34px, 3.2vw, 48px)/1.08 var(--display-serif), Georgia, serif; margin: 0 0 14px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .town-guide > div > p { max-width: 35ch; font-size: 15px; line-height: 1.7; color: var(--muted); }
 .reference-home .town-projects-link { display: block; padding: 22px 24px; border-radius: 20px; color: #f7f9ee; background: linear-gradient(135deg, #486f59, #254b3b); box-shadow: 0 10px 25px #254b3b1a; transition: transform .2s, box-shadow .2s; }
-.reference-home .town-projects-link > span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 400 34px/1.15 var(--editorial-serif), Georgia, serif; }
+.reference-home .town-projects-link > span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 500 34px/1.15 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .town-projects-link .universe-arrow { width: 36px; height: 36px; color: #f2dba3; margin: 0; }
 .reference-home .town-projects-link p { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: #e2ebdf; }
 .reference-home .town-projects-link:hover { transform: translateY(-3px); box-shadow: 0 15px 30px #254b3b2a; }
@@ -180,14 +180,14 @@
 .reference-home .world-featured-list { list-style: none; padding: 0; margin: 0; }
 .reference-home .world-featured-list li { position: relative; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .reference-home .world-featured-list small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
-.reference-home .world-featured-list h3 { font: 400 25px/1.2 var(--editorial-serif), Georgia, serif; margin-bottom: 8px; letter-spacing: -.02em; }
+.reference-home .world-featured-list h3 { font: 500 25px/1.2 var(--display-serif), Georgia, serif; margin-bottom: 8px; letter-spacing: -.015em; font-variation-settings: "opsz" 36; }
 .reference-home .world-featured-list p { font-size: 13px; line-height: 1.6; color: var(--muted); }
 .reference-home .world-featured-list button { border: 0; padding: 8px 0 0; min-height: 36px; background: transparent; font: 12px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .reference-home .world-featured-list .world-case-entry { display: inline-flex; align-items: center; gap: 5px; padding-top: 8px; min-height: 36px; font: 12px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .reference-home .world-current-project { padding: 0 0 16px; }
 .reference-home .world-return-featured { border: 0; padding: 4px 0 18px; background: transparent; color: var(--muted); font: 13px var(--sans); text-decoration: underline; cursor: pointer; }
 .reference-home .world-context { font-size: 12px; color: var(--muted); margin-top: 8px; }
-.reference-home .world-current-project h3 { font: 400 clamp(28px, 3vw, 40px)/1.1 var(--editorial-serif), Georgia, serif; margin: 10px 0 18px; }
+.reference-home .world-current-project h3 { font: 500 clamp(28px, 3vw, 40px)/1.1 var(--display-serif), Georgia, serif; margin: 10px 0 18px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .world-current-project > p:not(.world-context) { font-size: 14px; line-height: 1.7; color: var(--muted); }
 .reference-home .world-technologies { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 22px 0; padding: 0; list-style: none; font-size: 13px; }
 .reference-home .world-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
@@ -202,10 +202,10 @@
 .reference-home .work-history { --chapter-band: var(--chapter-sage); --chapter-band-bottom: -28px; }
 .reference-home .footer { --chapter-band: var(--chapter-sage); }
 .reference-home .work-subheading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 22px; }
-.reference-home .work-subheading h3, .reference-home .life-subheading h3 { font: 400 clamp(38px, 4vw, 55px)/1.1 var(--editorial-serif), Georgia, serif; }
+.reference-home .work-subheading h3, .reference-home .life-subheading h3 { font: 500 clamp(38px, 4vw, 55px)/1.1 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .work-subheading > p { font-size: 13px; color: var(--muted); }
 .reference-home .work-skills { border: 0; border-top: 1px solid var(--line); margin-top: 28px; padding-top: 28px; }
-.reference-home .work-skills > h3 { font: 400 30px var(--editorial-serif), Georgia, serif; }
+.reference-home .work-skills > h3 { font: 500 30px var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .work-skills .skills-overview { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'web spatial ai' 'backend backend ai'; gap: 26px 32px; margin-top: 24px; padding: 18px 12px 28px; }
 .reference-home .work-skills .skills-overview::before { content: ''; position: absolute; z-index: -1; width: 88%; height: 78%; top: 12%; left: 4%; border: 1px dashed #bdcbb9; border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
 .reference-home .work-skills .skills-overview::after { content: ''; position: absolute; z-index: -1; width: 66%; height: 70%; right: 5%; top: 14%; border: 1px solid #d7c5cb; border-radius: 50%; transform: rotate(14deg); pointer-events: none; }
@@ -221,10 +221,10 @@
 .reference-home .work-skills .skills-group li::after { content: none; }
 .reference-home .work-skills .skills-group li:nth-child(3n) { transform: rotate(4deg); border-radius: 5px; background: #eee1e5; border-color: #d9bfc9; }
 .reference-home .work-skills .skills-group li:nth-child(4n) { transform: rotate(-4deg); }
-.reference-home .work-skills .skills-group li:first-child { font: 400 clamp(36px, 3.4vw, 48px)/1 var(--editorial-serif), Georgia, serif; padding: 9px 17px; }
+.reference-home .work-skills .skills-group li:first-child { font: 500 clamp(36px, 3.4vw, 48px)/1 var(--display-serif), Georgia, serif; padding: 9px 17px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .work-skills .skills-group:nth-child(1) li:first-child { font-size: clamp(44px, 4vw, 58px); background: var(--primary); color: #f7f8f1; transform: rotate(-4deg); }
 .reference-home .work-skills .skills-group:nth-child(1) li:nth-child(2) { font-size: 20px; transform: rotate(3deg); }
-.reference-home .work-skills .skills-group:nth-child(1) li:nth-child(4), .reference-home .work-skills .skills-group:nth-child(1) li:nth-child(5) { font: 400 31px/1.1 var(--editorial-serif), Georgia, serif; border: 0; background: transparent; }
+.reference-home .work-skills .skills-group:nth-child(1) li:nth-child(4), .reference-home .work-skills .skills-group:nth-child(1) li:nth-child(5) { font: 500 31px/1.1 var(--display-serif), Georgia, serif; border: 0; background: transparent; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .work-skills .skills-group:nth-child(2) ul { display: grid; grid-template-columns: max-content max-content; gap: 8px 18px; width: fit-content; }
 .reference-home .work-skills .skills-group:nth-child(2) li:first-child { grid-row: 1 / 4; border-radius: 46% 54% 49% 51%; border-color: var(--primary); transform: rotate(3deg); }
 .reference-home .work-skills .skills-group:nth-child(2) li:not(:first-child) { justify-self: start; }
@@ -243,7 +243,7 @@
 .reference-home .life-introduction-copy > p + p:not(.life-lead) { margin-top: 16px; }
 .reference-home .life-background { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding-top: 20px; border-top: 1px solid #c3cec1; }
 .reference-home .life-education { margin-top: 0; }
-.reference-home .life-education h3, .reference-home .life-languages h3 { font: 400 24px var(--editorial-serif), Georgia, serif; margin-bottom: 9px; }
+.reference-home .life-education h3, .reference-home .life-languages h3 { font: 500 24px var(--display-serif), Georgia, serif; margin-bottom: 9px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .life-education p, .reference-home .life-education summary { font-size: 13px; line-height: 1.7; color: var(--muted); }
 .reference-home .life-education summary { cursor: pointer; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .reference-home .life-education details p { margin-top: 8px; }
@@ -284,7 +284,7 @@
 .reference-home .life-cities .career-map-column { min-width: 0; }
 .reference-home .life-cities .career-map-canvas { height: clamp(300px, 40svh, 400px); }
 .reference-home .life-cities .career-selected { padding: 0; max-width: none; }
-.reference-home .life-cities .place-story > h3 { font: 400 clamp(30px, 3vw, 40px)/1.15 var(--editorial-serif), Georgia, serif; margin: 10px 0 18px; }
+.reference-home .life-cities .place-story > h3 { font: 500 clamp(30px, 3vw, 40px)/1.15 var(--display-serif), Georgia, serif; margin: 10px 0 18px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .life-cities #place-story-chapter { display: flow-root; }
 .reference-home .life-cities .place-life-description { margin-top: 0; font-size: 15px; line-height: 1.7; }
 .reference-home .life-cities .place-memory-chapter { margin-top: 18px; }
@@ -297,7 +297,7 @@
 .reference-home .life-cities .map-toolbar { background: transparent; }
 .reference-home .life-outside-work { --life-photo-width: clamp(176px, calc((100svh - 410px) * .75), 320px); --life-photo-shift: clamp(36px, 8.5svh, 80px); min-width: 0; padding: 36px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-photo-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
-.reference-home .life-photo-heading h3 { font: 400 clamp(36px, 4vw, 54px)/1.1 var(--editorial-serif), Georgia, serif; }
+.reference-home .life-photo-heading h3 { font: 500 clamp(36px, 4vw, 54px)/1.1 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .life-photo-heading p { margin-top: 12px; font-size: 15px; line-height: 1.7; color: var(--muted); }
 .reference-home .life-photo-controls { display: flex; flex-shrink: 0; gap: 8px; }
 .reference-home .life-photo-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--primary); border-radius: 6px; color: var(--primary); background: transparent; cursor: pointer; }
@@ -319,7 +319,7 @@
 .reference-home .life-interest-photo .personal-photo-trigger img { height: 100%; }
 .reference-home .life-tanzania { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: 32px 0; border-top: 1px solid #b4c4b3; }
 .reference-home .life-tanzania .outside-work-story { border: 0; padding: 0; }
-.reference-home .life-tanzania .outside-work-story h3 { max-width: none; margin: 10px 0 18px; font: 400 clamp(34px, 3.6vw, 48px)/1.15 var(--editorial-serif), Georgia, serif; letter-spacing: -.025em; }
+.reference-home .life-tanzania .outside-work-story h3 { max-width: none; margin: 10px 0 18px; font: 500 clamp(34px, 3.6vw, 48px)/1.15 var(--display-serif), Georgia, serif; letter-spacing: -.015em; font-variation-settings: "opsz" 36; }
 .reference-home .life-tanzania .outside-work-story > p:not(.eyebrow) { max-width: none; font-size: 15px; line-height: 1.65; margin-top: 12px; }
 .reference-home .life-tanzania .outside-work-photos { gap: 16px; align-items: start; }
 .reference-home .life-tanzania .outside-work-photo { width: 100%; max-width: 260px; }

@@ -20,8 +20,11 @@
 .menuNavigation :global(.nav-sections a[aria-current='location']) { background: #315a42; color: #fff; }
 .menuNavigation :global(.nav-sections a)::after { display: none; }
 .menuNavigation :global(.nav-full-label) { display: inline; }.menuNavigation :global(.nav-short-label) { display: none; }
-.profiles { display: flex; justify-content: flex-end; gap: 24px; padding: 12px 14px 0 26px; margin-top: 10px; border-top: 1px solid #cdd7c7; }
-.profiles a { min-height: 36px; display: inline-flex; align-items: center; font-size: 12px; color: #526158; text-decoration: underline; text-underline-offset: 4px; }
+.profiles { display: flex; align-items: center; gap: 18px; padding: 0 16px; border: 1px solid #f8faf2b3; border-radius: 28px; background: #f3f5efed; }
+.profiles a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; font: 500 13px/1.4 var(--sans); color: #294733; white-space: nowrap; }
+.profiles a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.profiles a:focus-visible { outline: 2px solid #315a42; outline-offset: 3px; border-radius: 4px; }
+.profiles svg { display: none; width: 19px; height: 19px; }
 .header .sideNavigation { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); width: 44px; display: block; }
 .sideNavigation :global(.nav-sections) { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; }
 .sideNavigation :global(.nav-sections a) { position: relative; display: grid; place-items: center; width: 44px; min-height: 36px; padding: 0; border: 0; background: transparent; }
@@ -32,5 +35,15 @@
 .sideNavigation :global(.nav-short-label) { display: none; }
 .sideNavigation :global(a:hover .nav-full-label), .sideNavigation :global(a:focus-visible .nav-full-label) { opacity: 1; visibility: visible; }
 @media (max-width: 800px) { :global(.reference-home) .header:global(.site-header) { height: 64px; padding: 10px 18px; }.header .sideNavigation { display: none; }.tools { gap: 8px; } }
-@media (max-height: 540px) { .panel { width: 300px; border-radius: 24px; padding: 12px; }.menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }.menuNavigation :global(.nav-sections a:nth-child(n)) { margin: 0; padding-inline: 12px; }.profiles { margin-top: 6px; padding-top: 6px; } }
+@media (max-width: 650px) {
+  :global(.reference-home) .header:global(.site-header) { padding-inline: 12px; gap: 8px; }
+  .tools { gap: 6px; }
+  .profiles { gap: 0; padding: 0; }
+  .profiles a { width: 44px; min-height: 42px; }
+  .profiles svg { display: block; }
+  .profiles a span { display: none; }
+  .header .tools :global(.language-switcher button) { min-width: 30px; padding-inline: 4px; font-size: 11px; }
+}
+@media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; }.header a.brand { width: 40px; } }
+@media (max-height: 540px) { .panel { width: 300px; border-radius: 24px; padding: 12px; }.menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }.menuNavigation :global(.nav-sections a:nth-child(n)) { margin: 0; padding-inline: 12px; } }
 @media (prefers-reduced-motion: reduce) { .trigger svg, .panel, .menuNavigation :global(.nav-sections a) { transition: none; } }

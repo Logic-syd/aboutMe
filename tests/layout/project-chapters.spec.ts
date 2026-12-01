@@ -259,6 +259,11 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
     if (await trigger.getAttribute('aria-expanded') === 'false') { await trigger.focus(); await page.keyboard.press('Enter'); }
   };
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  const header = page.locator('header.site-header');
+  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
+  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/Logic-syd');
   await openMenu();
   const top = page.getByRole('navigation', { name: 'Main navigation', exact: true, includeHidden: true });
   const sidebar = page.locator('.floating-sections');
@@ -266,8 +271,6 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
   expect(await top.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(expected);
   for (const label of await top.locator('.nav-full-label').all()) await expect(label).toBeVisible();
   for (const name of expected) await expect(top.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.locator('#home-section-menu').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
-  await expect(page.locator('#home-section-menu').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
   if (page.viewportSize()!.width > 800) {
     await expect(sidebar).toBeVisible();
     const sideBounds = await sidebar.boundingBox();

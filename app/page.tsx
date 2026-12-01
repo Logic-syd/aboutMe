@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mrs_Saint_Delafield, Instrument_Sans, Instrument_Serif } from 'next/font/google';
+import { Mrs_Saint_Delafield, Instrument_Sans } from 'next/font/google';
 import './reference-home.css';
 import { displayImage } from '@/lib/image-assets';
+import { displaySerif } from '@/lib/display-font';
 import { HomeProjectTown } from '@/components/home-project-town';
 import { ProjectLinks } from '@/components/project-links';
 import { projects } from '@/lib/projects';
@@ -13,7 +14,6 @@ import { Contact, Footer, Header } from '@/components/site';
 import { PortfolioLanguageProvider, Text } from '@/components/portfolio-language';
 import { PortraitCover } from '@/components/portrait-cover';
 
-const editorialSerif = Instrument_Serif({ weight: '400', subsets: ['latin'], variable: '--editorial-serif', display: 'swap' });
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
 const handwritten = Mrs_Saint_Delafield({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
 
@@ -40,7 +40,7 @@ const profileSchema = {
 };
 
 export default function Home() {
-  return <PortfolioLanguageProvider><div id="top" className={`pixel-portfolio reference-home ${editorialSerif.variable} ${editorialSans.variable} ${handwritten.variable}`}>
+  return <PortfolioLanguageProvider><div id="top" className={`pixel-portfolio reference-home ${displaySerif.variable} ${editorialSans.variable} ${handwritten.variable}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema).replace(/</g, '\\u003c') }} />
     <Header sidebar />
     <main id="main">
