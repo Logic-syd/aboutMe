@@ -6,14 +6,14 @@ import { useState } from 'react';
 import type { Project, ProjectScreenshot } from '@/lib/projects';
 import { CaseChapter } from '@/components/case-chapter';
 
-export function ProjectGallery({ project }: { project: Project }) {
+export function ProjectGallery({ project, prefix = '' }: { project: Project; prefix?: string }) {
   const [selected, setSelected] = useState(0);
   if (!project.screenshots?.length) return null;
-  if (project.screenshotLayout === 'portrait-grid') return <PortraitGallery screens={project.screenshots} />;
+  if (project.screenshotLayout === 'portrait-grid') return <PortraitGallery id={`${prefix}product-screens`} screens={project.screenshots} />;
   const active = Math.min(selected, project.screenshots.length - 1);
   const screen = project.screenshots[active];
   return <>
-  <CaseChapter id="product-screens" title={project.mobileScreenshots?.length ? 'Desktop screenshots' : 'Product screenshots'} description="Open an image to view it at full size." layout="media">
+  <CaseChapter id={`${prefix}product-screens`} title={project.mobileScreenshots?.length ? 'Desktop screenshots' : 'Product screenshots'} description="Open an image to view it at full size." layout="media">
     <div className={`case-gallery ${screen.width > screen.height ? 'is-landscape' : ''} ${project.mobileScreenshots?.length ? 'has-mobile-showcase' : ''}`}>
       {project.screenshots.length > 1 && <div className="case-media-tabs" role="group" aria-label="Choose a product screenshot">{project.screenshots.map((item, index) => <button key={item.src} type="button" aria-pressed={active === index} onClick={() => setSelected(index)}>{item.label ?? `Screen ${String(index + 1).padStart(2, '0')}`}</button>)}</div>}
       <figure className="case-gallery-view">
@@ -23,7 +23,7 @@ export function ProjectGallery({ project }: { project: Project }) {
       {project.screenshotCredit && <a className="case-media-credit" href={project.screenshotCredit.href} target="_blank" rel="noopener noreferrer">{project.screenshotCredit.label} ↗</a>}
     </div>
   </CaseChapter>
-  {!!project.mobileScreenshots?.length && <MobileGallery screens={project.mobileScreenshots} description={project.mobileDescription} highlights={project.mobileHighlights} />}
+  {!!project.mobileScreenshots?.length && <MobileGallery id={`${prefix}mobile-screens`} screens={project.mobileScreenshots} description={project.mobileDescription} highlights={project.mobileHighlights} />}
   </>;
 }
 

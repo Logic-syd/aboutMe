@@ -85,7 +85,7 @@ test('shared selections survive reload and browser history, and only one reader 
 test('existing interactive demos run inside the reader and preserve real launch states', async ({ page }) => {
   await page.goto('/projects#low-code-platform');
   const reader = page.locator('#reader-low-code-platform');
-  await reader.getByRole('tab', { name: 'Interactive demo' }).click();
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Build your own app/ }).click();
   await expect(reader.locator('[data-case-demo]')).toBeVisible();
   await reader.getByRole('button', { name: 'Ocean theme', exact: true }).click();
   await expect(reader.getByRole('button', { name: 'Ocean theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -107,7 +107,7 @@ test('inline commercial demos keep bounded frames and the API response remains u
     const reader = page.locator(`#reader-${slug}`);
     if (slug === 'renewable-energy-api') await reader.getByRole('link', { name: /Try API debugging/ }).click();
     else if (slug === 'sports-education') await reader.getByRole('link', { name: /Play the demo/ }).click();
-    else await reader.getByRole('tab', { name: 'Interactive demo', exact: true }).click();
+    else await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Interactive demo/ }).click();
     const demo = reader.locator('[data-case-demo]');
     await expect(demo).toBeVisible();
     if (slug === 'renewable-energy-api') {

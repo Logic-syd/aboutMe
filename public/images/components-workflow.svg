@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <g stroke="#9a8db6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M202 169v-39h-47m47 39 44-50m-44 50 51 9m-51-9v50h-38m38-50 47 61" stroke="#beb0cf" stroke-dasharray="3 5"/>
+    <rect x="68" y="82" width="92" height="64" rx="7" fill="#faf8ff"/><path d="M69 98h90" stroke="#d7cde3"/><rect x="78" y="107" width="17" height="28" rx="2" fill="#d5c6e5" stroke="none"/><path d="M104 112h43m-43 10h33m-33 10h38" stroke="#d9d0e6" stroke-width="3"/>
+    <rect x="250" y="72" width="92" height="64" rx="7" fill="#faf8ff"/><path d="M251 88h90" stroke="#d7cde3"/><path d="M263 124v-13m14 13v-24m14 24v-17m14 17v-30" stroke="#b7a4cd" stroke-width="7"/>
+    <rect x="265" y="156" width="92" height="64" rx="7" fill="#faf8ff"/><path d="M266 172h90" stroke="#d7cde3"/><path d="M276 183h69m-69 11h69m-69 11h69m-48-25v29m23-29v29" stroke="#c6b6d8" stroke-width="2"/>
+    <rect x="73" y="218" width="92" height="64" rx="7" fill="#faf8ff"/><path d="M74 234h90" stroke="#d7cde3"/><rect x="83" y="244" width="72" height="12" rx="3" fill="#ded2eb" stroke="none"/><rect x="83" y="263" width="34" height="10" rx="4" fill="#b5a2c9" stroke="none"/>
+    <rect x="244" y="238" width="92" height="44" rx="7" fill="#faf8ff"/><circle cx="261" cy="254" r="5" fill="#d8c9e6" stroke="none"/><path d="M273 254h49m-66 16h66" stroke="#d5c8e3" stroke-width="3"/>
+    <rect x="161" y="138" width="81" height="66" rx="9" fill="#c4b1d9"/><rect x="174" y="150" width="20" height="17" rx="3" fill="#f7f3ff" stroke="none"/><rect x="204" y="150" width="25" height="17" rx="8" fill="#e8dbe5" stroke="none"/><path d="M175 178h53m-53 10h33" stroke="#f7f3ff" stroke-width="5"/>
+    <path d="M375 176h33m-7-6 7 6-7 6" stroke="#b3a5c8"/>
+    <path d="M513 102a83 83 0 0 1 77 30m-11-4 11 4 1-12m29 54a83 83 0 0 1-37 74m4-11-4 11 12-1m-57 13a83 83 0 0 1-76-33m11 5-11-5-1 12m-21-66a83 83 0 0 1 39-66m-5 12 5-12-12 1" stroke="#9d8bbd" stroke-width="2.5"/>
+    <g fill="#faf8ff"><circle cx="532" cy="100" r="24"/><circle cx="618" cy="181" r="24"/><circle cx="532" cy="265" r="24"/><circle cx="449" cy="181" r="24"/></g>
+    <path d="M524 89h16v23h-16zm4-3h8v6h-8m-1 8h9m-9 5h6"/>
+    <circle cx="618" cy="174" r="5"/><path d="M609 192v-5q9-10 18 0v5m-6-14 3 3 6-7"/>
+    <path d="m521 266 7 7 15-17" stroke-width="3"/>
+    <path d="M439 172h20v18h-20zm5 6h11m-11 5h7m-12-10v18"/>
+  </g>
+  <g fill="#6c5a85" font-family="Arial,sans-serif" text-anchor="middle"><text x="532" y="177" font-size="18">Work-order</text><text x="532" y="200" font-size="18">cycle</text><text x="204" y="321" font-size="21">Shared UI · Many business modules</text><text x="538" y="321" font-size="21">Closed-loop workflows</text></g>
+</svg>

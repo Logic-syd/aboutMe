@@ -81,6 +81,8 @@
 .cover-renewable-energy-api.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f3f8fc, #dce5f4); }
 .cover-low-code-platform.has-illustration { background: radial-gradient(ellipse at 38% 45%, #fcf6f5, #e9dff1); }
 .project-workflow-preview { position: absolute; inset: 0; }
+.cover-running-mini-program.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f5faf7, #deebe8); }
+.cover-smart-city-dashboards.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f3f6fc, #e0e6f2); }
 .project-workflow-preview img { filter: none; }
 .project-workflow-caption { position: absolute; top: 12px; right: 14px; font-size: 10px; color: #776a91; }
 .project-status { position: absolute; left: 10px; right: auto; bottom: 8px; max-width: calc(100% - 20px); font-size: 10px; padding: 5px 10px; border-radius: 12px; color: #41405c; background: #fbfaffed; border: 1px solid #fff; }
@@ -143,26 +145,26 @@
 .reader-demo { min-width: 0; }.reader-demo > * { max-width: 100%; }
 @media (min-width: 801px) { .reader-demo { height: min(660px, calc(100svh - 135px)); min-height: 0; } }
 @media (min-width: 801px) { .reader-demo [data-api-actions] { position: sticky; bottom: 0; z-index: 1; padding-top: 10px; background: var(--surface); } }
-:is(.api-project-reader, .sports-project-reader) .case-intro-screen { padding: 0 0 26px; }
+:is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-intro-screen { padding: 0 0 26px; }
 .api-reader-ownership { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.8fr); gap: 24px; align-items: start; }
 .api-reader-ownership h3 { font: 500 16px/1.5 var(--sans); }
 .api-reader-ownership p { max-width: 76ch; font-size: 14px; line-height: 1.65; color: var(--muted); }
 .api-project-reader [data-case-overview] { margin-top: 20px; padding-block: 16px; }
-:is(.api-reader-contents, .sports-reader-contents) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-:is(.api-reader-contents, .sports-reader-contents) a { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 10px 16px; border: 1px solid #d5cbe6; border-radius: 24px; font-size: 13px; color: #584875; }
-:is(.api-reader-contents, .sports-reader-contents) a:first-child { color: #fff; background: linear-gradient(135deg, #7971b5, #534779); border-color: transparent; }
-:is(.api-reader-contents, .sports-reader-contents) a:hover { box-shadow: 0 4px 16px #54477a1c; }
-:is(.api-project-reader, .sports-project-reader) .case-screen { padding: 28px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
-:is(.api-project-reader, .sports-project-reader) .case-screen-heading { margin-bottom: 20px; }
-:is(.api-project-reader, .sports-project-reader) .case-screen-heading h2 { font-size: clamp(22px, 2.4vw, 30px); }
+:is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+:is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) a { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 10px 16px; border: 1px solid #d5cbe6; border-radius: 24px; font-size: 13px; color: #584875; }
+:is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) a:first-child { color: #fff; background: linear-gradient(135deg, #7971b5, #534779); border-color: transparent; }
+:is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) a:hover { box-shadow: 0 4px 16px #54477a1c; }
+:is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen { padding: 28px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+:is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen-heading { margin-bottom: 20px; }
+:is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen-heading h2 { font-size: clamp(22px, 2.4vw, 30px); }
 .api-reader-contributions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 30px; margin: 0; padding: 0; list-style: none; }
 .api-reader-contributions li { padding-left: 16px; border-left: 2px solid #b1a2ce; font-size: 14px; line-height: 1.7; color: var(--muted); }
 .api-reader-engineering { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
 .api-reader-engineering article { min-width: 0; padding-top: 16px; border-top: 1px solid #d8cde7; }
 .api-reader-engineering h3 { font: 500 18px/1.4 var(--sans); margin: 0 0 10px; }
 .api-reader-engineering p { font-size: 14px; line-height: 1.75; color: var(--muted); }
-:is(.api-reader-ending, .sports-reader-ending) { justify-content: space-between; align-items: center; margin-bottom: 0; }
-:is(.api-reader-ending, .sports-reader-ending) button { min-height: 44px; background: transparent; border: 1px solid #c9bbdc; border-radius: 24px; padding: 10px 18px; font-size: 13px; color: #584875; }
+:is(.api-reader-ending, .sports-reader-ending, .work-reader-ending) { justify-content: space-between; align-items: center; margin-bottom: 0; }
+:is(.api-reader-ending, .sports-reader-ending, .work-reader-ending) button { min-height: 44px; background: transparent; border: 1px solid #c9bbdc; border-radius: 24px; padding: 10px 18px; font-size: 13px; color: #584875; }
 .sports-reader-intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; margin-top: 24px; }
 .sports-reader-intro h3 { font: 500 18px/1.35 var(--sans); margin: 0 0 10px; }
 .sports-reader-intro p { font-size: 14px; line-height: 1.7; color: var(--muted); }
@@ -172,17 +174,17 @@
 .sports-reader-contributions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; list-style: none; padding: 0; margin: 0; }
 .sports-reader-contributions li { font-size: 14px; line-height: 1.7; color: var(--muted); padding-left: 16px; border-left: 2px solid #b1a2ce; }
 @media (min-width: 801px) {
-  :is(.api-project-reader, .sports-project-reader) .case-screen[data-case-layout=demo] { height: min(780px, calc(100svh - 24px)); display: flex; flex-direction: column; }
-  :is(.api-project-reader, .sports-project-reader) .case-screen[data-case-layout=demo] .case-screen-body { display: flex; flex: 1; min-height: 0; }
-  :is(.api-project-reader, .sports-project-reader) .reader-demo { width: 100%; height: 100%; }
+  :is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen[data-case-layout=demo] { height: min(780px, calc(100svh - 24px)); display: flex; flex-direction: column; }
+  :is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen[data-case-layout=demo] .case-screen-body { display: flex; flex: 1; min-height: 0; }
+  :is(.api-project-reader, .sports-project-reader, .work-project-reader) .reader-demo { width: 100%; height: 100%; }
   .sports-project-reader .case-screen[data-case-layout=demo] { height: min(900px, calc(100svh - 24px)); }
 }
 @media (max-width: 800px) {
   .api-reader-ownership, .api-reader-contributions, .api-reader-engineering { grid-template-columns: 1fr; gap: 16px; }
   .api-reader-ownership { gap: 6px; }
-  :is(.api-reader-contents, .sports-reader-contents) { gap: 8px; }
-  :is(.api-reader-contents, .sports-reader-contents) a { gap: 12px; font-size: 12px; padding-inline: 12px; }
-  :is(.api-project-reader, .sports-project-reader) .case-screen { padding: 24px 0; }
+  :is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) { gap: 8px; }
+  :is(.api-reader-contents, .sports-reader-contents, .work-reader-contents) a { gap: 12px; font-size: 12px; padding-inline: 12px; }
+  :is(.api-project-reader, .sports-project-reader, .work-project-reader) .case-screen { padding: 24px 0; }
   .sports-reader-intro, .sports-reader-contributions { grid-template-columns: 1fr; gap: 20px; }
 }
 .universe-connect { display: flex; align-items: center; gap: 26px; padding: 66px 0; border-bottom: 1px solid #b8abc5; margin-top: 20px; }
@@ -229,3 +231,14 @@
   .universe-footer { font-size: 11px; gap: 10px; }.universe-footer > span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .universe-project-card { transition: none; } }
+
+.work-reader-facts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin: 20px 0; }
+.work-reader-facts h3 { font: 500 13px/1.5 var(--sans); margin: 0 0 6px; }
+.work-reader-facts p { font-size: 14px; line-height: 1.6; color: var(--muted); }
+.work-reader-contents { margin-top: 24px; }
+.work-project-reader .case-lead { font-size: 16px; line-height: 1.75; }
+.work-project-reader .case-responsibilities { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.work-project-reader .case-responsibilities li { font-size: 14px; line-height: 1.7; }
+@media (max-width: 800px) {
+  .work-reader-facts, .work-project-reader .case-responsibilities { grid-template-columns: 1fr; }
+}

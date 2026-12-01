@@ -9,6 +9,7 @@ import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
 import { ApiProjectReader } from '@/components/api-project-reader';
 import { SportsProjectReader } from '@/components/sports-project-reader';
+import { WorkProjectReader } from '@/components/work-project-reader';
 import { SolarCaseFacts, SolarFeaturesChapter, SolarMigrationChapter, SolarProductChapter } from '@/components/isolarcloud-case-content';
 import { DataAccessChapter } from '@/components/data-access-chapter';
 import { RunningShowcase } from '@/components/running-showcase';
@@ -27,6 +28,7 @@ type ReaderProps = { project: Project; onClose: () => void };
 export function ProjectReader(props: ReaderProps) {
   if (props.project.slug === 'renewable-energy-api') return <ApiProjectReader {...props} />;
   if (props.project.slug === 'sports-education') return <SportsProjectReader {...props} />;
+  if (props.project.kind === 'commercial') return <WorkProjectReader {...props} />;
   return <TabbedProjectReader {...props} />;
 }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { projects } from '../../lib/projects';
 
 async function chapterText(chapter: Locator) {
   return (await chapter.textContent())!.replace(/\s+/g, ' ').trim();
@@ -9,6 +10,33 @@ async function completeChapter(page: Page, chapter: Locator) {
   expect(size).not.toBeNull();
   if (page.viewportSize()!.width > 800) expect(size!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education'].includes(item.slug))) {
+  test(`${project.slug} retains the original work case in the collection`, async ({ page }) => {
+    await page.goto(`/projects/${project.slug}`);
+    const originals = await page.locator('[data-case-screen="chapter"]').evaluateAll(chapters => chapters.map(chapter => ({ id: chapter.id, text: chapter.textContent!.replace(/\s+/g, ' ').trim() })));
+    await page.goto(`/projects#${project.slug}`);
+    const reader = page.locator(`#reader-${project.slug}`);
+    await expect(reader).toBeVisible();
+    await expect(reader.getByRole('tablist', { name: 'Project details', exact: true })).toHaveCount(0);
+    for (const text of [project.description, project.role, ...project.tags]) await expect(reader).toContainText(text);
+    for (const original of originals) {
+      const chapter = reader.locator(`#reader-${project.slug}-${original.id}`);
+      await expect(chapter).toHaveText(original.text);
+      await completeChapter(page, chapter);
+      for (const topic of await chapter.locator('.case-note-tabs button').all()) {
+        await topic.click();
+        await expect(chapter.locator('.case-note-panel[aria-hidden="false"]')).toBeVisible();
+        await completeChapter(page, chapter);
+      }
+    }
+    await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Technical approach/ }).click();
+    await expect(reader.locator(`#reader-${project.slug}-approach`)).toBeFocused();
+    await expect(page).toHaveURL(`/projects#${project.slug}`);
+    await reader.locator('.reader-close').click();
+    await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
+  });
 }
 
 test('the inline API case opens the complete case without hiding chapters behind tabs', async ({ page }) => {
@@ -55,7 +83,7 @@ test('the inline API case opens the complete case without hiding chapters behind
 test('inline solar and sports cases retain their complete original chapters and alternate topics', async ({ page }) => {
   for (const { slug, chapters } of [
     { slug: 'isolarcloud', chapters: [
-      ['Screenshots', 'product'], ['Plants & devices', 'features'], ['Engineering notes', 'migration'], ['Interactive demo', 'data-access'],
+      ['Product screens', 'product'], ['Plants & devices', 'features'], ['China-to-Europe migration', 'migration'], ['Interactive demo', 'data-access'],
     ] },
     { slug: 'sports-education', chapters: [
       ['Follow the data', 'sports-pipeline'], ['From 2 to 8 cameras', 'sports-scaling'], ['Explore the migration', 'sports-migration'],
@@ -73,10 +101,9 @@ test('inline solar and sports cases retain their complete original chapters and 
       for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
     }
     for (const [tab, id] of chapters) {
-      if (slug === 'sports-education') await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: new RegExp(tab) }).click();
-      else await reader.getByRole('tablist', { name: 'Project details', exact: true }).getByRole('tab', { name: tab, exact: true }).click();
+      await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: new RegExp(tab) }).click();
       if (id === 'data-access') await reader.getByRole('button', { name: 'The workflow', exact: true }).click();
-      const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator('[data-case-screen]');
+      const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator(`#reader-${slug}-${id}`);
       await expect(chapter).toHaveText(original.get(tab)!);
       await expect(page).toHaveURL(`/projects#${slug}`);
       await completeChapter(page, chapter);
@@ -94,12 +121,12 @@ test('inline solar and sports cases retain their complete original chapters and 
 test('inline galleries preserve running context, mobile explanations and the three phone captures', async ({ page }) => {
   await page.goto('/projects#running-mini-program');
   let reader = page.locator('#reader-running-mini-program');
-  await reader.getByRole('tab', { name: 'Screenshots', exact: true }).click();
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /The running interface/ }).click();
   await expect(reader.getByRole('link', { name: 'Visit Danzhu’s official website' })).toBeVisible();
   await reader.getByRole('tab', { name: 'Sharing notes', exact: true }).click();
-  await expect(reader.locator('.case-note-panel[aria-hidden="false"]')).toContainText('Personal identifiers and location details are redacted');
+  await expect(reader.getByRole('tabpanel', { name: 'Sharing notes', exact: true })).toContainText('Personal identifiers and location details are redacted');
   await expect(reader.locator('.case-running-figure a')).toHaveAttribute('href', '/images/danzhu-running-redacted.png');
-  await completeChapter(page, reader.locator('[data-case-screen]'));
+  await completeChapter(page, reader.locator('#reader-running-mini-program-running-product'));
 
   for (const slug of ['wordweave', 'pfand-pause']) {
     await page.locator(`#open-${slug}`).click();

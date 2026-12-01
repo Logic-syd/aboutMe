@@ -4,6 +4,26 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 type WorkflowIllustration = { src: string; alt: string };
 
 export const projectWorkflowIllustrations: Record<string, WorkflowIllustration> = {
+  'running-mini-program': {
+    src: '/images/student-sports-flow.svg',
+    alt: 'On the left, a student follows camera exercises on a phone. On the right, a runner records a route on a phone.',
+  },
+  'medical-curriculum': {
+    src: '/images/curriculum-screen.svg',
+    alt: 'A large demonstration screen shows a three-dimensional sphere connecting courses and knowledge points.',
+  },
+  'operations-monitoring': {
+    src: '/images/components-workflow.svg',
+    alt: 'Shared UI components connect many business modules in a large enterprise system, alongside a circular work-order workflow.',
+  },
+  'ronghe-pay': {
+    src: '/images/ronghe-pay-network.svg',
+    alt: 'Ronghe Pay sits between more than ten insurers and dozens of banks, connecting collections and payouts.',
+  },
+  'smart-city-dashboards': {
+    src: '/images/smart-city-screen.svg',
+    alt: 'Operators work in front of a large smart-city display showing a regional map, route tracking and dashboard charts.',
+  },
   'renewable-energy-api': {
     src: '/images/api-platform-flow.svg',
     alt: 'Home solar and storage devices connect to the API platform, which developers and applications call to access device data.',

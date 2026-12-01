@@ -163,7 +163,7 @@ export const projects: Project[] = [
     description: "Rebuilt the frontend of a PHP-based insurance payments product in Vue 2 in 2018, then supported new insurance-company and bank integrations as the platform grew.",
     caseHeadings: {"problem": "Insurer configuration and bank APIs", "approach": "Response fields and duplicate submissions"},
     tags: ['Vue 2', 'Multi-bank integration', 'Payment safety', 'Rendering performance', 'Reconciliation'], role: 'Frontend development · Rebuild & ongoing integrations',
-    problem: "Insurers used the platform for premium collections, claim payouts and reconciliation. Each new institution brought its own configuration and bank API contract. Larger datasets and real-time payments added requirements for responsive rendering and protection against repeated submissions.",
+    problem: "Ronghe Pay connected more than ten insurance companies with dozens of banks for premium collections, claim payouts and reconciliation. Each new institution brought its own configuration and bank API contract. Larger datasets and real-time payments added requirements for responsive rendering and protection against repeated submissions.",
     responsibilities: [
       "Built the Vue 2 frontend from the ground up during the product upgrade.",
       "Integrated institution-specific configuration and adapted bank response fields for the payment interfaces.",

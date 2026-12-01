@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <defs>
+    <radialGradient id="sphere" cx=".3" cy=".24" r=".78"><stop stop-color="#f4f4ff"/><stop offset=".48" stop-color="#b9bbdd"/><stop offset="1" stop-color="#7e80ac"/></radialGradient>
+    <radialGradient id="course" cx=".3" cy=".2" r=".8"><stop stop-color="#fff5f5"/><stop offset="1" stop-color="#c09eaf"/></radialGradient>
+  </defs>
+  <ellipse cx="360" cy="288" rx="187" ry="10" fill="#a8a4c4" fill-opacity=".18"/>
+  <path d="M333 253v23l-35 7h124l-35-7v-23" fill="#c3bed8" stroke="#9a93b4" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="43" y="57" width="634" height="204" rx="13" fill="#a7a0bd" fill-opacity=".25" transform="translate(4 5)"/>
+  <rect x="43" y="57" width="634" height="204" rx="13" fill="#736c91" stroke="#635d80" stroke-width="2"/>
+  <rect x="53" y="67" width="614" height="181" rx="6" fill="#f1f0fa"/>
+  <path d="M53 88h614" stroke="#dfdcec"/>
+  <circle cx="64" cy="78" r="2" fill="#b6a2c6"/><path d="M74 78h76" stroke="#cdc5dd" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#ada7c8" stroke-width="1.4"><path d="m200 145 121-20m-93 73 86-27m-112-26 26 53m-28-53 20 86m0 0 94-60m96-41 96 1m-92 46 92-46m-92 46 107 34m-107-34 72 46m20-92 15 80m-15-80-35 91m-76-92 88-26"/><ellipse cx="360" cy="161" rx="139" ry="49" transform="rotate(-20 360 161)" stroke="#d7d1e5"/><ellipse cx="360" cy="161" rx="118" ry="70" transform="rotate(20 360 161)" stroke="#d7d1e5"/></g>
+  <ellipse cx="361" cy="232" rx="61" ry="7" fill="#9d97bd" fill-opacity=".15"/>
+  <circle cx="359" cy="161" r="59" fill="url(#sphere)"/>
+  <g stroke="#f5f4ff" stroke-opacity=".65" stroke-width="1"><ellipse cx="359" cy="161" rx="24" ry="59" transform="rotate(-24 359 161)"/><ellipse cx="359" cy="161" rx="59" ry="21" transform="rotate(-24 359 161)"/><path d="M308 133q53-27 94 0m-83 70q48 17 92-27"/></g>
+  <g fill="url(#course)"><circle cx="200" cy="145" r="20"/><circle cx="228" cy="198" r="16"/><circle cx="220" cy="231" r="7"/></g>
+  <g fill="url(#sphere)"><circle cx="506" cy="131" r="13"/><circle cx="521" cy="211" r="11"/><circle cx="486" cy="222" r="8"/><circle cx="498" cy="104" r="6"/></g>
+  <g fill="#fff"><circle cx="332" cy="138" r="4"/><circle cx="382" cy="184" r="3"/><circle cx="368" cy="119" r="3"/><circle cx="321" cy="181" r="3"/></g>
+  <g fill="#6c6283" font-family="Arial,sans-serif" font-size="21"><text x="77" y="142">Courses</text><text x="543" y="164">Knowledge</text><text x="543" y="190">points</text></g>
+  <path d="M163 139h14m348 32h10" stroke="#beb4cd" stroke-width="1.5"/>
+  <circle cx="360" cy="255" r="2" fill="#e5e0f0"/>
+  <text x="360" y="319" text-anchor="middle" fill="#685c82" font-family="Arial,sans-serif" font-size="22">3D curriculum · Large-screen explorer</text>
+</svg>
