@@ -1,0 +1,129 @@
+import { expect, test, type Page } from '@playwright/test';
+import { cameraView, locateRenderer } from '../helpers/constellation';
+
+async function nextPaint(page: Page) {
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+}
+
+test('photo previews request display-sized assets and the dialog keeps the original', async ({ page }) => {
+  await page.goto('/#about');
+  const photos = page.locator('.life-chapter .personal-photo-trigger img');
+  for (const image of await photos.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    const size = await image.evaluate((el: HTMLImageElement) => ({
+      requested: Number(new URL(el.currentSrc).searchParams.get('w')),
+      needed: el.getBoundingClientRect().width * devicePixelRatio,
+      source: new URL(el.currentSrc).searchParams.get('url'),
+    }));
+    expect(size.requested).toBeLessThanOrEqual(size.needed * 1.9 + 32);
+    expect(size.source).toContain('/images/optimized/');
+  }
+  const photo = page.locator('.outside-work-photo').first();
+  const trigger = photo.getByRole('button', { name: /^Open photo:/ });
+  await trigger.click();
+  const dialog = photo.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('img')).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fkilimanjaro-summit.jpg/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('inline project navigation keeps the globe camera while browser history restores the reader', async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
+  const stage = page.locator('.three-stage');
+  await locateRenderer(page);
+  await page.locator('#open-wordweave').click();
+  await stage.scrollIntoViewIfNeeded();
+  await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await nextPaint(page);
+  // Collision offsets can settle locally; the camera itself must stay unchanged.
+  const before = await cameraView(page);
+  await page.locator('#open-pfand-pause').click();
+  await expect(page.locator('#reader-pfand-pause')).toBeInViewport();
+  await page.goBack();
+  await expect(page.locator('#reader-wordweave')).toBeInViewport();
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(() => cameraView(page)).toEqual(before);
+  await expect(stage.locator('canvas')).toHaveCount(1);
+});
+
+test('drag cancellation releases the sphere and an offscreen scene stops drawing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const device = await page.context().newCDPSession(page);
+  await device.send('Emulation.setDeviceMetricsOverride', { ...page.viewportSize()!, deviceScaleFactor: 2, mobile: false });
+  await page.addInitScript(() => {
+    const counter = { calls: 0 };
+    Object.assign(window, { sceneDraws: counter });
+    const proto = WebGL2RenderingContext.prototype;
+    const original = proto.drawElements;
+    proto.drawElements = function (...args) { counter.calls++; return original.apply(this, args); };
+  });
+  await page.goto('/projects');
+  const stage = page.locator('.three-stage');
+  const root = stage.locator('[data-node-id="root"]');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(root).toBeVisible();
+  await stage.getByRole('button', { name: 'Pause motion', exact: true }).click();
+  await nextPaint(page);
+  const bounds = await root.boundingBox();
+  const stageBounds = await stage.boundingBox();
+  const x = bounds!.x + bounds!.width / 2;
+  const y = bounds!.y + bounds!.height / 2 - (stageBounds!.width < 650 ? 45 : 52);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  const resolution = () => stage.locator('canvas').evaluate((el: HTMLCanvasElement) => el.width / el.clientWidth);
+  await expect.poll(resolution).toBeLessThanOrEqual(1.01);
+  await page.mouse.move(x + 48, y - 22, { steps: 6 });
+  await expect.poll(async () => (await root.boundingBox())!.x - bounds!.x).toBeGreaterThan(20);
+  await stage.locator('canvas').dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', clientX: x + 48, clientY: y - 22 });
+  await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+  await page.mouse.up();
+  await expect.poll(resolution).toBeGreaterThan(1.45);
+  await page.mouse.move(1, 1);
+  await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+  if (page.viewportSize()!.width <= 800) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 35, y, id: 0 }] });
+    await expect.poll(async () => (await root.boundingBox())!.x - bounds!.x).toBeGreaterThan(20);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 35, y, id: 0 }, { x: x - 50, y: y - 65, id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+    await cdp.detach();
+  }
+  await stage.getByRole('button', { name: 'Motion paused', exact: true }).click();
+  const draws = () => page.evaluate(() => (window as Window & { sceneDraws?: { calls: number } }).sceneDraws!.calls);
+  const first = await draws();
+  await expect.poll(draws).toBeGreaterThan(first);
+  await page.locator('.universe-footer').scrollIntoViewIfNeeded();
+  await expect(stage).not.toBeInViewport();
+  await nextPaint(page);
+  await expect.poll(async () => {
+    const before = await draws();
+    await page.waitForTimeout(250);
+    return await draws() - before;
+  }).toBe(0);
+  await stage.scrollIntoViewIfNeeded();
+  const stopped = await draws();
+  await expect.poll(draws).toBeGreaterThan(stopped);
+  await device.detach();
+});
+
+test('losing the graphics context keeps the selected project available for retry', async ({ page }) => {
+  await page.goto('/projects');
+  const stage = page.locator('.three-stage');
+  await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
+  await page.locator('#open-renewable-energy-api').click();
+  await stage.scrollIntoViewIfNeeded();
+  await page.locator('.orbit-technologies button').first().click();
+  await stage.locator('canvas').dispatchEvent('webglcontextlost');
+  await expect(stage.getByRole('status')).toContainText('interrupted');
+  await expect(page.locator('#open-renewable-energy-api')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('list', { name: 'Selected technology contributions' })).toBeVisible();
+  await stage.getByRole('button', { name: 'Retry 3D view', exact: true }).click();
+  await expect(stage.locator('[data-node-id="renewable-energy-api-tech-0"]')).toBeVisible();
+  await expect(page.locator('.orbit-technologies button').first()).toHaveAttribute('aria-pressed', 'true');
+});

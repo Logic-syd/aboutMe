@@ -1,0 +1,136 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { projects } from '../../lib/projects';
+import originalCases from '../fixtures/original-work-cases.json';
+
+async function completeChapter(page: Page, chapter: Locator) {
+  const size = await chapter.boundingBox();
+  expect(size).not.toBeNull();
+  if (page.viewportSize()!.width > 800) expect(size!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+for (const project of projects.filter(item => item.kind === 'commercial' && !['renewable-energy-api', 'isolarcloud', 'sports-education'].includes(item.slug))) {
+  test(`${project.slug} retains the original work case in the collection`, async ({ page }) => {
+    const originals = Object.entries(originalCases[project.slug as keyof typeof originalCases] as Record<string, string>).map(([id, text]) => ({ id, text }));
+    await page.goto(`/projects#${project.slug}`);
+    const reader = page.locator(`#reader-${project.slug}`);
+    await expect(reader).toBeVisible();
+    await expect(reader.getByRole('tablist', { name: 'Project details', exact: true })).toHaveCount(0);
+    for (const text of [project.description, project.role, ...project.tags]) await expect(reader).toContainText(text);
+    for (const original of originals) {
+      const chapter = reader.locator(`#reader-${project.slug}-${original.id}`);
+      await expect(chapter).toHaveText(original.text);
+      await completeChapter(page, chapter);
+      for (const topic of await chapter.locator('.case-note-tabs button').all()) {
+        await topic.click();
+        await expect(chapter.locator('.case-note-panel[aria-hidden="false"]')).toBeVisible();
+        await completeChapter(page, chapter);
+      }
+    }
+    await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Technical approach/ }).click();
+    await expect(reader.locator(`#reader-${project.slug}-approach`)).toBeFocused();
+    await expect(page).toHaveURL(`/projects#${project.slug}`);
+    await reader.locator('.reader-close').click();
+    await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
+  });
+}
+
+test('the inline API case opens the complete case without hiding chapters behind tabs', async ({ page }) => {
+  const tools = originalCases['renewable-energy-api']['api-product'];
+  const engineering = originalCases['renewable-energy-api'].engineering;
+
+  await page.goto('/projects#renewable-energy-api');
+  const reader = page.locator('#reader-renewable-energy-api');
+  await expect(reader.getByRole('tablist')).toHaveCount(0);
+  await expect(reader.getByLabel('Platform at a glance')).toBeVisible();
+  await expect(reader).toContainText('React frontend lead');
+  await expect(reader).toContainText('User-level V1 · OAuth2 V2');
+  await expect(reader.getByRole('heading', { name: 'API request debugger', exact: true })).toBeVisible();
+  await expect(reader.locator('[data-case-demo]')).toBeVisible();
+  const toolsChapter = reader.locator('#reader-renewable-energy-api-tools');
+  await expect(toolsChapter).toHaveText(tools);
+  await expect(toolsChapter).toContainText('allowlists, Webhook and MQTT settings');
+  for (const { title, detail } of engineering) {
+    const article = reader.locator('.api-reader-engineering article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await expect(article).toBeVisible();
+    await expect(article.locator('p')).toHaveText(detail);
+  }
+  for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
+
+  const navigation = reader.getByRole('navigation', { name: 'In this project', exact: true });
+  await navigation.getByRole('link', { name: 'Platform tools', exact: false }).click();
+  await expect(toolsChapter).toBeFocused();
+  await expect(toolsChapter).toBeInViewport();
+  await expect(page).toHaveURL('/projects#renewable-energy-api');
+  await navigation.getByRole('link', { name: 'Try API debugging', exact: false }).click();
+  await reader.getByRole('button', { name: 'Run sample request', exact: true }).click();
+  await expect(reader.getByRole('status')).toHaveText('Sample response received');
+  await navigation.getByRole('link', { name: 'Engineering notes', exact: false }).click();
+  await expect(reader.getByRole('status')).toHaveText('Sample response received');
+  await expect(reader.locator('#reader-renewable-energy-api-engineering')).toBeInViewport();
+  await expect(page).toHaveURL('/projects#renewable-energy-api');
+});
+
+test('inline solar and sports cases retain their complete original chapters and alternate topics', async ({ page }) => {
+  for (const { slug, chapters } of [
+    { slug: 'isolarcloud', chapters: [
+      ['Product screens', 'product'], ['Plants & devices', 'features'], ['China-to-Europe migration', 'migration'], ['Interactive demo', 'data-access'],
+    ] },
+    { slug: 'sports-education', chapters: [
+      ['Follow the data', 'sports-pipeline'], ['From 2 to 8 cameras', 'sports-scaling'], ['Explore the migration', 'sports-migration'],
+    ] },
+  ]) {
+    const original = originalCases[slug as 'isolarcloud' | 'sports-education'] as Record<string, string>;
+
+    await page.goto(`/projects#${slug}`);
+    const reader = page.locator(`#reader-${slug}`);
+    if (slug === 'sports-education') {
+      await expect(reader.getByRole('tablist', { name: 'Project details', exact: true })).toHaveCount(0);
+      await expect(reader.getByRole('heading', { name: 'A sample assessment session', exact: true })).toBeVisible();
+      for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
+    }
+    for (const [tab, id] of chapters) {
+      await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: new RegExp(tab) }).click();
+      if (id === 'data-access') await reader.getByRole('button', { name: 'The workflow', exact: true }).click();
+      const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator(`#reader-${slug}-${id}`);
+      await expect(chapter).toHaveText(original[id]);
+      await expect(page).toHaveURL(`/projects#${slug}`);
+      await completeChapter(page, chapter);
+      for (const topic of await chapter.locator('.case-note-tabs button').all()) {
+        await topic.click();
+        await expect(chapter.locator('.case-note-panel[aria-hidden="false"]')).toBeVisible();
+        await completeChapter(page, chapter);
+      }
+    }
+  }
+  await page.getByRole('link', { name: /Student training mini-program/ }).click();
+  await expect(page.locator('#reader-running-mini-program')).toBeInViewport();
+});
+
+test('inline galleries preserve running context, mobile explanations and the three phone captures', async ({ page }) => {
+  await page.goto('/projects#running-mini-program');
+  let reader = page.locator('#reader-running-mini-program');
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /The running interface/ }).click();
+  await expect(reader.getByRole('link', { name: 'Visit Danzhu’s official website' })).toBeVisible();
+  await reader.getByRole('tab', { name: 'Sharing notes', exact: true }).click();
+  await expect(reader.getByRole('tabpanel', { name: 'Sharing notes', exact: true })).toContainText('Personal identifiers and location details are redacted');
+  await expect(reader.locator('.case-running-figure a')).toHaveAttribute('href', '/images/danzhu-running-redacted.png');
+  await completeChapter(page, reader.locator('#reader-running-mini-program-running-product'));
+
+  for (const slug of ['wordweave', 'pfand-pause']) {
+    await page.locator(`#open-${slug}`).click();
+    reader = page.locator(`#reader-${slug}`);
+    await reader.getByRole('tab', { name: 'Mobile interface', exact: true }).click();
+    await expect(reader.locator('.case-mobile-copy p')).not.toBeEmpty();
+    await expect(reader.locator('.case-mobile-copy li').first()).toBeVisible();
+    await reader.getByRole('group', { name: 'Choose a mobile screenshot' }).getByRole('button').last().click();
+    await expect(reader.locator('.case-mobile-screen a').first()).toHaveAttribute('target', '_blank');
+    await completeChapter(page, reader.locator('[data-case-screen]'));
+  }
+
+  await page.locator('#open-catch-that-train').click();
+  reader = page.locator('#reader-catch-that-train');
+  await reader.getByRole('tab', { name: 'Screenshots', exact: true }).click();
+  await expect(reader.locator('.case-portrait-grid img')).toHaveCount(3);
+  await completeChapter(page, reader.locator('[data-case-screen]'));
+});

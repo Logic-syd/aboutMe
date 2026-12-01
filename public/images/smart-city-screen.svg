@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <g transform="translate(0 -18)">
+  <g stroke="#8697ac" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="51" y="61" width="618" height="203" rx="10" fill="#667a94"/>
+    <rect x="61" y="71" width="598" height="182" rx="4" fill="#ebf0f8" stroke="none"/>
+    <path d="M62 99h596" stroke="#d0dbe8"/>
+    <path d="M76 85h115" stroke="#9aaec8" stroke-width="4"/>
+    <circle cx="629" cy="85" r="3" fill="#a2b9ae" stroke="none"/>
+    <path d="M614 85h-42" stroke="#c4d2e3" stroke-width="3"/>
+    <rect x="76" y="114" width="108" height="125" rx="5" fill="#f9fcff" stroke="#d6e0eb"/>
+    <path d="M89 127h63m-62 43v-17m19 17v-30m19 30v-22m19 22v-37m-57 62h70m-70 13h48m-48 13h60" stroke="#b4c3d8" stroke-width="5"/>
+    <rect x="201" y="114" width="316" height="125" rx="5" fill="#dce7e5" stroke="none"/>
+    <path d="m205 134 308 67m-308 20 266-105m-224 0 65 119m43-119 11 119m102-119-54 119" stroke="#f8fcf8" stroke-width="7"/>
+    <path d="M442 115q-83 47-49 61t-29 63" stroke="#b4d2e1" stroke-width="11"/>
+    <path d="m264 206 30-28 51-19 35 9 47 41 41-14" stroke="#9596b9" stroke-width="3" stroke-dasharray="4 5"/>
+    <g fill="#f9f6fc" stroke="#9a8db5"><path d="M254 184c-13 0-13 18 0 26 13-8 13-26 0-26z"/><circle cx="254" cy="193" r="3"/><path d="M343 137c-13 0-13 18 0 26 13-8 13-26 0-26z"/><circle cx="343" cy="146" r="3"/><path d="M467 173c-13 0-13 18 0 26 13-8 13-26 0-26z"/><circle cx="467" cy="182" r="3"/></g>
+    <rect x="534" y="114" width="110" height="125" rx="5" fill="#f9fcff" stroke="#d6e0eb"/>
+    <circle cx="589" cy="151" r="21" stroke="#d9e3ed" stroke-width="7"/><path d="M589 130a21 21 0 0 1 19 30" stroke="#a4b7ce" stroke-width="7"/>
+    <path d="m546 214 16-13 13 5 15-20 17 8 24-15" stroke="#a5bba9"/>
+    <path d="M546 225h85" stroke="#d6e0eb"/>
+    <path d="M252 258h216l17 34H235z" fill="#cbd7e3"/>
+    <path d="M227 293h266m-246 0v20m226-20v20"/>
+    <rect x="305" y="243" width="53" height="32" rx="3" fill="#eff5fb"/>
+    <path d="M330 277v8m-15 0h32"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="279" cy="251" r="12" fill="#bba297"/><path d="M268 250q-2-16 13-13 12 3 10 14l-11-5z" fill="#596d83"/>
+    <path d="m276 280 14 12 24-6" stroke="#bba297" stroke-width="9"/><path d="M268 266q14-5 22 5l-3 32-28-2z" fill="#a69aba"/>
+    <path d="M272 300v16m13-16 11 16" stroke="#718297" stroke-width="10"/><path d="M260 286h24v22h-24" stroke="#8b9bb1" stroke-width="5"/>
+    <circle cx="412" cy="247" r="12" fill="#bba297"/><path d="M401 246q-1-18 17-11l7 13-12-7z" fill="#596d83"/>
+    <path d="m410 268-26-12-8-17" stroke="#bba297" stroke-width="8"/><path d="M405 263q16-4 24 8l-1 28-30-1z" fill="#a5b9b1"/>
+    <path d="m404 298-6 20m23-20 9 20" stroke="#718297" stroke-width="10"/>
+  </g>
+  </g>
+  <text x="360" y="321" text-anchor="middle" fill="#5e728d" font-family="Arial,sans-serif" font-size="21">Regional maps · Operations in view</text>
+</svg>

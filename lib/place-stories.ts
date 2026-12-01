@@ -17,7 +17,7 @@ export const placeStories: Record<string, PlaceStory> = {
     slug: 'munich', name: 'Munich', region: 'Bavaria, Germany',
     headline: 'Weekends in Munich',
     description: 'I live in Munich. Alongside football and hiking, I spend time in its cinemas, theatres and museums.',
-    memory: 'My most relaxed Munich weekends: watching surfers in the English Garden, then heading to the Münchner Freiheit area for a coffee.',
+    memory: 'My most relaxed Munich weekends: watching surfers in the English Garden, then heading to the Münchner Freiheit area for a coffee. On Saturdays when I’m not watching football, I’m hiking in the mountains. My favourite Sundays are a museum visit followed by coffee. I also like watching people sing and perform along the Isar.',
     reflection: 'I admire the purpose of NeuVerge-Tron / Sungrow’s energy business. In the context of the energy crisis, working on renewable-energy products feels especially meaningful to me.',
     bounds: [[48.11, 11.53], [48.18, 11.64]], reference: [48.142, 11.582],
     source: { title: 'The English Garden in Munich', url: 'https://www.muenchen.de/en/sights/attractions/english-garden' },

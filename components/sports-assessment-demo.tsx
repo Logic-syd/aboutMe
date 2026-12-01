@@ -2,13 +2,10 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./sports-assessment-demo.module.css";
+import { sportsSamplePeople as PEOPLE, paintSportsMotion as paint } from "@/lib/sports-motion";
 
 const DURATION = 12;
-const PEOPLE = [
-  { name: "Student 01", color: "#c2d7ba", score: 94 },
-  { name: "Student 02", color: "#dcc0cd", score: 91 },
-  { name: "Student 03", color: "#e9c5a4", score: 96 },
-];
+
 type Phase = "ready" | "running" | "paused" | "complete";
 type Packet = { person: number; due: number };
 type Session = { time: number; sent: Set<string>; queue: Packet[]; reps: number[] };
@@ -21,65 +18,6 @@ const subscribeMotion = (notify: () => void) => {
   return () => query.removeEventListener("change", notify);
 };
 const subscribeNothing = () => () => {};
-
-type Point = [number, number];
-function paint(canvas: HTMLCanvasElement, time: number, participants: number, overlay: boolean, reduced: boolean) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.clearRect(0, 0, 1120, 570);
-  const background = ctx.createRadialGradient(560, 210, 20, 560, 300, 670);
-  background.addColorStop(0, "#3f544b"); background.addColorStop(1, "#243930");
-  ctx.fillStyle = background; ctx.fillRect(0, 0, 1120, 570);
-  ctx.strokeStyle = "#c4d7c019"; ctx.lineWidth = 1;
-  for (let y = 370; y <= 570; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1120, y); ctx.stroke(); }
-  for (let x = -500; x < 1800; x += 160) { ctx.beginPath(); ctx.moveTo(560 + (x - 560) * .4, 370); ctx.lineTo(x, 570); ctx.stroke(); }
-  ctx.fillStyle = "#d6e0cf48"; ctx.font = "12px monospace"; ctx.fillText("MOVEMENT STUDIO / JUMPING JACKS", 38, 38);
-  ctx.textAlign = "right"; ctx.fillText("SYNTHETIC MOTION", 1082, 38); ctx.textAlign = "left";
-  for (let i = 0; i < participants; i++) {
-    const x = participants === 1 ? 560 : 260 + i * 300;
-    const p = reduced ? .3 : (1 - Math.cos(Math.max(0, time - i * .22) * Math.PI * 2 / 1.8)) / 2;
-    const lift = p * 12;
-    const head: Point = [x, 160 - lift];
-    const shoulders: Point[] = [[x - 34, 222 - lift], [x + 34, 222 - lift]];
-    const hips: Point[] = [[x - 23, 337 - lift], [x + 23, 337 - lift]];
-    const elbows: Point[] = [[x - 66 - p * 42, 280 - p * 116 - lift], [x + 66 + p * 42, 280 - p * 116 - lift]];
-    const hands: Point[] = [[x - 83 + p * 18, 320 - p * 213 - lift], [x + 83 - p * 18, 320 - p * 213 - lift]];
-    const knees: Point[] = [[x - 27 - p * 25, 408 - lift / 2], [x + 27 + p * 25, 408 - lift / 2]];
-    const feet: Point[] = [[x - 29 - p * 46, 478], [x + 29 + p * 46, 478]];
-    ctx.fillStyle = "#14271f55"; ctx.beginPath(); ctx.ellipse(x, 486, 96 + p * 15, 17, 0, 0, Math.PI * 2); ctx.fill();
-    if (overlay) {
-      ctx.strokeStyle = PEOPLE[i].color + "88"; ctx.lineWidth = 1; ctx.setLineDash([6, 7]); ctx.strokeRect(x - 126, 91, 252, 417); ctx.setLineDash([]);
-      ctx.fillStyle = PEOPLE[i].color; ctx.font = "13px monospace"; ctx.fillText(`ID 0${i + 1} · TRACKED`, x - 124, 78);
-      ctx.fillStyle = "#253a31"; ctx.fillRect(x - 80, 101, 160, 23);
-    }
-    const line = (points: Point[], color: string, width: number) => {
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); points.forEach(([a, b], index) => index ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke();
-    };
-    for (let side = 0; side < 2; side++) {
-      line([hips[side], knees[side], feet[side]], "#91a89b", 24);
-      line([shoulders[side], elbows[side], hands[side]], PEOPLE[i].color, 22);
-      line([feet[side], [feet[side][0] + (side ? 13 : -13), 478]], "#f2ead8", 13);
-    }
-    line([[x, 211 - lift], [x, 321 - lift]], PEOPLE[i].color, 72);
-    ctx.fillStyle = "#b5c5ae"; ctx.beginPath(); ctx.arc(...head, 29, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#21372e"; ctx.beginPath(); ctx.arc(x, 153 - lift, 29, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#30483b"; ctx.font = "bold 26px monospace"; ctx.textAlign = "center"; ctx.fillText(`0${i + 1}`, x, 280 - lift); ctx.textAlign = "left";
-    if (overlay) {
-      const skeleton = "#fff8e199";
-      line([shoulders[0], shoulders[1]], skeleton, 2);
-      line([[x, 200 - lift], [x, 330 - lift]], skeleton, 2);
-      for (let side = 0; side < 2; side++) {
-        line([hands[side], elbows[side], shoulders[side], hips[side], knees[side], feet[side]], skeleton, 2);
-      }
-      for (const [a, b] of [...shoulders, ...elbows, ...hands, ...hips, ...knees, ...feet]) {
-        ctx.beginPath(); ctx.arc(a, b, 4, 0, Math.PI * 2); ctx.fillStyle = "#fff5d8"; ctx.fill();
-      }
-      ctx.strokeStyle = "#f4e2ba"; ctx.lineWidth = 1; ctx.strokeRect(x - 22, 140 - lift, 44, 42);
-    }
-    ctx.font = "13px monospace"; ctx.textAlign = "center"; ctx.fillStyle = PEOPLE[i].color; ctx.fillText(PEOPLE[i].name.toUpperCase(), x, 540); ctx.textAlign = "left";
-  }
-}
 
 export function SportsAssessmentDemo() {
   const canvas = useRef<HTMLCanvasElement>(null);

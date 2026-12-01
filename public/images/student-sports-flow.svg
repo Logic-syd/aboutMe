@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <ellipse cx="190" cy="270" rx="142" ry="13" fill="#b7cfc9" fill-opacity=".24"/>
+  <ellipse cx="532" cy="270" rx="142" ry="13" fill="#b7cfc9" fill-opacity=".24"/>
+  <path d="M358 83v174" stroke="#bed0ce" stroke-dasharray="3 7"/>
+  <g stroke="#6e9290" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m155 138 77-37v143l-77-30" fill="#d5e5e0" fill-opacity=".5" stroke="none"/>
+    <rect x="55" y="78" width="108" height="190" rx="17" fill="#fbfffd"/>
+    <path d="M97 88h23" stroke="#b0c9c2" stroke-width="3"/>
+    <rect x="65" y="102" width="88" height="123" rx="7" fill="#e6f0eb" stroke="none"/>
+    <path d="M72 120v-10h10m54 0h10v10m-74 86v10h10m54 0h10v-10" stroke="#9ab4a9"/>
+    <circle cx="109" cy="132" r="9" fill="#c1cec1" stroke="none"/>
+    <path d="M109 148v35m-3-31-16 13-12-20m34 7 16 13 12-20m-31 38-18 25m18-25 18 25" stroke="#91ae9c" stroke-width="9"/>
+    <path d="M109 148v35m-3-31-16 13-12-20m34 7 16 13 12-20m-31 38-18 25m18-25 18 25" stroke="#f7ffec" stroke-width="1.5"/>
+    <rect x="84" y="237" width="50" height="17" rx="8" fill="#90afa3" stroke="none"/>
+    <path d="M103 242v7m10-7v7" stroke="#fff"/>
+    <path d="M81 269h56m-28 0v9m-17 0h34"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="252" cy="111" r="15" fill="#c4a99e"/>
+    <path d="M239 105q1-18 20-9l7 7-5 5-9-5-13 6" fill="#5b6d6c"/>
+    <path d="m243 187-17 65m35-65 18 65" stroke="#718a90" stroke-width="16"/>
+    <path d="M230 256h-16m62 0h16" stroke="#667c81" stroke-width="9"/>
+    <path d="m237 141-24 18-21-38m73 20 24 18 21-38" stroke="#c4a99e" stroke-width="13"/>
+    <path d="M237 136q15-9 30 0l-2 53h-27z" fill="#c3d6af"/>
+    <path d="m236 149-20 13m51-13 20 13" stroke="#c3d6af" stroke-width="16"/>
+    <path d="M232 132v-8h-8m47 8v-8h8m-47 70v8h-8m47-8v8h8" stroke="#99b0a7" stroke-width="1.5"/>
+    <path d="M424 165h-30m24 13h-35m47 13h-20" stroke="#adc6bd" stroke-width="2"/>
+    <circle cx="460" cy="119" r="14" fill="#c4a99e"/>
+    <path d="M447 114q0-18 20-12l8 10-10 2-9-6-9 12" fill="#5b6d6c"/>
+    <path d="m442 185 26 24-23 42m5-59-25 32-27-5" stroke="#8f859c" stroke-width="15"/>
+    <path d="m444 253 14 6m-61-39-5 12" stroke="#6e687d" stroke-width="8"/>
+    <path d="m446 145-27 21-11-14m48 2 21 15 16-22" stroke="#c4a99e" stroke-width="11"/>
+    <path d="m443 134 22 9-11 53-27-9z" fill="#b4a5c9"/>
+    <rect x="483" y="137" width="13" height="22" rx="3" fill="#e9f4f1" stroke="#6e9290" stroke-width="2" transform="rotate(18 490 148)"/>
+    <path d="m500 156 26 0m-6-6 6 6-6 6" stroke="#a8bdb9" stroke-width="2" stroke-dasharray="2 4"/>
+  </g>
+  <g stroke="#6e9290" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="545" y="78" width="118" height="190" rx="17" fill="#fbfffd"/>
+    <path d="M593 88h23" stroke="#b0c9c2" stroke-width="3"/>
+    <rect x="555" y="102" width="98" height="118" rx="7" fill="#ecf0e5" stroke="none"/>
+    <path d="m559 129 90 18m-90 53 89-58m-70-34 20 107m40-107-15 107" stroke="#fff" stroke-width="6"/>
+    <path d="m638 105-18 41 17 70" stroke="#c1dce0" stroke-width="10"/>
+    <path d="m574 190 5-38 28-23 22 23-25 31-30 7" stroke="#879dbc" stroke-width="3"/>
+    <circle cx="574" cy="190" r="5" fill="#829cb9" stroke="#fff"/>
+    <circle cx="604" cy="183" r="5" fill="#fff" stroke="#829cb9"/>
+    <path d="M559 232h21m14 0h21m14 0h21m-91 10h14m21 0h14m21 0h14" stroke="#c5d3d0" stroke-width="3"/>
+    <path d="M590 256h28" stroke="#adc1bb"/>
+  </g>
+  <g fill="#526e70" font-family="Arial,sans-serif" font-size="22" text-anchor="middle"><text x="184" y="309">Phone workouts</text><text x="535" y="309">Run tracking</text></g>
+</svg>

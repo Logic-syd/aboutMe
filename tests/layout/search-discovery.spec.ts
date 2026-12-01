@@ -12,9 +12,9 @@ test('initial HTML exposes the public profile without running page scripts', asy
       canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
       robots: document.querySelector('meta[name=robots]')?.getAttribute('content'),
       description: document.querySelector('meta[name=description]')?.getAttribute('content'),
-      coreSkills: [...document.querySelectorAll('section[aria-labelledby="town-title"] ul li')].map(item => item.textContent),
+      portraitKeywords: [...document.querySelectorAll('aside[aria-label="Portrait keywords"] ul:not([aria-hidden="true"]) li')].map(item => item.textContent),
       skills: [...document.querySelectorAll('#skills li')].map(item => item.textContent),
-      projectLinks: [...new Set([...document.querySelectorAll('a[href^="/projects/"]')].map(link => link.getAttribute('href')))],
+      projectLinks: [...new Set([...document.querySelectorAll('a[href^="/projects#"]')].map(link => link.getAttribute('href')))],
       profile: JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}'),
     };
   }, await response.text());
@@ -23,7 +23,8 @@ test('initial HTML exposes the public profile without running page scripts', asy
   expect(profile.robots).toMatch(/\bindex\b/);
   expect(profile.robots).not.toMatch(/noindex/);
   expect(profile.description).toContain('insurance payments');
-  expect(profile.coreSkills).toEqual(coreTechnologies);
+  expect(profile.portraitKeywords).toEqual(['React & TypeScript', 'Full-stack projects', 'AI language learning', 'Browser extensions', 'Three.js & maps', 'Real-time interfaces', 'Games for hiking breaks']);
+  expect(profile.skills).toEqual(expect.arrayContaining(coreTechnologies));
   expect(profile.skills).toEqual(technologyGroups.flatMap(group => group.skills));
   expect(profile.profile['@type']).toBe('ProfilePage');
   expect(profile.profile.mainEntity['@type']).toBe('Person');
@@ -33,10 +34,10 @@ test('initial HTML exposes the public profile without running page scripts', asy
   expect(profile.profile.mainEntity.knowsAbout).toContain('Payment reconciliation');
   expect(profile.profile.mainEntity.sameAs).toContain('https://github.com/Logic-syd');
   expect(profile.profile.mainEntity.sameAs).toContain('https://linkedin.com/in/yidanshao/');
-  expect(profile.projectLinks).toEqual(expect.arrayContaining(projects.map(project => `/projects/${project.slug}`)));
+  expect(profile.projectLinks).toEqual(expect.arrayContaining(projects.map(project => `/projects#${project.slug}`)));
 });
 
-test('robots and sitemap expose every canonical project URL', async ({ request, page }) => {
+test('robots and sitemap expose the two canonical pages', async ({ request, page }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
@@ -44,6 +45,6 @@ test('robots and sitemap expose every canonical project URL', async ({ request, 
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   const urls = await page.evaluate(xml => [...new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('loc')].map(element => element.textContent), await sitemap.text());
-  expect(urls).toEqual([`${siteUrl}/`, ...projects.map(project => `${siteUrl}/projects/${project.slug}`)]);
+  expect(urls).toEqual([`${siteUrl}/`, `${siteUrl}/projects`]);
   expect(new Set(urls).size).toBe(urls.length);
 });

@@ -1,81 +1,124 @@
 import { expect, test } from '@playwright/test';
 
-test('desktop town previews stay inside the visible town for buildings and tabs', async ({ page }) => {
-  test.skip(page.viewportSize()!.width <= 800, 'Narrow viewports use the modal sheet.');
-  await page.goto('/');
-
-  const frame = page.locator('[data-town-frame]');
-  const triggers = frame.locator('[data-town-trigger]');
-  for (const trigger of await triggers.all()) {
-    await trigger.click();
-    const preview = page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close preview', exact: true }) });
-    await expect(preview).toBeVisible();
-    const bounds = await preview.boundingBox();
-    const town = await frame.boundingBox();
-    expect(bounds!.x).toBeGreaterThanOrEqual(Math.max(0, town!.x));
-    expect(bounds!.y).toBeGreaterThanOrEqual(Math.max(0, town!.y));
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(Math.min(page.viewportSize()!.width, town!.x + town!.width));
-    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(Math.min(page.viewportSize()!.height, town!.y + town!.height));
+test('buildings introduce the playground and personal projects before offering destination links', async ({ page, context }) => {
+  await page.goto('/#work');
+  const buildings = page.locator('[data-map-building="true"]');
+  await expect(buildings).toHaveCount(6);
+  await expect(buildings.and(page.getByRole('link'))).toHaveCount(0);
+  const preview = page.locator('[data-town-preview]');
+  const destinations = [
+    ['All projects', 'A little town of personal projects.', '/projects'],
+    ['Wordweave', 'Wordweave.', 'https://weavie.netlify.app/'],
+    ['Mountain hut', 'Mountain Chess.', 'https://logic-syd.github.io/chessOffline/dist/'],
+    ['The station', 'Catch That Train!', 'https://logic-syd.github.io/catchThatTrain-/'],
+    ['Bottle shop', 'Pfand Pause.', 'https://gamejolt.com/games/pfand-pause/1106213'],
+    ['Coffee corner', 'Coffee & craft beer map.', '/projects#discovery-map'],
+  ];
+  for (const [label, title, url] of destinations) {
+    const button = buildings.and(page.getByRole('button', { name: `Explore ${label}`, exact: true }));
+    await button.click();
+    await expect(page).toHaveURL('/#work');
+    await expect(preview.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(preview.locator('p').nth(1)).not.toBeEmpty();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const link = preview.getByRole('link');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', url);
+    if (url.startsWith('https')) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+    }
+    if (label === 'All projects') await expect(preview).toContainText('For the stories behind all my projects, visit Projects.');
+    const bounds = (await preview.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
     await page.keyboard.press('Escape');
     await expect(preview).toHaveCount(0);
-    await expect(trigger).toBeFocused();
+    await expect(button).toBeFocused();
   }
+  await context.route('https://logic-syd.github.io/catchThatTrain-/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Train game</title>' }));
+  await buildings.and(page.getByRole('button', { name: 'Explore The station', exact: true })).click();
+  const popupPromise = context.waitForEvent('page');
+  await preview.getByRole('link', { name: 'Play the game', exact: true }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL('https://logic-syd.github.io/catchThatTrain-/');
+  await expect(page).toHaveURL('/#work');
+  await expect(preview).toHaveCount(0);
+  await popup.close();
 });
 
-test('mobile town sheet is modal, keeps every work link reachable and restores focus', async ({ page }) => {
-  test.skip(page.viewportSize()!.width > 800, 'Desktop uses an anchored preview.');
-  await page.goto('/');
-  const trigger = page.locator('[data-town-trigger]:not([data-map-building])').filter({ hasText: /^Work$/ });
-  await trigger.click();
-  const sheet = page.getByRole('dialog', { name: 'Commercial projects.', exact: true });
-  await expect(sheet).toBeVisible();
-  expect(await sheet.evaluate(element => element.matches(':modal'))).toBe(true);
-  await expect(sheet.locator('a[href^="/projects/"]')).toHaveCount(4);
-  await expect(sheet.getByRole('link').last()).toHaveText('More projects');
+test('the coffee preview explains its unreleased status and the main building links to the full collection', async ({ page }) => {
+  await page.goto('/#work');
+  const preview = page.locator('[data-town-preview]');
+  await page.getByRole('button', { name: 'Explore Coffee corner', exact: true }).click();
+  await expect(preview).toContainText('In development · Not released');
+  await preview.getByRole('link', { name: 'View project', exact: true }).click();
+  await expect(page).toHaveURL('/projects#discovery-map');
+  await expect(page.locator('#reader-discovery-map')).toBeInViewport();
+  await expect(page.locator('#reader-discovery-map .reader-actions')).not.toContainText('Open project');
+  await page.goto('/#work');
+  await expect(page.locator('.world-featured-list')).toHaveCount(0);
+  await expect(page.locator('.town-projects-link')).toHaveAttribute('href', '/projects');
+  await expect(page.locator('.town-projects-link')).toContainText('energy, payments and real-time systems');
+  await page.getByRole('button', { name: 'Explore All projects', exact: true }).click();
+  await preview.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(page).toHaveURL('/projects');
+  await expect(page.locator('#catalog-title')).toBeVisible();
+});
 
-  const bounds = await sheet.boundingBox();
-  expect(bounds!.x).toBeGreaterThanOrEqual(0);
-  expect(bounds!.y).toBeGreaterThanOrEqual(0);
-  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
-  for (const link of await sheet.getByRole('link').all()) {
-    await link.focus();
-    await expect(link).toBeInViewport();
-  }
-  await page.keyboard.press('Tab');
-  await expect(sheet.getByRole('button', { name: 'Close preview' })).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(sheet.getByRole('link').last()).toBeFocused();
-
-  const scrollY = await page.evaluate(() => window.scrollY);
-  await page.mouse.move(10, 10);
-  await page.mouse.wheel(0, 300);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
+test('the avatar walks before the preview opens, and pending visits can be cancelled or paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#work');
+  const town = page.locator('[data-town-frame]');
+  await town.scrollIntoViewIfNeeded();
+  const avatar = page.locator('[data-town-avatar]');
+  const preview = page.locator('[data-town-preview]');
+  const start = await avatar.evaluate(element => getComputedStyle(element).top);
+  await page.getByRole('button', { name: 'Explore The station', exact: true }).click();
+  await expect(avatar).toHaveAttribute('data-walking', 'true');
+  await expect(preview).toHaveCount(0);
+  await expect.poll(() => avatar.evaluate(element => getComputedStyle(element).top)).not.toBe(start);
+  await expect(avatar).toHaveAttribute('data-walking', 'false');
+  await expect(preview.getByRole('heading', { name: 'Catch That Train!', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
-  await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
 
-  await trigger.click();
-  await expect(sheet).toBeVisible();
-  await page.mouse.click(10, 10);
-  await expect(sheet).toHaveCount(0);
-  await expect(trigger).toBeFocused();
+  await page.clock.install();
+  const cabin = page.getByRole('button', { name: 'Explore Mountain hut', exact: true });
+  await cabin.click();
+  await expect(avatar).toHaveAttribute('data-walking', 'true');
+  await page.keyboard.press('Escape');
+  await page.clock.fastForward(1500);
+  await expect(preview).toHaveCount(0);
+  await expect(cabin).toBeFocused();
+  await page.getByRole('button', { name: 'Explore Wordweave', exact: true }).click();
+  await expect(avatar).toHaveAttribute('data-walking', 'true');
+  await town.getByRole('button', { name: 'Pause motion', exact: true }).click();
+  await expect(avatar).toHaveAttribute('data-walking', 'false');
+  await expect(preview.getByRole('heading', { name: 'Wordweave.', exact: true })).toBeVisible();
 });
 
-test('a short mobile viewport lets the work sheet scroll without losing its action', async ({ page }) => {
-  test.skip(page.viewportSize()!.width > 800, 'Mobile sheet overflow behavior.');
-  await page.setViewportSize({ width: 375, height: 360 });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Explore Commercial work', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: 'Commercial projects.', exact: true });
-  await expect(sheet).toBeVisible();
-  const more = sheet.getByRole('link', { name: 'More projects', exact: true });
-  await more.focus();
-  await expect(more).toBeInViewport();
+test('the phone controls open a readable modal with keyboard focus and restore the page after closing', async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 800);
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/#work');
+  const list = page.locator('[aria-label="Choose a place"]');
+  await expect(list.getByRole('button')).toHaveCount(6);
+  for (const button of await list.getByRole('button').all()) {
+    await button.scrollIntoViewIfNeeded();
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(39);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('dialog:modal');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await dialog.getByRole('link').focus();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Close preview', exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await more.click();
-  await expect(sheet).toHaveCount(0);
-  await expect(page).toHaveURL(/#work-projects$/);
-  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
 });

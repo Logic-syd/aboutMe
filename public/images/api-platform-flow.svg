@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <ellipse cx="145" cy="254" rx="99" ry="10" fill="#acbed4" fill-opacity=".2"/>
+  <g stroke="#6e7c9f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M77 151v96h117v-96" fill="#f9fbff"/>
+    <path d="m61 153 75-62 75 62"/>
+    <path d="m88 130 40-33 42 17-40 34z" fill="#b7c8df"/>
+    <path d="m101 119 42 18m-29-29 42 18m-42 9 40-33" stroke="#f2f7fc" stroke-width="1.5"/>
+    <rect x="95" y="170" width="32" height="31" rx="3" fill="#deebed"/>
+    <path d="M111 171v29m-15-14h30" stroke="#9db2c5" stroke-width="1.5"/>
+    <rect x="146" y="192" width="28" height="55" rx="3" fill="#e6e1ef"/>
+    <rect x="203" y="181" width="30" height="64" rx="7" fill="#c9dfd6"/>
+    <path d="M211 175h14m-7 22-7 15h13l-7 16" stroke="#749b91" stroke-width="2"/>
+    <circle cx="61" cy="89" r="11" fill="#f2dfb6" stroke="#c9b17e" stroke-width="2"/>
+    <path d="M61 69v-5m0 50v-5M41 89h-5m50 0h-5M47 75l-4-4m36 36-4-4m0-28 4-4m-36 36 4-4" stroke="#c9b17e" stroke-width="1.5"/>
+  </g>
+  <path d="M239 168h31m-7-7 7 7-7 7" stroke="#8e9bb8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="292" y="110" width="156" height="133" rx="15" fill="#b9c9e2" fill-opacity=".25"/>
+  <g stroke="#7182aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="284" y="101" width="156" height="133" rx="15" fill="#fcfdff"/>
+    <path d="M285 130h154" stroke="#d5deed" stroke-width="1.5"/>
+    <circle cx="300" cy="116" r="2.5" fill="#b4a1cb" stroke="none"/>
+    <circle cx="312" cy="116" r="2.5" fill="#b8c5d8" stroke="none"/>
+    <circle cx="324" cy="116" r="2.5" fill="#a7c7b9" stroke="none"/>
+    <path d="M307 199h23m10 0h44m10 0h22M307 214h54m12 0h43" stroke="#c4d6df" stroke-width="4"/>
+  </g>
+  <text x="362" y="178" fill="#596e95" font-family="Arial,sans-serif" font-size="37" font-weight="600" text-anchor="middle">API</text>
+  <path d="M451 153h35m-7-7 7 7-7 7" stroke="#8e9bb8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M486 181h-35m7-7-7 7 7 7" stroke="#a0bcb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="584" cy="94" r="19" fill="#e1cfc3"/>
+  <path d="M566 89c1-21 34-28 36 0-13 3-25-3-36 0" fill="#7f7898"/>
+  <path d="M549 137c0-37 70-37 70 0v48h-70z" fill="#c4bad9"/>
+  <g stroke="#7c769d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="512" y="132" width="133" height="89" rx="8" fill="#fbfaff"/>
+    <path d="M499 221h159l-10 10H509z" fill="#d5d3e6"/>
+    <path d="m559 164-12 11 12 11m38-22 12 11-12 11m-14-25-9 29" stroke="#9e8fbd" stroke-width="3"/>
+    <rect x="662" y="171" width="24" height="53" rx="5" fill="#f3faf7"/>
+    <path d="M668 181h12m-12 9h12m-8 26h4" stroke="#9bb9ad" stroke-width="2"/>
+  </g>
+  <g fill="#526482" font-family="Arial,sans-serif" font-size="22" text-anchor="middle">
+    <text x="143" y="306">Home devices</text>
+    <text x="362" y="306">API platform</text>
+    <text x="586" y="306">Developers &amp; apps</text>
+  </g>
+</svg>

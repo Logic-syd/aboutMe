@@ -33,7 +33,8 @@ async function expectReadableLabels(page: Page, stage: Locator, context: string)
 }
 
 test('constellation selection keeps contributions accessible and labels clear', async ({ page }) => {
-  await page.goto('/#project-explorer');
+  await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
   const stage = page.locator('.three-stage');
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator('canvas')).toBeVisible();
@@ -46,18 +47,17 @@ test('constellation selection keeps contributions accessible and labels clear', 
   for (const slug of ['renewable-energy-api', 'medical-curriculum', 'low-code-platform', 'love-story-theater', 'wordweave']) {
     const projectIndex = projects.findIndex(project => project.slug === slug);
     const project = projects[projectIndex];
-    await page.getByRole('tab', { name: project.kind === 'commercial' ? /^Work / : /^Personal / }).click();
-    const row = page.locator('.graph-project-entry').filter({ has: page.locator(`a[href="/projects/${slug}"]`) });
-    await row.locator(':scope > button').click();
-    await expect(row.locator(':scope > button')).toHaveAttribute('aria-expanded', 'true');
+    await page.locator(`#open-${slug}`).click();
+    await stage.scrollIntoViewIfNeeded();
+    await expect(page.locator(`#open-${slug}`)).toHaveAttribute('aria-expanded', 'true');
     await expect(stage.locator(`[data-node-id="${slug}"]`)).toBeVisible();
     await expectReadableLabels(page, stage, `${slug}: project selection`);
 
-    const tags = row.locator('.project-technology-panel > div > button');
+    const tags = page.locator('.orbit-technologies > button');
     for (const technology of new Set([0, project.tags.length - 1])) {
       await tags.nth(technology).click();
       await expect(tags.nth(technology)).toHaveAttribute('aria-pressed', 'true');
-      const contributions = row.getByRole('list', { name: 'Selected technology contributions' });
+      const contributions = page.getByRole('list', { name: 'Selected technology contributions' });
       await expect(contributions).toBeVisible();
       await expect(contributions.locator('li')).toHaveText(graphLeaves(projectIndex, technology));
       await expect(stage.locator(`[data-node-id="${slug}-tech-${technology}"]`)).toBeVisible();
@@ -65,9 +65,47 @@ test('constellation selection keeps contributions accessible and labels clear', 
     }
 
     await stage.getByRole('button', { name: 'Reset view', exact: true }).click();
-    await expect(page.locator('.graph-project-entry[data-selected="true"]')).toHaveCount(0);
-    await expect(page.locator('.project-technology-panel')).toHaveCount(0);
+    await expect(page.locator('.orbit-technologies')).toHaveCount(0);
     await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
     await expectReadableLabels(page, stage, `${slug}: reset`);
   }
+});
+
+test('moving and rotating the constellation keeps the selected project readable', async ({ page }, testInfo) => {
+  test.setTimeout(90_000); // Software WebGL also captures both moving camera states.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const counter = { calls: 0 };
+    Object.assign(window, { sceneDraws: counter });
+    const original = WebGL2RenderingContext.prototype.drawElements;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) { counter.calls++; return original.apply(this, args); };
+  });
+  await page.goto('/projects');
+  await page.locator('#open-running-mini-program').click();
+  const stage = page.locator('.universe-orbit');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage.locator('[data-node-id="running-mini-program"]')).toBeVisible();
+  await page.waitForTimeout(1200); // Let the staggered branch finish emerging.
+  await expectReadableLabels(page, stage, 'Moving branch');
+  await stage.screenshot({ path: testInfo.outputPath('moving-branch.png') });
+  const box = (await stage.boundingBox())!;
+  await page.mouse.move(box.x + box.width * .4, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .4 + 100, box.y + 85, { steps: 6 });
+  await page.mouse.up();
+  await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await stage.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await page.waitForTimeout(1000);
+  await expectReadableLabels(page, stage, 'Rotated and zoomed branch');
+  await stage.screenshot({ path: testInfo.outputPath('rotated-branch.png') });
+  await stage.getByRole('button', { name: 'Pause motion', exact: true }).click();
+  await expectReadableLabels(page, stage, 'Paused branch');
+  await expect.poll(async () => {
+    const count = () => page.evaluate(() => (window as unknown as { sceneDraws: { calls: number } }).sceneDraws.calls);
+    const before = await count();
+    await page.waitForTimeout(300);
+    return await count() - before;
+  }, { message: 'A paused, settled constellation stops drawing', timeout: 8000 }).toBe(0);
+  await stage.getByRole('button', { name: 'Reset view', exact: true }).click();
+  await expectReadableLabels(page, stage, 'Reset overview');
 });

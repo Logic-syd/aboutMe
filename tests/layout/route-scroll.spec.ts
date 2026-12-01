@@ -9,7 +9,7 @@ async function expectHomepageTop(page: Page, url: string) {
   await expect(page.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport();
 }
 
-test('project selection stays local and consecutive homepage refreshes start at the top', async ({ page }) => {
+test('homepage section reading stays local and consecutive homepage refreshes start at the top', async ({ page }) => {
   await page.addInitScript(() => {
     if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type !== 'reload') return;
     const positions: number[] = [];
@@ -17,10 +17,8 @@ test('project selection stays local and consecutive homepage refreshes start at 
     window.addEventListener('scroll', () => positions.push(window.scrollY), { passive: true });
   });
   await page.goto('/?source=refresh-check');
-  await page.getByRole('tab', { name: /^Personal / }).click();
-  const project = page.locator('#personal-projects .graph-project-entry > button').first();
-  await project.click();
-  await expect(project).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#career-history').scrollIntoViewIfNeeded();
+  await page.locator('[aria-controls=career-experience-fingard]').click();
   await expect(page).toHaveURL('/?source=refresh-check');
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
@@ -33,8 +31,8 @@ test('project selection stays local and consecutive homepage refreshes start at 
 });
 
 test('homepage refresh clears a previous catalog anchor but explicit section links still work', async ({ page }) => {
-  await page.goto('/?source=shared#personal-projects');
-  await expect(page.getByRole('tab', { name: /^Personal / })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/?source=shared#work');
+  await expect(page.locator('#work-title')).toBeInViewport();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
   for (let refresh = 0; refresh < 2; refresh++) {
@@ -42,16 +40,16 @@ test('homepage refresh clears a previous catalog anchor but explicit section lin
     await expectHomepageTop(page, '/?source=shared');
   }
 
-  await page.getByRole('link', { name: 'All skills' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation', exact: true }).getByRole('link', { name: 'Skills', exact: true }).click();
   await expect(page).toHaveURL('/?source=shared#skills');
-  await expect(page.locator('#skills h2')).toBeInViewport();
+  await expect(page.locator('#skills').getByRole('heading', { name: 'Technologies', exact: true })).toBeInViewport();
 });
 
 test('refresh preserves a project detail chapter link', async ({ page }) => {
-  await page.goto('/projects/isolarcloud#data-access');
-  await expect(page.locator('#data-access')).toBeInViewport();
+  await page.goto('/projects#reader-isolarcloud-data-access');
+  await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
   await page.reload();
   await page.waitForLoadState('networkidle');
-  await expect(page).toHaveURL('/projects/isolarcloud#data-access');
-  await expect(page.locator('#data-access')).toBeInViewport();
+  await expect(page).toHaveURL('/projects#reader-isolarcloud-data-access');
+  await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
 });

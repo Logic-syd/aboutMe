@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
 
 async function fits(page: Page) {
-  const result = await page.locator('#app-builder').evaluate(chapter => {
+  const result = await page.locator('#reader-low-code-platform-app-builder').evaluate(chapter => {
     const demo = chapter.querySelector<HTMLElement>('[data-case-demo]')!;
     return {
       horizontal: document.documentElement.scrollWidth <= innerWidth + 1 && demo.scrollWidth <= demo.clientWidth + 1,
@@ -28,7 +28,7 @@ async function drag(page: Page, source: Locator, target: Locator) {
 }
 
 test('low-code builder connects drag, properties, themes and working form values', async ({ page }) => {
-  await page.goto('/projects/low-code-platform');
+  await page.goto('/projects#low-code-platform');
   const demo = page.locator('[data-case-demo="low-code"]');
   await drag(page, demo.getByRole('button', { name: 'Add Text field', exact: true }), demo.getByTestId('drop-visit'));
   await expect(demo.locator('[data-block-id="visit"] [data-block-id="block-1"]')).toHaveCount(1);
@@ -64,7 +64,7 @@ test('low-code builder connects drag, properties, themes and working form values
 });
 
 test('low-code builder rejects cycles and depth overflow and supports click-only editing', async ({ page }) => {
-  await page.goto('/projects/low-code-platform');
+  await page.goto('/projects#low-code-platform');
   const demo = page.locator('[data-case-demo="low-code"]');
   await demo.getByRole('button', { name: 'Site visit 2 items', exact: true }).click();
   await demo.getByRole('button', { name: 'Add Field group', exact: true }).click();

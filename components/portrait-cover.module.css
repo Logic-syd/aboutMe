@@ -1,0 +1,107 @@
+.cover { --portrait-progress: 0; --signature-size: clamp(96px, 12vw, 172px); --header-height: 80px; --scene-height: calc(100svh - 80px); --portrait-width: min(38vw, calc((var(--scene-height) - 200px) * .8)); --portrait-height: calc(var(--scene-height) - 200px); height: calc(var(--scene-height) + 44svh); position: relative; }
+.scene { height: var(--scene-height); min-height: 480px; position: sticky; top: var(--header-height); overflow: hidden; isolation: isolate; background: #eff2ec; }
+.scene::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(#2b614526 .8px, transparent .9px); background-size: 21px 21px; opacity: var(--portrait-progress); pointer-events: none; }
+.nameBackdrop { position: absolute; inset: 50% 0 auto; z-index: -1; display: flex; flex-direction: column; gap: clamp(16px, 3.5svh, 40px); transform: translateY(-50%); font-family: var(--editorial-serif), Georgia, serif; font-size: clamp(64px, 11vw, 144px); line-height: .95; letter-spacing: -.025em; white-space: nowrap; color: #1c2d24; opacity: var(--name-opacity, 0); pointer-events: none; user-select: none; }
+.nameTrack { display: flex; width: max-content; animation: nameMarquee 24s linear infinite; animation-play-state: paused; }
+.nameTrack:nth-child(2) { animation-direction: reverse; }
+.nameSequence { display: flex; justify-content: space-around; gap: .18em; min-width: 100vw; flex-shrink: 0; }
+.namePair { padding-inline-end: .18em; }
+.nameTrack:first-child .namePair > span:nth-child(2), .nameTrack:nth-child(2) .namePair > span:first-child { color: transparent; -webkit-text-stroke: 2px #263e30; }
+.nameSeparator { color: #263e30; }
+.cover[data-name-running='true'][data-name-exposed='true'][data-name-paused='false'] .nameTrack { animation-play-state: running; }
+@keyframes nameMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.photograph { position: absolute; top: calc(var(--portrait-progress) * 85px); left: 50%; transform: translateX(-50%); width: calc(100% - (100% - var(--portrait-width)) * var(--portrait-progress)); height: calc(100% - (100% - var(--portrait-height)) * var(--portrait-progress)); overflow: hidden; border-radius: calc(24px * var(--portrait-progress)); }
+.photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 79% calc(43% * var(--portrait-progress)); }
+.photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
+.availability { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); width: max-content; padding: 9px 18px; border: 1px solid #2844324d; border-radius: 40px; background: #f3f5efc9; color: #243c31; backdrop-filter: blur(10px); font-size: 13px; line-height: 1.4; text-align: center; }
+.roleCard, .educationCard, .apiCard, .wordweaveCard { position: absolute; display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; opacity: calc(1 - var(--portrait-progress)); }
+.roleCard { top: 22%; left: 7%; rotate: -6deg; background: #29553e; color: #fff; }
+.educationCard { top: 42%; right: 5%; rotate: 5deg; background: #fbfcf8; color: #253a30; }
+.roleCard span, .educationCard span, .apiCard span, .wordweaveCard span { font-family: var(--editorial-serif), Georgia, serif; font-size: 26px; line-height: 1.1; }
+.roleCard small, .educationCard small, .apiCard small, .wordweaveCard small { font-size: 12px; }
+.apiCard { top: 43%; left: 8%; rotate: 4deg; background: #fbfcf8; color: #253a30; }
+.wordweaveCard { top: 67%; left: 5%; rotate: -4deg; background: #f0dce3; color: #44303a; }
+.hikingCard { position: absolute; top: 26%; left: 38%; padding: 8px 16px; rotate: 5deg; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392e99; color: #fff; font-size: 15px; opacity: calc(1 - var(--portrait-progress)); }
+.languageCard { position: absolute; right: 7%; bottom: 27%; padding: 8px 16px; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392e99; color: #fff; font-size: 13px; rotate: -5deg; opacity: calc(1 - var(--portrait-progress)); }
+.identity { position: absolute; top: 60%; left: 50%; width: max-content; max-width: 94%; transform: translate(-50%, -20%); text-align: center; pointer-events: none; }
+.identity h1 { font-family: var(--handwritten), cursive; font-size: calc(var(--signature-size) * (1 - var(--portrait-progress)) + var(--portrait-width) * .25 * var(--portrait-progress)); font-weight: 400; line-height: .9; letter-spacing: 0; color: #fff8ee; text-shadow: 0 2px 20px #152d2538; }
+.identity > p { margin-top: 16px; font-size: clamp(17px, 1.7vw, 24px); color: #fff; text-shadow: 0 1px 8px #102c24b3; }
+.cover[data-framed='true'] .identity h1 { color: #265a3e; text-shadow: 0 1px 2px #ffffff99; }
+.cover[data-framed='true'] .identity > p { color: #173b29; background: #f3f5eef2; border-radius: 5px; width: max-content; max-width: 100%; padding: 4px 10px; margin-inline: auto; font-size: 17px; text-shadow: none; }
+.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px; border: 1px solid #49654e52; border-radius: 40px; background: #eef2eac9; backdrop-filter: blur(12px); }
+.actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 24px; border: 1px solid #29453277; border-radius: 30px; color: #203d2b; font-size: 14px; white-space: nowrap; }
+.actions a:first-child { background: #29553e; color: #fff; border-color: #29553e; }
+.actions a:hover { background: #d5e3d4; color: #193b2b; }
+.heroMotionControl { position: absolute; right: 5%; bottom: 10px; }
+.cover[data-ribbon-control-visible='true'] .heroMotionControl:not(:focus-within) { visibility: hidden; }
+.motionControl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid #304c3b40; border-radius: 24px; padding: 8px 14px; color: #304c3b; background: #f3f5eff2; font: 13px var(--sans); cursor: pointer; }
+.motionControl svg { width: 12px; height: 12px; fill: currentColor; }
+.motionControl:hover { background: #dce5db; }
+.motionControl:focus-visible { outline: 3px solid #c47f96; outline-offset: 3px; }
+.ribbonRegion { position: relative; z-index: 2; overflow: hidden; padding: clamp(24px, 3vw, 48px) 0 12px; margin-top: -16px; }
+.ribbon { width: 106%; margin-left: -3%; rotate: -1.5deg; overflow: hidden; background: #29553e; color: #fbfcf8; padding: 12px 0; }
+.keywordTrack { display: flex; width: max-content; animation: nameMarquee 42s linear infinite; animation-play-state: paused; }
+.ribbonRegion[data-motion-running='true'][data-motion-paused='false'] .keywordTrack { animation-play-state: running; }
+.keywordSequence { display: flex; align-items: center; flex-shrink: 0; min-width: 100vw; margin: 0; padding: 0; list-style: none; font: 400 clamp(23px, 2.1vw, 30px)/1.4 var(--editorial-serif), Georgia, serif; letter-spacing: .015em; white-space: nowrap; }
+.keywordSequence li { display: flex; align-items: center; }
+.keywordSequence li::after { content: '·'; margin-inline: 28px; }
+.ribbonMotionControl { display: flex; justify-content: flex-end; padding: clamp(18px, 3vw, 38px) 5% 0; }
+.ribbonMotionControl .motionControl { background: transparent; }
+.cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
+@media (max-width: 800px) {
+ .cover { --header-height: 156px; --scene-height: calc(100svh - 156px); --portrait-width: min(65vw, 420px); --portrait-height: calc(var(--scene-height) - 200px); }
+ .roleCard { top: 23%; left: 4%; padding: 10px 14px; }
+ .educationCard { top: 36%; right: 4%; padding: 10px 14px; }
+ .roleCard span, .educationCard span { font-size: 22px; }
+ .hikingCard { display: none; }
+ .apiCard, .wordweaveCard { padding: 10px 14px; }
+ .apiCard span, .wordweaveCard span { font-size: 22px; }
+ .apiCard { left: 4%; top: 45%; }
+ .wordweaveCard { left: 4%; top: 73%; }
+}
+@media (max-width: 520px) {
+ .cover { --scene-height: max(620px, calc(100svh - 156px)); --portrait-width: 76vw; --portrait-height: calc(var(--scene-height) - 220px); }
+ .photograph img { object-position: 80% calc(45% * var(--portrait-progress)); }
+ .availability { top: 14px; padding: 8px 11px; font-size: 11px; }
+ .roleCard { top: 12%; left: 14px; }
+ .educationCard { top: 29%; right: 13px; }
+ .roleCard span, .educationCard span { font-size: 18px; }
+ .roleCard small, .educationCard small { font-size: 10px; }
+ .languageCard { display: none; }
+ .identity { top: 61%; }
+ .cover { --signature-size: clamp(80px, 24vw, 96px); }
+ .identity > p { font-size: 16px; }
+ .actions { bottom: 76px; }
+ .actions a { padding: 10px 19px; font-size: 13px; }
+ .heroMotionControl { right: 18px; bottom: 12px; }
+ .nameBackdrop { font-size: 24vw; }
+ .nameTrack:first-child .namePair > span:nth-child(2), .nameTrack:nth-child(2) .namePair > span:first-child { -webkit-text-stroke-width: 1px; }
+ .apiCard, .wordweaveCard { top: 44%; max-width: calc(50% - 28px); padding: 9px 12px; }
+ .apiCard { left: 14px; }
+ .wordweaveCard { left: auto; right: 14px; }
+ .apiCard span, .wordweaveCard span { font-size: 17px; }
+ .apiCard small, .wordweaveCard small { font-size: 10px; line-height: 1.3; }
+ .ribbonRegion { padding-top: 22px; }
+ .ribbon { padding-block: 10px; }
+ .keywordSequence li::after { margin-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .cover { --portrait-progress: 1; --name-opacity: 1; height: var(--scene-height); }
+ .scene { position: relative; top: 0; }
+ .nameTrack, .keywordTrack { animation: none; }
+ .heroMotionControl, .ribbonMotionControl { display: none; }
+ .ribbon { rotate: none; width: 100%; margin-left: 0; padding-inline: 20px; }
+ .keywordTrack { width: 100%; }
+ .keywordSequence { width: 100%; min-width: 0; flex-wrap: wrap; justify-content: center; gap: 8px 24px; white-space: normal; }
+ .keywordSequence li::after { content: none; }
+ .keywordSequence[aria-hidden='true'] { display: none; }
+}
+
+.cover[data-framed='true'] .roleCard, .cover[data-framed='true'] .educationCard, .cover[data-framed='true'] .languageCard, .cover[data-framed='true'] .apiCard, .cover[data-framed='true'] .wordweaveCard, .cover[data-framed='true'] .hikingCard { visibility: hidden; }
+
+@media (min-width: 801px) and (max-height: 760px) { .identity { top: 54%; } .cover { --signature-size: clamp(84px, 10vw, 124px); } .identity > p { margin-top: 10px; } }
+@media (max-width: 520px) {
+ .roleCard, .educationCard { top: 9%; max-width: calc(50% - 22px); padding: 9px 12px; }
+ .roleCard span, .educationCard span { font-size: 16px; }
+ .educationCard { right: 14px; }
+}

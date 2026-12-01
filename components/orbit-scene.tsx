@@ -13,7 +13,7 @@ export function OrbitScene() {
       </svg>
     </div>
     <nav className="orbit-projects" aria-label="Explore project case studies">
-      {projects.filter(project => project.heroTitle).slice(0, 6).map((project, index) => <Link className={`orbit-card orbit-card-${index + 1}`} href={`/projects/${project.slug}`} key={project.slug}>
+      {projects.filter(project => project.heroTitle).slice(0, 6).map((project, index) => <Link className={`orbit-card orbit-card-${index + 1}`} href={`/projects#${project.slug}`} key={project.slug}>
         <span className="orbit-card-meta"><span>PROJECT / {project.number}</span><span aria-hidden="true">↗</span></span>
         <strong>{project.heroTitle}</strong>
         <span className="orbit-card-detail">{project.heroDetail}</span>

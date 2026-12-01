@@ -1,85 +1,153 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { projects } from '../../lib/projects';
 
-test('project categories are discoverable, keyboard accessible and keep all case-study links', async ({ page }) => {
-  const response = await page.goto('/#project-explorer');
-  // Both catalogs must exist in the server HTML, including the inactive tab.
+async function expectAlignedRows(page: Page) {
+  if (page.viewportSize()!.width <= 700) return;
+  const cards = await page.locator('.universe-project-card').evaluateAll(elements => elements.map(element => {
+    const card = element.getBoundingClientRect();
+    const cover = element.querySelector('.project-cover')!.getBoundingClientRect();
+    return { top: card.top, bottom: card.bottom, coverTop: cover.top, coverBottom: cover.bottom, titleTop: element.querySelector('h3')!.getBoundingClientRect().top, footerBottom: element.querySelector('.project-card-bottom')!.getBoundingClientRect().bottom };
+  }));
+  for (let index = 0; index + 1 < cards.length; index += 2) {
+    for (const key of ['top', 'bottom', 'coverTop', 'coverBottom', 'titleTop', 'footerBottom'] as const) {
+      expect(Math.abs(cards[index][key] - cards[index + 1][key]), `Card pair ${index / 2 + 1}: ${key} aligns`).toBeLessThanOrEqual(1);
+    }
+  }
+}
+
+test('the collection exposes every project and filters without losing access to cases', async ({ page }) => {
+  const response = await page.goto('/projects');
   const html = await response!.text();
-  for (const project of projects) expect(html).toContain(`href="/projects/${project.slug}"`);
-
-  const tabs = page.getByRole('tablist', { name: 'Project categories' });
-  const work = tabs.getByRole('tab', { name: /^Work / });
-  const personal = tabs.getByRole('tab', { name: /^Personal / });
-  const catalog = page.locator('.graph-project-navigation');
-  await expect(work).toHaveAttribute('aria-selected', 'true');
-  await expect(personal).toBeVisible();
-  await expect(catalog.locator('a.graph-project-case-link')).toHaveCount(projects.length);
-
-  const first = page.locator('#professional-work .graph-project-entry').first();
-  await first.locator(':scope > button').click();
-  await first.locator('.project-technology-panel > div > button').first().click();
-  await expect(first.getByRole('list', { name: 'Selected technology contributions' })).toBeVisible();
-
-  await work.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(personal).toBeFocused();
-  await expect(personal).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#personal-projects')).toBeVisible();
-  await expect(page.locator('#professional-work')).toBeHidden();
-  await expect(page.locator('.graph-project-entry[data-selected="true"]')).toHaveCount(0);
-  await expect(page.locator('.project-technology-panel')).toHaveCount(0);
-  await expect(catalog.locator('a.graph-project-case-link')).toHaveCount(projects.length);
-
-  await page.keyboard.press('Home');
-  await expect(work).toBeFocused();
-  await expect(work).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('ArrowLeft');
-  await expect(personal).toBeFocused();
-  await expect(personal).toHaveAttribute('aria-selected', 'true');
+  for (const project of projects) expect(html).toContain(`href="/projects#${project.slug}"`);
+  const cards = page.locator('.universe-project-card');
+  await expect(cards).toHaveCount(projects.filter(project => project.kind === 'commercial').length);
+  const filters = page.getByRole('group', { name: 'Filter projects' });
+  await expect(filters.getByRole('button', { name: /^Work/ })).toHaveAttribute('aria-pressed', 'true');
+  const buttons = await filters.getByRole('button').evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { top: box.top, height: box.height, width: box.width };
+  }));
+  for (const button of buttons.slice(1)) for (const key of ['top', 'height', 'width'] as const) expect(Math.abs(button[key] - buttons[0][key])).toBeLessThanOrEqual(1);
+  for (const [label, kind] of [['Personal', 'independent'], ['Work', 'commercial']] as const) {
+    const button = filters.getByRole('button', { name: new RegExp(`^${label}`) });
+    await button.focus(); await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards).toHaveCount(projects.filter(project => project.kind === kind).length);
+    for (const card of await cards.all()) await expect(card).toHaveClass(new RegExp(kind));
+    await expectAlignedRows(page);
+  }
+  await filters.getByRole('button', { name: /^All projects/ }).click();
+  await expect(cards).toHaveCount(projects.length);
+  await expectAlignedRows(page);
+  await expect(page.locator('.drawer-handle')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('catalog anchors select the matching category and its controls stay usable', async ({ page, isMobile }) => {
-  // The browser profile uses a desktop Chromium instance for every viewport.
-  // Exercise the smallest supported phone width as well as the desktop matrix.
-  const narrow = isMobile || page.viewportSize()!.width < 801;
-  if (narrow) await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/#personal-projects');
-  const tabs = page.getByRole('tablist', { name: 'Project categories' });
-  await expect(tabs.getByRole('tab', { name: /^Personal / })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#personal-projects')).toBeVisible();
-  await page.evaluate(() => { window.location.hash = 'professional-work'; });
-  await expect(tabs.getByRole('tab', { name: /^Work / })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#professional-work')).toBeVisible();
+test('projects expand in the collection, tabs work with a keyboard, and close returns focus', async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
+  const opener = page.locator('#open-wordweave');
+  await opener.click();
+  await expect(page).toHaveURL('/projects#wordweave');
+  const reader = page.locator('#reader-wordweave');
+  await expect(reader).toBeFocused();
+  await expect(reader).toContainText('Independent full-stack developer');
+  const tabs = reader.getByRole('tablist', { name: 'Project details' });
+  await tabs.getByRole('tab', { name: 'Overview', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Screenshots', exact: true })).toBeFocused();
+  const screenshot = reader.locator('.reader-screen img');
+  await expect(screenshot).toBeVisible();
+  const first = await screenshot.getAttribute('src');
+  await reader.getByRole('group', { name: 'Choose a product screenshot' }).getByRole('button').nth(1).click();
+  await expect(screenshot).not.toHaveAttribute('src', first!);
+  await expect(reader.locator('.reader-screen a')).toHaveAttribute('target', '_blank');
+  await tabs.getByRole('tab', { name: 'Engineering notes', exact: true }).click();
+  await expect(reader.locator('.case-note-tabs')).toBeVisible();
+  await reader.locator('.case-note-tabs button').last().click();
+  await expect(reader.locator('.case-note-panel[aria-hidden="false"]')).toBeVisible();
+  await reader.getByRole('button', { name: 'Close project', exact: true }).click();
+  await expect(page.locator('.project-reader')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(page).toHaveURL('/projects');
+});
 
-  const scrollArea = page.locator('.graph-project-groups');
-  if (narrow) {
-    expect(await scrollArea.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
-    expect(await scrollArea.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
-  } else {
-    await tabs.scrollIntoViewIfNeeded();
-    const before = await tabs.boundingBox();
-    await scrollArea.evaluate(element => { element.scrollTop = element.scrollHeight; });
-    await expect.poll(() => scrollArea.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-    const after = await tabs.boundingBox();
-    expect(Math.abs(before!.y - after!.y)).toBeLessThan(1);
-    await expect(tabs.getByRole('tab', { name: /^Personal / })).toBeVisible();
+test('shared selections survive reload and browser history, and only one reader is open', async ({ page }) => {
+  await page.goto('/projects#wordweave');
+  await expect(page.locator('#reader-wordweave')).toBeInViewport();
+  await page.locator('#open-pfand-pause').click();
+  await expect(page).toHaveURL('/projects#pfand-pause');
+  await expect(page.locator('.project-reader')).toHaveCount(1);
+  await page.goBack();
+  await expect(page.locator('#reader-wordweave')).toBeInViewport();
+  await page.goForward();
+  await expect(page.locator('#reader-pfand-pause')).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#reader-pfand-pause')).toBeInViewport();
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Work/ }).click();
+  await expect(page.locator('.project-reader')).toHaveCount(0);
+  await expect(page).toHaveURL('/projects');
+});
+
+test('existing interactive demos run inside the reader and preserve real launch states', async ({ page }) => {
+  await page.goto('/projects#low-code-platform');
+  const reader = page.locator('#reader-low-code-platform');
+  await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Build your own app/ }).click();
+  await expect(reader.locator('[data-case-demo]')).toBeVisible();
+  await reader.getByRole('button', { name: 'Ocean theme', exact: true }).click();
+  await expect(reader.getByRole('button', { name: 'Ocean theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await reader.getByRole('button', { name: 'Try your app', exact: true }).click();
+  await expect(reader.getByRole('button', { name: 'Submit sample', exact: true })).toBeVisible();
+  await page.locator('#open-discovery-map').click();
+  await expect(page.locator('[data-project="discovery-map"]')).toContainText('Not released');
+  await expect(page.locator('#reader-discovery-map').getByRole('link', { name: /^Open project/ })).toHaveCount(0);
+  await page.locator('#open-love-story-theater').click();
+  await expect(page.locator('[data-project="love-story-theater"]')).toContainText('Offline');
+  await expect(page.locator('#reader-love-story-theater').getByRole('link', { name: /^Source Code/ })).toHaveAttribute('href', 'https://github.com/Logic-syd/Love-Story-Theater');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('inline commercial demos keep bounded frames and the API response remains usable', async ({ page }) => {
+  await page.goto('/projects');
+  for (const slug of ['renewable-energy-api', 'isolarcloud', 'sports-education']) {
+    await page.locator(`#open-${slug}`).click();
+    const reader = page.locator(`#reader-${slug}`);
+    if (slug === 'renewable-energy-api') await reader.getByRole('link', { name: /Try API debugging/ }).click();
+    else if (slug === 'sports-education') await reader.getByRole('link', { name: /Play the demo/ }).click();
+    else await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Interactive demo/ }).click();
+    const demo = reader.locator('[data-case-demo]');
+    await expect(demo).toBeVisible();
+    if (slug === 'renewable-energy-api') {
+      const run = demo.getByRole('button', { name: 'Run sample request', exact: true });
+      if (page.viewportSize()!.width > 800) {
+        expect(await run.evaluate(element => {
+          const action = element.getBoundingClientRect(), frame = element.closest('[data-case-demo]')!.getBoundingClientRect();
+          return action.top >= frame.top && action.bottom <= frame.bottom;
+        }), 'The main action is available without scrolling the configuration pane').toBe(true);
+      }
+      await run.click();
+      await expect(demo.getByRole('status')).toHaveText('Sample response received');
+      await demo.locator('summary').click();
+      await expect(demo.locator('pre')).toContainText('result_code');
+    }
+    const bounds = await reader.locator('.reader-demo').evaluate(element => ({ width: element.clientWidth, scrollWidth: element.scrollWidth, height: element.clientHeight, scrollHeight: element.scrollHeight }));
+    expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.width + 1);
+    if (page.viewportSize()!.width > 800) {
+      expect(bounds.height).toBeLessThan(page.viewportSize()!.height);
+      expect(bounds.scrollHeight).toBeLessThanOrEqual(bounds.height + 1);
+    }
   }
+});
 
-  const sizes = await page.evaluate(() => {
-    const minimum = (selector: string, property: 'fontSize' | 'minHeight') => Math.min(...Array.from(document.querySelectorAll<HTMLElement>(selector)).map(element => parseFloat(getComputedStyle(element)[property])));
-    return {
-      title: minimum('.graph-project-entry > button', 'fontSize'),
-      details: minimum('.graph-project-case-link', 'fontSize'),
-      hint: minimum('.three-stage-hint', 'fontSize'),
-      controls: minimum('.three-controls button', 'fontSize'),
-      controlTarget: minimum('.three-controls button', 'minHeight'),
-      horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
-    };
-  });
-  expect(sizes.title).toBeGreaterThanOrEqual(14);
-  expect(sizes.details).toBeGreaterThanOrEqual(12);
-  expect(sizes.hint).toBeGreaterThanOrEqual(12);
-  expect(sizes.controls).toBeGreaterThanOrEqual(12);
-  expect(sizes.controlTarget).toBeGreaterThanOrEqual(44);
-  expect(sizes.horizontalOverflow).toBe(false);
+test('project navigation and reading remain available in all three languages', async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
+  for (const [language, heading] of [['Deutsch', 'Projekte'], ['中文', '项目'], ['English', 'Projects']]) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    await expect(page.locator('h1')).toHaveText(new RegExp(heading));
+    await page.locator('#open-wordweave').click();
+    await expect(page.locator('#reader-wordweave')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.locator('.reader-close').click();
+  }
 });

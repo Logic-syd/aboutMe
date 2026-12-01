@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <defs><g id="insurer" stroke="#9a839f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="47" height="56" rx="5" fill="#fbf8fd"/><path d="M12 12h6m11 0h6M12 22h6m11 0h6M12 32h6m11 0h6m-14 24V43h10v13"/><path d="m40 23 10 4v12q-2 8-10 12-8-4-10-12V27z" fill="#e4d3e2"/><path d="m35 36 4 4 7-9"/></g><g id="bank" stroke="#8898b2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m0 15 26-15 26 15v5H0z" fill="#d7e0f0"/><path d="M4 20v33h44V20" fill="#f8fbff"/><path d="M12 25v23m14-23v23m14-23v23M0 54h52M4 60h44"/><circle cx="26" cy="12" r="3"/></g></defs>
+  <g stroke="#c3afc9" stroke-width="1.6"><path d="m118 118 92 62h65m-167 52 102-52m-36-80 36 80m-24 74 24-74"/><path d="m445 180 65 0 93-64m-93 64 101 56m-101-56 34-82m-34 82 40 77" stroke="#b6c3d9"/></g>
+  <use href="#insurer" x="66" y="76"/><use href="#insurer" x="153" y="53"/><use href="#insurer" x="58" y="203"/><use href="#insurer" x="162" y="234"/>
+  <use href="#bank" x="578" y="74"/><use href="#bank" x="521" y="40"/><use href="#bank" x="594" y="213"/><use href="#bank" x="524" y="240"/>
+  <ellipse cx="360" cy="246" rx="88" ry="9" fill="#b5a1c9" fill-opacity=".18"/>
+  <circle cx="360" cy="180" r="73" fill="#e5dcef" stroke="#b19bc5" stroke-width="2"/>
+  <circle cx="360" cy="180" r="62" fill="#faf6fd" stroke="#d3c4e1"/>
+  <path d="M341 154h40m-7-6 7 6-7 6m5 10h-40m7-6-7 6 7 6" stroke="#ac8cbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M222 167h49m-7-6 7 6-7 6m-42 20h49m-42-6-7 6 7 6" stroke="#b79cbd"/><path d="M448 167h49m-7-6 7 6-7 6m-42 20h49m-42-6-7 6 7 6" stroke="#9baecb"/></g>
+  <g font-family="Arial,sans-serif" text-anchor="middle"><text x="360" y="205" fill="#705384" font-size="24">Ronghe Pay</text><text x="132" y="325" fill="#806488" font-size="21">10+ insurers</text><text x="585" y="325" fill="#647d9b" font-size="21">Dozens of banks</text><text x="360" y="284" fill="#8b769b" font-size="16">Collections · Payouts</text></g>
+</svg>

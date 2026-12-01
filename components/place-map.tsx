@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import type { Map as LeafletMap, PathOptions } from 'leaflet';
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 import type { PlaceStory } from '@/lib/place-stories';
 
 export function PlaceMap({ place }: { place: PlaceStory }) {
+  const { t } = usePortfolioLanguage();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const areaBounds = useRef(place.bounds);
@@ -72,9 +74,9 @@ export function PlaceMap({ place }: { place: PlaceStory }) {
 
   return <div className={`place-map-frame ${state === 'unavailable' ? 'is-unavailable' : ''}`}>
     <div ref={container} className="career-map-canvas geographic-map" role="region" aria-label={`Geographic map of ${place.name}, ${place.region}`} />
-    {state === 'ready' && <><div className="place-map-badge"><span className="eyebrow">{place.neighbourhood ? 'MY NEIGHBOURHOOD' : 'AREA VIEW'}</span><strong>{place.neighbourhood ?? place.name}</strong><small>{place.neighbourhood ? `${place.name} · ${place.region}` : place.region}</small></div><span className="place-map-north" aria-hidden="true">N ↑</span></>}
-    {state === 'loading' && <p className="place-map-status" role="status">Opening {place.name}…</p>}
-    {state === 'unavailable' && <p className="place-map-status" role="status">The area map could not load. You can still read the place story below or return to the growth map.</p>}
-    {state === 'ready' && <button className="place-map-reset" type="button" onClick={() => map.current?.fitBounds(areaBounds.current, { padding: [8, 8], animate: false })}>Reset area view ↗</button>}
+    {state === 'ready' && <><div className="place-map-badge"><span className="eyebrow">{t(place.neighbourhood ? 'My neighbourhood' : 'Area view')}</span><strong>{t(place.neighbourhood ?? place.name)}</strong><small>{place.neighbourhood ? `${t(place.name)} · ${t(place.region)}` : t(place.region)}</small></div><span className="place-map-north" aria-hidden="true">N ↑</span></>}
+    {state === 'loading' && <p className="place-map-status" role="status">{t('Opening')} {t(place.name)}…</p>}
+    {state === 'unavailable' && <p className="place-map-status" role="status">{t('The area map could not load. You can still read the place story below or return to the growth map.')}</p>}
+    {state === 'ready' && <button className="place-map-reset" type="button" onClick={() => map.current?.fitBounds(areaBounds.current, { padding: [8, 8], animate: false })}>{t('Reset area view ↗')}</button>}
   </div>;
 }
