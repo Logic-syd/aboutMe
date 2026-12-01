@@ -52,13 +52,13 @@ test('the inline API case opens the complete case without hiding chapters behind
   await expect(page).toHaveURL('/projects#renewable-energy-api');
 });
 
-test('inline solar and sports cases retain their specialized chapters and alternate topics', async ({ page }) => {
+test('inline solar and sports cases retain their complete original chapters and alternate topics', async ({ page }) => {
   for (const { slug, chapters } of [
     { slug: 'isolarcloud', chapters: [
       ['Screenshots', 'product'], ['Plants & devices', 'features'], ['Engineering notes', 'migration'], ['Interactive demo', 'data-access'],
     ] },
     { slug: 'sports-education', chapters: [
-      ['Camera to feedback', 'sports-pipeline'], ['From 2 to 8 cameras', 'sports-scaling'], ['Engineering notes', 'sports-migration'],
+      ['Follow the data', 'sports-pipeline'], ['From 2 to 8 cameras', 'sports-scaling'], ['Explore the migration', 'sports-migration'],
     ] },
   ]) {
     await page.goto(`/projects/${slug}`);
@@ -67,11 +67,18 @@ test('inline solar and sports cases retain their specialized chapters and altern
 
     await page.goto(`/projects#${slug}`);
     const reader = page.locator(`#reader-${slug}`);
+    if (slug === 'sports-education') {
+      await expect(reader.getByRole('tablist', { name: 'Project details', exact: true })).toHaveCount(0);
+      await expect(reader.getByRole('heading', { name: 'A sample assessment session', exact: true })).toBeVisible();
+      for (const chapter of await reader.locator('[data-case-screen]').all()) await completeChapter(page, chapter);
+    }
     for (const [tab, id] of chapters) {
-      await reader.getByRole('tablist', { name: 'Project details', exact: true }).getByRole('tab', { name: tab, exact: true }).click();
+      if (slug === 'sports-education') await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: new RegExp(tab) }).click();
+      else await reader.getByRole('tablist', { name: 'Project details', exact: true }).getByRole('tab', { name: tab, exact: true }).click();
       if (id === 'data-access') await reader.getByRole('button', { name: 'The workflow', exact: true }).click();
-      const chapter = reader.locator('[data-case-screen]');
+      const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator('[data-case-screen]');
       await expect(chapter).toHaveText(original.get(tab)!);
+      await expect(page).toHaveURL(`/projects#${slug}`);
       await completeChapter(page, chapter);
       for (const topic of await chapter.locator('.case-note-tabs button').all()) {
         await topic.click();

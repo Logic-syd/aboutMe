@@ -8,8 +8,8 @@ import { useState, type KeyboardEvent } from 'react';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
 import { ApiProjectReader } from '@/components/api-project-reader';
+import { SportsProjectReader } from '@/components/sports-project-reader';
 import { SolarCaseFacts, SolarFeaturesChapter, SolarMigrationChapter, SolarProductChapter } from '@/components/isolarcloud-case-content';
-import { SportsPipelineChapter, SportsScalingChapter, SportsMigrationChapter, SportsRelatedProject } from '@/components/sports-case-content';
 import { DataAccessChapter } from '@/components/data-access-chapter';
 import { RunningShowcase } from '@/components/running-showcase';
 import { MobileGallery, PortraitGallery } from '@/components/project-gallery';
@@ -19,14 +19,15 @@ import { displayImage } from '@/lib/image-assets';
 import { caseIntroductions, caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
 
-const SportsDemo = dynamic(() => import('./sports-assessment-demo').then(module => module.SportsAssessmentDemo));
 const LowCodeDemo = dynamic(() => import('./low-code-demo').then(module => module.LowCodeDemo));
-const demos = { 'sports-education': SportsDemo, 'low-code-platform': LowCodeDemo };
+const demos = { 'low-code-platform': LowCodeDemo };
 
 type ReaderProps = { project: Project; onClose: () => void };
 
 export function ProjectReader(props: ReaderProps) {
-  return props.project.slug === 'renewable-energy-api' ? <ApiProjectReader {...props} /> : <TabbedProjectReader {...props} />;
+  if (props.project.slug === 'renewable-energy-api') return <ApiProjectReader {...props} />;
+  if (props.project.slug === 'sports-education') return <SportsProjectReader {...props} />;
+  return <TabbedProjectReader {...props} />;
 }
 
 function TabbedProjectReader({ project, onClose }: ReaderProps) {
@@ -35,7 +36,6 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
   const [image, setImage] = useState(0);
   const screens = project.screenshots ?? [];
   const isSolar = project.slug === 'isolarcloud';
-  const isSports = project.slug === 'sports-education';
   const isRunning = project.slug === 'running-mini-program';
   const introduction = caseIntroductions[project.slug as keyof typeof caseIntroductions];
   const Demo = demos[project.slug as keyof typeof demos];
@@ -46,7 +46,6 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
     ...(project.mobileScreenshots?.length ? [{ id: 'mobile', label: 'Mobile interface' }] : []),
     ...(isSolar ? [{ id: 'features', label: 'Plants & devices' }] : []),
     ...(Demo || isSolar ? [{ id: 'demo', label: 'Interactive demo' }] : []),
-    ...(isSports ? [{ id: 'pipeline', label: 'Camera to feedback' }, { id: 'scaling', label: 'From 2 to 8 cameras' }] : []),
     ...(!introduction ? [{ id: 'workflow', label: 'Workflow' }] : []),
     { id: 'engineering', label: 'Engineering notes' },
     ...(project.delivery ? [{ id: 'delivery', label: 'Project outcome' }] : []),
@@ -69,14 +68,12 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
     <div role="tabpanel" id={`${prefix}-panel`} aria-labelledby={`${prefix}-${tab}-tab`} tabIndex={0}>
       {tab === 'overview' && <CaseChapter id={`${prefix}-overview`} title={t(introduction?.title ?? project.caseHeadings?.problem ?? 'The idea')}>
         <div className="reader-overview">
-          <div>{introduction && <p>{t(introduction.description)}</p>}<p>{t(project.problem)}</p>{isSports && <p>{t(introduction.contribution)}</p>}</div>
-          <div><h3>{t('My part')}</h3><p className="reader-role">{t(introduction?.role ?? project.role)}</p>{introduction && !isSports && <p>{t(introduction.contribution)}</p>}<ul>{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></div>
+          <div>{introduction && <p>{t(introduction.description)}</p>}<p>{t(project.problem)}</p></div>
+          <div><h3>{t('My part')}</h3><p className="reader-role">{t(introduction?.role ?? project.role)}</p>{introduction && <p>{t(introduction.contribution)}</p>}<ul>{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></div>
         </div>
         {isSolar ? <SolarCaseFacts /> : <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
       </CaseChapter>}
       {tab === 'features' && <SolarFeaturesChapter id={`${prefix}-features`} />}
-      {tab === 'pipeline' && <SportsPipelineChapter id={`${prefix}-pipeline`} />}
-      {tab === 'scaling' && <SportsScalingChapter id={`${prefix}-scaling`} />}
       {tab === 'screens' && (isRunning ? <RunningShowcase id={`${prefix}-screens`} /> : isSolar ? <SolarProductChapter id={`${prefix}-screens`} project={project} /> : project.screenshotLayout === 'portrait-grid' ? <PortraitGallery id={`${prefix}-screens`} screens={screens} /> : screen && <CaseChapter id={`${prefix}-screens`} title={t('Inside the project')} layout="media">
         <div className="reader-image-picker" role="group" aria-label={t('Choose a product screenshot')}>{screens.map((item, index) => <button key={item.src} onClick={() => setImage(index)} aria-pressed={image === index}>{t(item.label ?? `Screen ${index + 1}`)}</button>)}</div>
         <figure className="reader-screen"><a href={screen.src} target="_blank" rel="noopener noreferrer" aria-label={t('Open full image')}><Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 85vw, 1000px" /></a><figcaption>{t(screen.caption)}</figcaption></figure>
@@ -85,7 +82,7 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
       {tab === 'mobile' && project.mobileScreenshots && <MobileGallery id={`${prefix}-mobile`} screens={project.mobileScreenshots} description={project.mobileDescription} highlights={project.mobileHighlights} />}
       {tab === 'demo' && (isSolar ? <DataAccessChapter id={`${prefix}-demo`} inline /> : Demo && <CaseChapter id={`${prefix}-demo`} title={t(demoCopy.title)} description={t(demoCopy.description)} layout="demo"><div className="reader-demo"><Demo /></div></CaseChapter>)}
       {tab === 'workflow' && <CaseChapter id={`${prefix}-workflow`} title={t('Workflow')}><div className="reader-workflow"><Diagram project={project} compact /></div></CaseChapter>}
-      {tab === 'engineering' && (isSolar ? <SolarMigrationChapter id={`${prefix}-engineering`} /> : isSports ? <><SportsMigrationChapter id={`${prefix}-engineering`} /><SportsRelatedProject inline /></> : <CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
+      {tab === 'engineering' && (isSolar ? <SolarMigrationChapter id={`${prefix}-engineering`} /> : <CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
         <CaseNotes label={t('Engineering notes')} notes={project.decisions.map(item => ({ label: t(item.title), title: t(item.title), body: <p>{t(item.text)}</p> }))} />
       </CaseChapter>)}
       {tab === 'delivery' && <CaseChapter id={`${prefix}-delivery`} title={t(project.caseHeadings?.delivery ?? 'Current status')}><div className="reader-outcome"><p>{t(project.delivery!)}</p>{project.lesson && <><h3>{t('What I learned')}</h3><p>{t(project.lesson)}</p></>}</div></CaseChapter>}
