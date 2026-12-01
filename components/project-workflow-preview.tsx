@@ -4,6 +4,10 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 type WorkflowIllustration = { src: string; alt: string };
 
 export const projectWorkflowIllustrations: Record<string, WorkflowIllustration> = {
+  'glp-sme-financing': {
+    src: '/images/financing-platform.svg',
+    alt: 'A financing platform with currency conversion and downloadable account statements.',
+  },
   'running-mini-program': {
     src: '/images/student-sports-flow.svg',
     alt: 'On the left, a student follows camera exercises on a phone. On the right, a runner records a route on a phone.',
@@ -42,6 +46,5 @@ export function ProjectWorkflowPreview({ illustration }: { illustration: Workflo
   const { t } = usePortfolioLanguage();
   return <div className="project-workflow-preview" data-workflow-preview>
     <Image src={illustration.src} width={720} height={378} sizes="(max-width: 700px) 90vw, 44vw" alt={t(illustration.alt)} />
-    <span className="project-workflow-caption">{t('Illustrative workflow')}</span>
   </div>;
 }

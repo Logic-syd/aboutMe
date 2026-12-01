@@ -12,7 +12,7 @@ test('the sports card uses a static system illustration and opens the complete c
   await card.scrollIntoViewIfNeeded();
   await expect(picture).toHaveAttribute('src', '/images/sports-assessment-flow.svg');
   await expect.poll(() => picture.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(card.getByText('Illustrative workflow', { exact: true })).toBeVisible();
+  await expect(card.getByText('Illustrative workflow', { exact: true })).toHaveCount(0);
   await expect(card.locator('.project-cover-flow')).toHaveCount(0);
   await expect(card.locator('canvas, video')).toHaveCount(0);
   const cover = await card.locator('.project-cover').boundingBox();

@@ -4,8 +4,10 @@ import { SectionNavigation } from '@/components/section-navigation';
 import { LanguageSwitcher, Text } from '@/components/portfolio-language';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { contactPhoto } from '@/lib/about';
+import { HomeHeader } from '@/components/home-header';
 
 export function Header({ detail = false, sidebar = false }: { detail?: boolean; sidebar?: boolean }) {
+  if (sidebar && !detail) return <HomeHeader />;
   return <><header className={`site-header shell craft-header ${sidebar ? 'floating-navigation-header' : ''}`}>
     <Link className="wordmark" href="/" aria-label="Yidan Shao home">ys<span>.</span></Link>
     <nav className="header-sections" aria-label="Main navigation"><SectionNavigation detail={detail} sidebar={false} /></nav>

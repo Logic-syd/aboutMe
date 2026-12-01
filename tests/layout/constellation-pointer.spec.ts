@@ -52,6 +52,24 @@ test('real sphere clicks expand locally on either side and hover never rearrange
     const satellites = Object.entries(nodes).filter(([name]) => name.startsWith(`technology-${slug}-`)).map(([, point]) => point);
     expect(satellites.length).toBeGreaterThanOrEqual(4);
     const frame = (await stage.boundingBox())!;
+    const root = nodes['root-root'];
+    expect(Math.abs(root.x - frame.x - frame.width / 2), 'My work stays at the horizontal center').toBeLessThan(1);
+    expect(Math.abs(root.y - frame.y - frame.height / 2), 'My work stays at the vertical center').toBeLessThan(1);
+    const materials = await page.evaluate(() => {
+      const state = (window as unknown as { pointerTestScene: import('@react-three/fiber').RootState }).pointerTestScene.get();
+      const result: Record<string, number> = {};
+      state.scene.traverse(object => {
+        if (!/^(project|root)-/.test(object.name)) return;
+        const sphere = object.children.find(child => (child as import('three').Mesh).geometry?.type === 'SphereGeometry') as import('three').Mesh<import('three').SphereGeometry, import('three').MeshPhysicalMaterial>;
+        if (sphere) result[object.name] = sphere.material.opacity;
+      });
+      return result;
+    });
+    expect(materials[`project-${slug}`]).toBe(1);
+    for (const [name, opacity] of Object.entries(materials)) {
+      if (name !== `project-${slug}`) expect(opacity, `${name} recedes behind the selected project`).toBeLessThan(.3);
+    }
+    await expect(stage.locator('[data-node-id="root"]')).toHaveText('My work');
     if (Math.min(after.x - frame.x, frame.x + frame.width - after.x) > 300) {
       expect(Math.min(...satellites.map(point => point.x))).toBeLessThan(after.x - 35);
       expect(Math.max(...satellites.map(point => point.x))).toBeGreaterThan(after.x + 35);

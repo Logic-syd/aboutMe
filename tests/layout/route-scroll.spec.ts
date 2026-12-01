@@ -40,6 +40,8 @@ test('homepage refresh clears a previous catalog anchor but explicit section lin
     await expectHomepageTop(page, '/?source=shared');
   }
 
+  await page.getByRole('button', { name: 'Navigation menu', exact: true }).focus();
+  await page.keyboard.press('Enter');
   await page.getByRole('navigation', { name: 'Main navigation', exact: true }).getByRole('link', { name: 'Skills', exact: true }).click();
   await expect(page).toHaveURL('/?source=shared#skills');
   await expect(page.locator('#skills').getByRole('heading', { name: 'Technologies', exact: true })).toBeInViewport();

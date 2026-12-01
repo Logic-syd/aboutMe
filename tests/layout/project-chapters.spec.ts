@@ -231,7 +231,7 @@ test('interactive consoles keep a complete frame when results expand', async ({ 
   await expectCompleteScreens(page);
 });
 
-test('homepage keeps text navigation, compact side dots and top contact links', async ({ page }) => {
+test('homepage keeps compact navigation, side dots and the complete portrait and town', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
   await expect(hero.locator('[data-hero-portrait]')).toBeInViewport({ ratio: 0.99 });
@@ -254,14 +254,20 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     const town = page.locator('[data-town-frame]');
     expect(await town.evaluate(element => element.getBoundingClientRect().height), 'The complete town fits one screen').toBeLessThanOrEqual(page.viewportSize()!.height);
   }
-  const top = page.getByRole('navigation', { name: 'Main navigation', exact: true });
+  const trigger = page.getByRole('button', { name: 'Navigation menu', exact: true });
+  const openMenu = async () => {
+    if (await trigger.getAttribute('aria-expanded') === 'false') { await trigger.focus(); await page.keyboard.press('Enter'); }
+  };
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await openMenu();
+  const top = page.getByRole('navigation', { name: 'Main navigation', exact: true, includeHidden: true });
   const sidebar = page.locator('.floating-sections');
   const expected = ['Projects', 'Experience', 'Skills', 'About', 'Life', 'Connect'];
   expect(await top.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('aria-label')))).toEqual(expected);
-  for (const label of await top.locator(page.viewportSize()!.width <= 800 ? '.nav-short-label' : '.nav-full-label').all()) await expect(label).toBeVisible();
+  for (const label of await top.locator('.nav-full-label').all()) await expect(label).toBeVisible();
   for (const name of expected) await expect(top.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
-  await expect(page.locator(page.viewportSize()!.width > 1100 ? '.header-connect' : '#contact').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
+  await expect(page.locator('#home-section-menu').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://linkedin.com/in/yidanshao/');
+  await expect(page.locator('#home-section-menu').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Logic-syd');
   if (page.viewportSize()!.width > 800) {
     await expect(sidebar).toBeVisible();
     const sideBounds = await sidebar.boundingBox();
@@ -272,21 +278,23 @@ test('homepage keeps text navigation, compact side dots and top contact links', 
     await sidebar.getByRole('link', { name: 'About', exact: true }).click();
     await expect(page).toHaveURL(/#about$/);
     await expect(sidebar.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'location');
-    await expect(top.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'location');
+    await expect(top.getByRole('link', { name: 'About', exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'location');
   } else {
     await expect(sidebar).toBeHidden();
     await expect(top.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '#work');
   }
   for (const [label, anchor, parent] of [['Experience', 'career-history', 'Projects'], ['Skills', 'skills', 'Projects'], ['Life', 'life-outside-work', 'About']]) {
+    await openMenu();
     await top.getByRole('link', { name: label, exact: true }).click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(page).toHaveURL(new RegExp(`#${anchor}$`));
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-    await expect(top.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'location');
-    await expect(top.getByRole('link', { name: parent, exact: true })).not.toHaveAttribute('aria-current', 'location');
+    await expect(top.getByRole('link', { name: label, exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'location');
+    await expect(top.getByRole('link', { name: parent, exact: true, includeHidden: true })).not.toHaveAttribute('aria-current', 'location');
   }
   await page.locator('.life-tanzania').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect(top.getByRole('link', { name: 'Life', exact: true })).toHaveAttribute('aria-current', 'location');
+  await expect(top.getByRole('link', { name: 'Life', exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'location');
   await page.locator('.life-cities').evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await expect(top.getByRole('link', { name: 'Life', exact: true })).toHaveAttribute('aria-current', 'location');
+  await expect(top.getByRole('link', { name: 'Life', exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'location');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

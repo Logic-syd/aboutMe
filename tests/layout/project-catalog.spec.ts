@@ -99,10 +99,11 @@ test('existing interactive demos run inside the reader and preserve real launch 
   await reader.getByRole('button', { name: 'Try your app', exact: true }).click();
   await expect(reader.getByRole('button', { name: 'Submit sample', exact: true })).toBeVisible();
   await page.locator('#open-discovery-map').click();
-  await expect(page.locator('[data-project="discovery-map"]')).toContainText('Not released');
+  await expect(page.locator('#reader-discovery-map')).toContainText('Developing the standalone map and an initial embeddable web SDK.');
   await expect(page.locator('#reader-discovery-map').getByRole('link', { name: /^Open project/ })).toHaveCount(0);
   await page.locator('#open-love-story-theater').click();
-  await expect(page.locator('[data-project="love-story-theater"]')).toContainText('Offline');
+  await page.locator('#reader-love-story-theater').getByRole('tab', { name: 'Project outcome', exact: true }).click();
+  await expect(page.locator('#reader-love-story-theater')).toContainText('Offline');
   await expect(page.locator('#reader-love-story-theater').getByRole('link', { name: /^Source Code/ })).toHaveAttribute('href', 'https://github.com/Logic-syd/Love-Story-Theater');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

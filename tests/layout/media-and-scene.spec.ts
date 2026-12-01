@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cameraView, locateRenderer } from '../helpers/constellation';
+import { cameraView, locateRenderer, spherePositions } from '../helpers/constellation';
 
 async function nextPaint(page: Page) {
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -68,30 +68,30 @@ test('drag cancellation releases the sphere and an offscreen scene stops drawing
   await expect(root).toBeVisible();
   await stage.getByRole('button', { name: 'Pause motion', exact: true }).click();
   await nextPaint(page);
-  const bounds = await root.boundingBox();
-  const stageBounds = await stage.boundingBox();
-  const x = bounds!.x + bounds!.width / 2;
-  const y = bounds!.y + bounds!.height / 2 - (stageBounds!.width < 650 ? 45 : 52);
+  await locateRenderer(page);
+  const position = async () => (await spherePositions(page))['project-isolarcloud'];
+  const bounds = await position();
+  const { x, y } = bounds;
   await page.mouse.move(x, y);
   await page.mouse.down();
   const resolution = () => stage.locator('canvas').evaluate((el: HTMLCanvasElement) => el.width / el.clientWidth);
   await expect.poll(resolution).toBeLessThanOrEqual(1.01);
   await page.mouse.move(x + 48, y - 22, { steps: 6 });
-  await expect.poll(async () => (await root.boundingBox())!.x - bounds!.x).toBeGreaterThan(20);
+  await expect.poll(async () => (await position()).x - bounds.x).toBeGreaterThan(20);
   await stage.locator('canvas').dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', clientX: x + 48, clientY: y - 22 });
-  await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+  await expect.poll(async () => Math.abs((await position()).x - bounds.x)).toBeLessThan(3);
   await page.mouse.up();
   await expect.poll(resolution).toBeGreaterThan(1.45);
   await page.mouse.move(1, 1);
-  await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+  await expect.poll(async () => Math.abs((await position()).x - bounds.x)).toBeLessThan(3);
   if (page.viewportSize()!.width <= 800) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 35, y, id: 0 }] });
-    await expect.poll(async () => (await root.boundingBox())!.x - bounds!.x).toBeGreaterThan(20);
+    await expect.poll(async () => (await position()).x - bounds.x).toBeGreaterThan(20);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 35, y, id: 0 }, { x: x - 50, y: y - 65, id: 1 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-    await expect.poll(async () => Math.abs((await root.boundingBox())!.x - bounds!.x)).toBeLessThan(3);
+    await expect.poll(async () => Math.abs((await position()).x - bounds.x)).toBeLessThan(3);
     await cdp.detach();
   }
   await stage.getByRole('button', { name: 'Motion paused', exact: true }).click();

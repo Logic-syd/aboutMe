@@ -19,7 +19,10 @@ for (const project of projects.filter(item => item.kind === 'commercial' && !['r
     for (const text of [project.description, project.role, ...project.tags]) await expect(reader).toContainText(text);
     for (const original of originals) {
       const chapter = reader.locator(`#reader-${project.slug}-${original.id}`);
-      await expect(chapter).toHaveText(original.text);
+      if (project.slug === 'glp-sme-financing' && original.id === 'contribution') {
+        await expect(chapter).toContainText(original.text);
+        await expect(chapter).toContainText('Built currency-conversion interfaces and reconciliation-statement downloads.');
+      } else await expect(chapter).toHaveText(original.text);
       await completeChapter(page, chapter);
       for (const topic of await chapter.locator('.case-note-tabs button').all()) {
         await topic.click();

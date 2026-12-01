@@ -157,7 +157,7 @@
 .reference-home .world-toolbar button[aria-selected='true'] { color: var(--ink); box-shadow: inset 0 -2px var(--primary); font-weight: 600; }
 .reference-home .world-list-toggle { display: flex; align-items: center; gap: 10px; text-decoration: underline; text-underline-offset: 4px; }
 .reference-home .world-list-toggle span { text-decoration: none; font-size: 12px; }
-.reference-home .project-world .project-explorer-workspace { --scene-height: clamp(350px, calc(100svh - 330px), 550px); grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 28px; }
+.reference-home .project-world .project-explorer-workspace { --scene-height: clamp(390px, calc(100svh - 330px), 550px); grid-template-columns: minmax(0, 2.5fr) minmax(270px, 1fr); gap: 28px; }
 .reference-home .world-viewport { height: var(--scene-height); min-width: 0; position: relative; border-radius: 16px; overflow: hidden; background: #dce8cf; }
 .reference-home .world-town { height: 100%; }
 .reference-home .world-anchor { position: absolute; top: 0; }
@@ -192,8 +192,6 @@
 .reference-home .world-technologies { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 22px 0; padding: 0; list-style: none; font-size: 13px; }
 .reference-home .world-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .reference-home .world-project-actions a, .reference-home .world-project-actions button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--primary); font: 14px var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.reference-home .work-section-links { display: flex; gap: 28px; margin-top: 24px; font-size: 13px; color: var(--muted); }
-.reference-home .work-section-links a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
 .reference-home .work-history { padding-top: 52px; margin-top: 28px; border-top: 1px solid var(--line); }
 /* Paint full-width chapter bands without widening the content or clipping its controls. */
 .reference-home :is(.work-history, .life-outside-work, .life-cities, .footer) { position: relative; isolation: isolate; }
@@ -334,10 +332,13 @@
  .reference-home .work-subheading { margin-bottom: 14px; }
  .reference-home .work-skills { padding-top: 18px; }
  .reference-home .work-skills .skills-overview { margin-top: 12px; padding-top: 12px; padding-bottom: 12px; gap: 16px 28px; }
- .reference-home .world-heading { margin-bottom: 18px; gap: 32px; }
+ .reference-home.pixel-portfolio main > #work { padding-top: 12px; }
+ .reference-home .world-heading { margin-bottom: 12px; gap: 32px; }
+ .reference-home .world-toolbar { margin-bottom: 8px; font-size: 14px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
+ .reference-home .world-heading h2 { font-size: 56px; }
  .reference-home .world-heading > p { font-size: 15px; }
- .reference-home .project-world .project-explorer-workspace { --scene-height: clamp(320px, calc(100svh - 280px), 440px); }
+ .reference-home .project-world .project-explorer-workspace { --scene-height: clamp(360px, calc(100svh - 224px), 480px); }
  .reference-home .world-featured-list li { padding-block: 11px; }
  .reference-home .world-featured-list h3 { font-size: 21px; }
  .reference-home .life-introduction { row-gap: 16px; padding-bottom: 16px; }
@@ -354,7 +355,7 @@
  .reference-home .work-skills .skills-group:nth-child(4) { align-self: start; }
  .reference-home .life-cities .place-memory-photo { width: 140px; margin-left: 18px; }
  .reference-home .header-connect { display: none; }
- .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 1.6fr) 300px; }
+ .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 2.5fr) 240px; }
 }
 @media (max-width: 800px) {
  .reference-home.pixel-portfolio main > .life-chapter { --chapter-end-space: 34px; }
@@ -413,11 +414,11 @@
 @media (prefers-reduced-motion: reduce) { .reference-home .world-viewport { scroll-behavior: auto; } }
 
 .reference-home .site-header.craft-header { position: sticky; top: 0; z-index: 60; }
-.reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 96px; }
+.reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 80px; }
 .reference-home .world-featured-list li { padding-block: 14px; }
 .reference-home .world-featured-list button { padding-top: 0; min-height: 32px; }
 @media (max-width: 800px) {
- .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 172px; }
+ .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 76px; }
  .reference-home .project-world[data-world-view='town'] .world-viewport { height: auto; }
  .reference-home .project-world[data-world-view='town'] [data-town-frame] { height: auto; }
  .reference-home .world-featured-list button { min-height: 44px; }

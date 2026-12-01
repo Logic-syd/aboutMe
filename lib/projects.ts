@@ -37,7 +37,7 @@ export const projects: Project[] = [
     featured: true,
     heroTitle: "iSolarCloud", heroDetail: "China → Europe",
     kind: 'commercial', slug: 'isolarcloud', number: '02', title: 'iSolarCloud — Solar & Energy Storage Platform', shortTitle: 'European migration and device operations',
-    category: 'Energy · Regional migration · Device operations', organization: 'NeuVerge-Tron (NVT) / Sungrow',
+    category: 'Energy · Regional migration · Device operations', organization: 'NeuVerge-Tron / Sungrow',
     description: "Vue and TypeScript frontend development for Sungrow’s solar and energy-storage platform: China-to-Europe migration, plant and device settings, and EU Data Act data access.",
     tags: ['Vue 3', 'TypeScript', 'Multi-region delivery', 'Plant & device workflows', 'CSS-in-JS'], role: 'Frontend development · China-to-Europe migration · Plant & device features',
     problem: 'Bringing an established energy platform from China to Europe involves more than translation. Cloud routing, product behavior, country eligibility, number and time interpretation, asynchronous services and device capabilities all need to agree while existing regional workflows continue to work.',
@@ -289,14 +289,15 @@ export const projects: Project[] = [
   {
     kind: 'commercial', slug: 'glp-sme-financing', number: '11', title: 'SME Financing Platform', shortTitle: 'React interfaces for international financing',
     graphTitle: 'SME financing', category: 'Fintech · React business interfaces', organization: 'GLP',
-    description: "React frontend development for GLP’s SME financing platform, supporting business workflows across domestic and overseas markets.",
+    description: "React frontend development for GLP’s SME financing platform, including currency conversion and reconciliation-statement downloads across domestic and overseas markets.",
     caseHeadings: {"problem": "Financial data across markets", "approach": "Time zones, currencies and exchange rates"},
-    tags: ['React', 'Business interfaces', 'Time zones', 'Currencies & exchange rates', 'Accessibility'], role: 'React frontend development',
+    tags: ['React', 'Currencies & exchange rates', 'Statement downloads', 'Time zones', 'Business interfaces', 'Accessibility'], role: 'React frontend development',
     contributions: [
       ['React business interfaces', 'Business requirements to UI'],
-      ['SME financing workflows'],
+      ['Currency conversion', 'Currency-aware financial presentation', 'Exchange-rate context'],
+      ['Reconciliation-statement downloads'],
       ['Cross-region date and time context'],
-      ['Currency-aware financial presentation', 'Exchange-rate context'],
+      ['SME financing workflows'],
       ['Accessibility improvements', 'Product, backend and QA collaboration']
     ],
     problem: "A date or an amount could mean something different in another market. Financing screens needed clear time-zone, currency and exchange-rate context without changing the underlying business values.",
@@ -304,6 +305,7 @@ export const projects: Project[] = [
       "Developed React business interfaces for SME financing workflows.",
       "Handled cross-region date, currency and exchange-rate requirements.",
       "Implemented accessibility improvements and worked with product, backend and QA on business rules, API integration and testing.",
+      "Built currency-conversion interfaces and reconciliation-statement downloads.",
     ],
     decisions: [
       {"title": "Distinguish a timestamp from its local display", "text": "Time-zone requirements made the regional context of dates and times important. A timestamp and the local time shown to a user need to remain distinguishable when a financing workflow spans markets."},

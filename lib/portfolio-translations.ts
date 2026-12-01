@@ -9,6 +9,11 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
+  'Navigation menu': { de: 'Navigationsmenü', zh: '导航菜单' },
+  'A financing platform with currency conversion and downloadable account statements.': { de: 'Eine Finanzierungsplattform mit Währungsumrechnung und herunterladbaren Kontoauszügen.', zh: '融资平台中的汇率换算与对账单下载界面。' },
+  'Built currency-conversion interfaces and reconciliation-statement downloads.': { de: 'Ich entwickelte Oberflächen für Währungsumrechnung und den Download von Abstimmungsberichten.', zh: '开发汇率换算界面及对账单下载功能。' },
+  'Currency conversion': { de: 'Währungsumrechnung', zh: '汇率换算' },
+  'Reconciliation-statement downloads': { de: 'Download von Abstimmungsberichten', zh: '对账单下载' },
   ...operationsCaseTranslations,
   ...smartCityCaseTranslations,
   'Illustrative workflow': { de: 'Schematischer Ablauf', zh: '系统流程示意' },
@@ -272,7 +277,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'mountain-chess': { de: 'Ich wandere und spiele gern Schach. Deshalb baute ich ein Spiel für Pausen allein in den Bergen: mit lokalem Computergegner, gespeicherten Partien und Offline-Spiel nach der ersten Online-Einrichtung.', zh: '我喜欢徒步和国际象棋，所以做了一个适合山间独自休息时玩的游戏：本地电脑对手、棋局存档，以及首次联网设置后的离线对弈。' },
   'pfand-pause': { de: 'Ein Flaschenrückgabe-Puzzle, inspiriert von meinem Umzug nach Deutschland. Ich recherchierte, gestaltete und entwickelte Pfand Pause. Version 2.0 bietet zwanzig Runden ohne Zeitdruck, Glassortierung und ein separates Verpackungsquiz.', zh: '搬到德国后，我做了这个退瓶解谜游戏，独立完成调研、设计和开发。2.0 版本有二十个不限时关卡、玻璃分类和独立的包装知识问答。' },
   'smart-city-dashboards': { de: 'Smart-City-Großanzeigen verbinden ECharts-Visualisierungen, Karten und Routenverfolgung zu einem gemeinsamen Betriebsüberblick. Das erste Frontend bei Longshine entwickelte ich allein, danach lieferte ich Varianten für Wuxi, Hainan und Taiyuan.', zh: '将 ECharts 图表、地图和轨迹追踪整合为共同运行视图的智慧城市大屏。我在朗新独立完成首个前端，随后交付无锡、海南和太原的区域版本。' },
-  'glp-sme-financing': { de: 'React-Frontend-Entwicklung für GLPs KMU-Finanzierungsplattform und ihre Geschäftsabläufe in China und im Ausland.', zh: '为普洛斯中小企业融资平台开发 React 前端，支持国内外市场的业务流程。' },
+  'glp-sme-financing': { de: 'React-Frontend-Entwicklung für GLPs KMU-Finanzierungsplattform, einschließlich Währungsumrechnung und herunterladbarer Abstimmungsberichte für inländische und internationale Märkte.', zh: '为普洛斯中小企业融资平台开发 React 前端，支持国内及海外市场的汇率换算、对账单下载等业务。' },
   'running-mini-program': { de: 'Ein Vue-/uni-app-Sport-Mini-Programm mit Lehrer-Dashboard: Lauftraining und kamerabasierte Übungen am Handy, Ergebnisse und Berichtsexporte für Lehrkräfte.', zh: '基于 Vue / uni-app 的学生运动小程序及配套教师管理端：手机跑步和摄像头练习，以及教师端的成绩查看和报告导出。' },
   'weibo-deleter': { de: 'Eine kleine React-Browsererweiterung, die ich für einen Freund zum stapelweisen Löschen alter Weibo-Beiträge gebaut habe.', zh: '为一位想批量删除旧微博的朋友开发的小型 React 浏览器扩展。' },
   'medical-curriculum': { de: 'Eine React-/Three.js-Neugestaltung eines bestehenden Public-Health-Curriculumsystems mit interaktivem 3D-Wissensexplorer und Kurswahloberflächen.', zh: '用 React 和 Three.js 重新设计现有公共卫生课程系统，将交互式 3D 知识探索与选课界面结合。' },

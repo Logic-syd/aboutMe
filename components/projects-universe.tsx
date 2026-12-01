@@ -110,7 +110,7 @@ export function ProjectsUniverse() {
             <div className="orbit-technologies" aria-label={t('Technologies')}>{selectedProject.tags.map((tag, index) => <button key={tag} aria-pressed={selection.technology === index} onClick={() => setSelection(current => ({ ...current, technology: current.technology === index ? null : index }))}>{tag}</button>)}</div>
             <a href={`#${selectedProject.slug}`} onClick={event => onProjectLink(event, selectedProject.slug)}>{t('Explore project')} ↓</a>
             {selection.technology !== null && <ul className="orbit-contributions" aria-label="Selected technology contributions">{graphLeaves(selection.project!, selection.technology).map(item => <li key={item}>{t(item)}</li>)}</ul>}
-          </> : <><span aria-hidden="true">✧</span><p>{t('Every dot is a project. Follow the connections, or find something below.')}</p><span className="orbit-index">01 — {String(projects.length).padStart(2, '0')}</span></>}
+          </> : <><span aria-hidden="true">✧</span><p>{t('Every dot is a project. Follow the connections, or find something below.')}</p></>}
         </div>
       </section>
 
@@ -122,10 +122,10 @@ export function ProjectsUniverse() {
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
             <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
-              <div className="project-card-copy"><div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span><span>{String(directory.indexOf(project) + 1).padStart(2, '0')}</span></div>
-                <h3>{t(project.graphTitle ?? project.title)}<span aria-hidden="true"><UniverseArrow /></span></h3>
+              <div className="project-card-copy"><div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
+                <h3>{t(project.graphTitle ?? project.title)}</h3>
                 <p>{t(project.description)}</p>
-                <div className="project-card-bottom"><span>{project.tags.slice(0, 3).join(' / ')}</span><span>{t(opened === project.slug ? 'Reading' : 'Explore')} ↓</span></div>
+                <div className="project-card-bottom"><span>{project.tags.slice(0, 3).join(' / ')}</span></div>
               </div>
             </a>
           </article>)}
@@ -144,7 +144,6 @@ function ProjectCover({ project }: { project: Project }) {
   const screen = project.screenshots?.[0];
   const illustration = projectWorkflowIllustrations[project.slug];
   return <div className={`project-cover cover-${project.slug} ${illustration ? 'has-illustration' : screen ? 'has-screenshot' : 'has-workflow'}`}>
-    {illustration ? <ProjectWorkflowPreview illustration={illustration} /> : screen ? <Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 90vw, 44vw" /> : <><span className="workflow-caption">{t('Project workflow')}</span><div className="project-cover-flow">{project.flow.map((step, index) => <Fragment key={step}><div><span>{String(index + 1).padStart(2, '0')}</span>{t(step)}</div>{index < project.flow.length - 1 && <span aria-hidden="true"><UniverseArrow /></span>}</Fragment>)}</div><span className="workflow-orbit" aria-hidden="true" /></>}
-    {project.status && <span className={`project-status ${project.inDevelopment || project.archived ? 'is-pending' : ''}`}>{t(project.status)}</span>}
+    {illustration ? <ProjectWorkflowPreview illustration={illustration} /> : screen ? <Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 90vw, 44vw" /> : <><div className="project-cover-flow">{project.flow.map((step, index) => <Fragment key={step}><div>{t(step)}</div>{index < project.flow.length - 1 && <span aria-hidden="true"><UniverseArrow /></span>}</Fragment>)}</div><span className="workflow-orbit" aria-hidden="true" /></>}
   </div>;
 }

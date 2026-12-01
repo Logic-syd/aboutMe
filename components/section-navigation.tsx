@@ -19,7 +19,7 @@ const homeSections: NavigationSection[] = [
   baseSections[2],
 ];
 
-export function SectionNavigation({ detail, sidebar }: { detail: boolean; sidebar: boolean }) {
+export function SectionNavigation({ detail, sidebar, onNavigate }: { detail: boolean; sidebar: boolean; onNavigate?: (id: string) => void }) {
   const { language, t } = usePortfolioLanguage();
   const sections = detail ? baseSections : homeSections;
   const [active, setActive] = useState<string | null>(null);
@@ -45,5 +45,5 @@ export function SectionNavigation({ detail, sidebar }: { detail: boolean; sideba
     schedule();
     return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
   }, [detail, sidebar, sections]);
-  return <div className="nav-sections">{sections.map(section => <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={() => { if (!detail) setActive(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{section.id === 'career-history' ? experienceNavigationShortLabel[language] : t(section.short)}</span></a>)}</div>;
+  return <div className="nav-sections">{sections.map(section => <a key={section.id} href={`${detail ? '/' : ''}#${section.id}`} aria-label={t(section.label)} aria-current={active === section.id ? 'location' : undefined} onClick={event => { if (!detail) setActive(section.id); if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(section.id); }}><span className="nav-full-label">{t(section.text)}</span><span className="nav-short-label" aria-hidden="true">{section.id === 'career-history' ? experienceNavigationShortLabel[language] : t(section.short)}</span></a>)}</div>;
 }

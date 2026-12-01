@@ -13,6 +13,7 @@ test('work covers communicate the systems with static illustrations in consisten
     ['operations-monitoring', 'components-workflow.svg'],
     ['ronghe-pay', 'ronghe-pay-network.svg'],
     ['smart-city-dashboards', 'smart-city-screen.svg'],
+    ['glp-sme-financing', 'financing-platform.svg'],
   ]) {
     const card = page.locator(`[data-project="${slug}"]`);
     await card.scrollIntoViewIfNeeded();
@@ -20,6 +21,7 @@ test('work covers communicate the systems with static illustrations in consisten
     await expect(preview).toHaveAttribute('src', `/images/${image}`);
     await expect.poll(() => preview.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await expect(card.locator('canvas, video, .project-cover-flow')).toHaveCount(0);
+    await expect(card.locator('.project-status, .project-workflow-caption, .workflow-caption')).toHaveCount(0);
     const bounds = await card.locator('.project-cover').boundingBox();
     if (coverHeight) expect(Math.abs(bounds!.height - coverHeight)).toBeLessThanOrEqual(1);
     coverHeight = bounds!.height;

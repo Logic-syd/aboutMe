@@ -62,7 +62,6 @@ export default function Home() {
         </article>)}</div></section>)}
         </HomeProjectTown>
         </div>
-        <div className="work-section-links"><a href="#career-history"><Text>Work experience</Text></a><a href="#skills"><Text>Technologies</Text></a></div>
         <section id="career-history" className="experience-section professional-work-section work-history" aria-labelledby="career-history-title">
           <div className="work-subheading"><h3 id="career-history-title"><Text>Experience</Text></h3><p><Text>The teams and products behind the projects.</Text></p></div>
           <CareerExperience />
