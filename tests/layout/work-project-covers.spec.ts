@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('work covers communicate the systems with static illustrations in consistent frames', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const work = page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Work/ });
   await work.click();
   await expect(work).toHaveAttribute('aria-pressed', 'true');

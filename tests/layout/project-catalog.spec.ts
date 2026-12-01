@@ -20,8 +20,14 @@ test('the collection exposes every project and filters without losing access to 
   const html = await response!.text();
   for (const project of projects) expect(html).toContain(`href="/projects/${project.slug}"`);
   const cards = page.locator('.universe-project-card');
-  await expect(cards).toHaveCount(projects.length);
+  await expect(cards).toHaveCount(projects.filter(project => project.kind === 'commercial').length);
   const filters = page.getByRole('group', { name: 'Filter projects' });
+  await expect(filters.getByRole('button', { name: /^Work/ })).toHaveAttribute('aria-pressed', 'true');
+  const buttons = await filters.getByRole('button').evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { top: box.top, height: box.height, width: box.width };
+  }));
+  for (const button of buttons.slice(1)) for (const key of ['top', 'height', 'width'] as const) expect(Math.abs(button[key] - buttons[0][key])).toBeLessThanOrEqual(1);
   for (const [label, kind] of [['Personal', 'independent'], ['Work', 'commercial']] as const) {
     const button = filters.getByRole('button', { name: new RegExp(`^${label}`) });
     await button.focus(); await page.keyboard.press('Enter');
@@ -39,6 +45,7 @@ test('the collection exposes every project and filters without losing access to 
 
 test('projects expand in the collection, tabs work with a keyboard, and close returns focus', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const opener = page.locator('#open-wordweave');
   await opener.click();
   await expect(page).toHaveURL('/projects#wordweave');
@@ -134,6 +141,7 @@ test('inline commercial demos keep bounded frames and the API response remains u
 
 test('project navigation and reading remain available in all three languages', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
   for (const [language, heading] of [['Deutsch', 'Projekte'], ['中文', '项目'], ['English', 'Projects']]) {
     await page.getByRole('button', { name: language, exact: true }).click();
     await expect(page.locator('h1')).toHaveText(new RegExp(heading));

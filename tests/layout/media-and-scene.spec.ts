@@ -31,6 +31,7 @@ test('photo previews request display-sized assets and the dialog keeps the origi
 
 test('inline project navigation keeps the globe camera while browser history restores the reader', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const stage = page.locator('.three-stage');
   await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
   await page.locator('#open-wordweave').click();

@@ -24,7 +24,7 @@ function projectFromHash() {
 
 export function ProjectsUniverse() {
   const { t } = usePortfolioLanguage();
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('commercial');
   const [opened, setOpened] = useState<string | null>(null);
   const [selection, setSelection] = useState<GraphSelection>({ project: null, technology: null });
   const [narrow, setNarrow] = useState(false);
@@ -53,7 +53,8 @@ export function ProjectsUniverse() {
     resize(); query.addEventListener('change', resize);
     const restore = () => {
       const slug = projectFromHash();
-      setOpened(slug); setFilter('all');
+      const cardTarget = projects.find(project => window.location.hash === `#open-${project.slug}`);
+      setOpened(slug); setFilter(slug ? 'all' : cardTarget?.kind ?? 'commercial');
       setSelection({ project: slug ? projects.findIndex(project => project.slug === slug) : null, technology: null });
       if (slug) revealReader(slug, false);
     };
@@ -110,7 +111,7 @@ export function ProjectsUniverse() {
 
       <section id="project-list" className="universe-catalog" aria-labelledby="catalog-title">
         <div className="catalog-heading"><div><p className="universe-kicker">{t('Made with curiosity')}</p><h2 id="catalog-title">{t('Explore the collection')}<sup>{projects.length}</sup></h2></div>
-          <div className="catalog-filters" role="group" aria-label={t('Filter projects')}>{filters.map(item => <button key={item.value} aria-pressed={filter === item.value} onClick={() => chooseFilter(item.value)}>{t(item.label)}<span>{item.value === 'all' ? projects.length : projects.filter(project => project.kind === item.value).length}</span></button>)}</div>
+          <div className="catalog-filters" role="group" aria-label={t('Filter projects')}>{filters.map(item => <button key={item.value} aria-pressed={filter === item.value} onClick={() => chooseFilter(item.value)}><span className="filter-label">{t(item.label)}</span><span className="filter-count">{item.value === 'all' ? projects.length : projects.filter(project => project.kind === item.value).length}</span></button>)}</div>
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
@@ -125,6 +126,7 @@ export function ProjectsUniverse() {
           </article>)}
           {opened && row.some(project => project.slug === opened) && <ProjectReader key={opened} project={projects.find(project => project.slug === opened)!} onClose={closeReader} />}
         </Fragment>)}</div>
+        <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li key={project.slug}><Link href={`/projects/${project.slug}`}>{project.graphTitle ?? project.title}</Link></li>)}</ul></nav></noscript>
       </section>
       <section className="universe-connect"><span aria-hidden="true">✦</span><h2>{t('Something in common?')}</h2><a href="mailto:yidanshao622@gmail.com">{t('Let’s connect')} <UniverseArrow /></a></section>
     </main>

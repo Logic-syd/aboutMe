@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the sports card uses a static system illustration and opens the complete case', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const work = page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Work/ });
   await work.click();
   await expect(work).toHaveAttribute('aria-pressed', 'true');

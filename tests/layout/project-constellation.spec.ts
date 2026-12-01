@@ -34,6 +34,7 @@ async function expectReadableLabels(page: Page, stage: Locator, context: string)
 
 test('constellation selection keeps contributions accessible and labels clear', async ({ page }) => {
   await page.goto('/projects');
+  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
   const stage = page.locator('.three-stage');
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator('canvas')).toBeVisible();
