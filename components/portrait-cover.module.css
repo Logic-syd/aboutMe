@@ -37,7 +37,7 @@
  .cover { --scene-height: max(620px, 100svh); --portrait-width: 76vw; --portrait-height: calc(var(--scene-height) - 220px); }
  .photograph img { object-position: 80% calc(45% * var(--portrait-progress)); }
  .cover { --identity-top: 61%; }
- .cover { --signature-size: clamp(80px, 24vw, 96px); }
+ .cover { --signature-size: clamp(68px, 23vw, 96px); }
  .actions { bottom: 76px; }
  .actions a { padding: 10px 19px; font-size: 13px; }
  .nameBackdrop { font-size: 24vw; }
@@ -58,11 +58,13 @@
 }
 
 @media (max-width: 800px) {
- .availability { top: 76px; }
- .roleCard { top: 44%; left: 4%; padding: 10px 14px; font-size: 22px; }
+ .availability { top: 64px; left: 24px; transform: none; }
+ /* Keep the compact role card in the garden beside the face, including while the photo shrinks. */
+ .roleCard { top: 22%; left: auto; right: 4%; width: clamp(110px, 22vw, 154px); max-width: none; padding: 10px 12px; font-size: 20px; rotate: 4deg; overflow-wrap: anywhere; hyphens: auto; text-wrap: balance; }
 }
 @media (max-width: 520px) {
- .availability { padding: 8px 11px; font-size: 11px; }
- .roleCard { top: 44%; left: 14px; max-width: 60%; padding: 9px 12px; font-size: 18px; }
+ .availability { left: 50%; transform: translateX(-50%); padding: 6px 11px; font-size: 11px; }
+ .roleCard { right: 12px; width: 108px; padding: 10px 11px; border-radius: 12px; font-size: 16px; }
+ .roleCard:lang(de) { font-size: 15px; }
  .languageCard { right: 14px; bottom: 23%; padding: 7px 12px; font-size: 12px; }
 }
