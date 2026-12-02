@@ -93,7 +93,7 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   const initial = (await portrait.boundingBox())!;
   expect(initial.width).toBeGreaterThan(page.viewportSize()!.width * .95);
   await expect(hero.getByText('Senior Frontend Engineer', { exact: true })).toBeVisible();
-  await expect(hero.getByText('AI applications & full-stack projects', { exact: true })).toBeVisible();
+  await expect(hero.getByText('AI applications & full-stack projects', { exact: true })).toHaveCount(0);
   await expect(hero.getByText('Based in Munich, Germany. Open to relocate.', { exact: true })).toBeVisible();
   await expect(hero.locator('a[href="#languages"]')).toBeVisible();
   await page.evaluate(() => {

@@ -24,7 +24,7 @@ export function Footer({ pixel = false }: { pixel?: boolean } = {}) {
 export function Contact() {
   return <section id="contact" className="contact-section" aria-labelledby="contact-title">
     <div className="shell contact-inner">
-      <h2 id="contact-title"><Text>Contact</Text></h2>
+      <h2 id="contact-title"><Text>Connect</Text></h2>
       <PhotoViewer photo={contactPhoto} className="contact-photo" sizes="(max-width: 650px) 96px, (max-width: 800px) 180px, (max-width: 1280px) 20vw, 250px" />
       <div className="contact-copy">
         <a className="email-link" href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a>

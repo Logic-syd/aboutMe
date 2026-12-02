@@ -76,7 +76,6 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Building Wordweave': { de: 'Ich entwickle Wordweave', zh: '正在开发 Wordweave' },
   'AI language learning': { de: 'Sprachenlernen mit KI', zh: 'AI 语言学习' },
   'AI applications': { de: 'KI-Anwendungen', zh: 'AI 应用' },
-  'AI applications & full-stack projects': { de: 'KI-Anwendungen & Fullstack-Projekte', zh: 'AI 应用与全栈项目' },
   'Hiking & chess': { de: 'Wandern & Schach', zh: '徒步与国际象棋' },
   'Full-stack projects': { de: 'Fullstack-Projekte', zh: '全栈项目' },
   'Browser extensions': { de: 'Browser-Erweiterungen', zh: '浏览器扩展' },

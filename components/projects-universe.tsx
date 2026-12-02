@@ -132,7 +132,7 @@ export function ProjectsUniverse() {
         </Fragment>)}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
-      <section className="universe-connect"><h2>{t('Contact')}</h2><a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <UniverseArrow /></a></section>
+      <section className="universe-connect"><h2>{t('Connect')}</h2><a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <UniverseArrow /></a></section>
     </main>
     <footer className="universe-footer"><Link href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
   </>;

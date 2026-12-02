@@ -14,7 +14,6 @@
 .photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 79% calc(43% * var(--portrait-progress)); }
 .photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
 .roleCard { position: absolute; top: 22%; left: 7%; display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 16px; rotate: -6deg; background: #29553e; color: #fff; font: 500 26px/1.2 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; }
-.roleCard small { font: 400 12px/1.4 var(--editorial-sans), sans-serif; }
 .availability { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); width: max-content; padding: 9px 18px; border: 1px solid #2844324d; border-radius: 40px; background: #f3f5efc9; color: #243c31; backdrop-filter: blur(10px); font-size: 13px; line-height: 1.4; text-align: center; }
 .languageCard { position: absolute; right: 7%; bottom: 27%; padding: 8px 16px; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392ecc; color: #fff; font-size: 13px; rotate: -5deg; }
 .identity { position: absolute; top: var(--identity-top); left: 50%; width: max-content; max-width: 94%; transform: translate(-50%, -20%); text-align: center; pointer-events: none; }
