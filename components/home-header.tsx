@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { SectionNavigation } from '@/components/section-navigation';
@@ -34,7 +33,6 @@ export function HomeHeader() {
   };
 
   return <header className={`site-header ${styles.header}`}>
-    <Link className={`wordmark ${styles.brand}`} href="/" aria-label="Yidan Shao home">ys<span>.</span></Link>
     <div className={styles.tools}>
       <div className={styles.profiles}>
         <a href="https://linkedin.com/in/yidanshao/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4" /></svg><span>LinkedIn</span></a>

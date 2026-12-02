@@ -1,6 +1,5 @@
-:global(.reference-home) .header:global(.site-header) { position: fixed; inset: 0 0 auto; z-index: 85; display: flex; align-items: center; justify-content: space-between; height: 68px; max-width: none; margin: 0; padding: 10px clamp(18px, 3vw, 44px); gap: 20px; border: 0; background: transparent; box-shadow: none; pointer-events: none; }
+:global(.reference-home) .header:global(.site-header) { position: fixed; inset: 0 0 auto; z-index: 85; display: flex; align-items: center; justify-content: flex-end; height: 68px; max-width: none; margin: 0; padding: 10px clamp(18px, 3vw, 44px); gap: 20px; border: 0; background: transparent; box-shadow: none; pointer-events: none; }
 .header > * { pointer-events: auto; }
-.header a.brand { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; font-size: 30px; line-height: 1; background: #f3f5efed; border: 1px solid #fff9; border-radius: 50%; color: #2c593f; }
 .tools { display: flex; align-items: center; gap: 10px; }
 .header .tools :global(.language-switcher) { display: flex; gap: 1px; border: 1px solid #f8faf2b3; border-radius: 28px; padding: 3px; background: #f3f5efed; }
 .header .tools :global(.language-switcher button) { min-width: 34px; min-height: 36px; font-size: 12px; padding: 5px 8px; }
@@ -44,6 +43,6 @@
   .profiles a span { display: none; }
   .header .tools :global(.language-switcher button) { min-width: 30px; padding-inline: 4px; font-size: 11px; }
 }
-@media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; }.header a.brand { width: 40px; } }
+@media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; } }
 @media (max-height: 540px) { .panel { width: 300px; border-radius: 24px; padding: 12px; }.menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }.menuNavigation :global(.nav-sections a:nth-child(n)) { margin: 0; padding-inline: 12px; } }
 @media (prefers-reduced-motion: reduce) { .trigger svg, .panel, .menuNavigation :global(.nav-sections a) { transition: none; } }
