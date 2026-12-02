@@ -45,9 +45,8 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#home-section-menu nav')).toContainText('Projekte');
   await expect(page.locator('#about h2')).toHaveText('Über mich');
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
-  await expect(germanKeywords).toContainText('Sprachenlernen mit KI');
+  await expect(germanKeywords).toContainText('KI-Anwendungen');
   await expect(germanKeywords).toContainText('Browser-Erweiterungen');
-  await expect(germanKeywords).toContainText('Spiele für Wanderpausen');
   await page.reload();
   await expect(language.getByRole('button', { name: 'Deutsch', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await language.getByRole('button', { name: '中文', exact: true }).click();
@@ -55,15 +54,14 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#about h2')).toHaveText('关于我');
   await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
-  await expect(chineseKeywords).toContainText('AI 语言学习');
+  await expect(chineseKeywords).toContainText('AI 应用');
   await expect(chineseKeywords).toContainText('浏览器扩展');
-  await expect(chineseKeywords).toContainText('徒步休息时的小游戏');
   const cities = page.locator('.life-cities');
   await cities.getByRole('button', { name: /柏林/ }).click();
   await expect(cities.locator('.place-memory')).toContainText('我买了首映票');
   await language.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI language learning');
+  await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI applications');
   await expect(cities.locator('.place-life-description')).toContainText('Berlin was my first home');
   await expect(cities.locator('.career-location-picker').getByRole('button', { name: /Berlin/ })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -94,6 +92,10 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   const portrait = hero.locator('[data-hero-portrait]');
   const initial = (await portrait.boundingBox())!;
   expect(initial.width).toBeGreaterThan(page.viewportSize()!.width * .95);
+  await expect(hero.getByText('Senior Frontend Engineer', { exact: true })).toBeVisible();
+  await expect(hero.getByText('AI applications & full-stack projects', { exact: true })).toBeVisible();
+  await expect(hero.getByText('Based in Munich, Germany. Open to relocate.', { exact: true })).toBeVisible();
+  await expect(hero.locator('a[href="#languages"]')).toBeVisible();
   await page.evaluate(() => {
     const hero = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"]')!;
     const scene = hero.querySelector<HTMLElement>('[data-portrait-scene]')!;
@@ -127,47 +129,24 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('portrait keywords pause offscreen and remain readable with reduced motion without a pause button', async ({ page }) => {
+test('the skills ribbon has one static copy and every keyword remains readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
   const ribbon = page.getByRole('complementary', { name: 'Portrait keywords' });
-  const track = ribbon.locator('[data-keyword-track]');
-  const position = () => track.evaluate(element => element.getBoundingClientRect().x);
-  const waitForFrames = () => page.evaluate(() => new Promise<void>(resolve => {
-    let frames = 0;
-    const next = () => ++frames === 12 ? resolve() : requestAnimationFrame(next);
-    requestAnimationFrame(next);
-  }));
 
   // Let hydration finish its initial homepage scroll reset before moving away.
   await expect(hero).toHaveAttribute('data-framed', 'false');
   await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(ribbon.getByRole('button', { name: /Pause motion|Resume motion/ })).toHaveCount(0);
-  const start = await position();
-  const scroll = await page.evaluate(() => window.scrollY);
-  await expect.poll(position).toBeLessThan(start - 4);
-  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
-
-  // Leaving the ribbon stops its work even while the visitor has motion enabled.
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await expect(ribbon).not.toBeInViewport();
-  await expect.poll(() => track.evaluate(element => element.getAnimations().some(animation => animation.playState === 'running'))).toBe(false);
-  const offscreen = await position();
-  await waitForFrames();
-  expect(await position()).toBe(offscreen);
-
-  // Reduced motion exposes every keyword once, without requiring a moving track.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const expectedKeywords = ['React & TypeScript', 'Full-stack projects', 'AI language learning', 'Browser extensions', 'Three.js & maps', 'Real-time interfaces', 'Games for hiking breaks'];
+  const expectedKeywords = ['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps'];
   const keywords = ribbon.getByRole('listitem');
   await expect(keywords).toHaveText(expectedKeywords);
-  await expect(ribbon.locator('ul[aria-hidden="true"]')).toBeHidden();
-  for (const keyword of await keywords.all()) await expect(keyword).toBeInViewport({ ratio: 1 });
-  expect(await track.evaluate(element => element.getAnimations().some(animation => animation.playState === 'running'))).toBe(false);
-  const reduced = await position();
-  await waitForFrames();
-  expect(await position()).toBe(reduced);
+  for (const preference of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion: preference });
+    await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    for (const keyword of await keywords.all()) await expect(keyword).toBeInViewport({ ratio: .99 });
+    expect(await ribbon.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

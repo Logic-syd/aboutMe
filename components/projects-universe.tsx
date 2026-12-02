@@ -1,12 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
 import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectOrbit } from '@/components/project-orbit';
+import { ProjectExpansion, type ReaderReveal } from '@/components/project-expansion';
 import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
 import { projects, type Project } from '@/lib/projects';
 import { displayImage } from '@/lib/image-assets';
@@ -16,7 +16,6 @@ const firstProjects = ['wordweave', 'renewable-energy-api', 'pfand-pause', 'moun
 const directory = [...firstProjects.map(slug => projects.find(project => project.slug === slug)!), ...projects.filter(project => !firstProjects.includes(project.slug))];
 type Filter = 'all' | Project['kind'];
 const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
-const ProjectReader = dynamic(() => import('./project-reader').then(module => module.ProjectReader));
 
 function projectFromHash() {
   const slug = window.location.hash.slice(1);
@@ -27,30 +26,23 @@ export function ProjectsUniverse() {
   const { t } = usePortfolioLanguage();
   const [filter, setFilter] = useState<Filter>('commercial');
   const [opened, setOpened] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
   const [selection, setSelection] = useState<GraphSelection>({ project: null, technology: null });
   const [narrow, setNarrow] = useState(false);
-  const opener = useRef<HTMLAnchorElement | null>(null);
-  const [reveal, setReveal] = useState<{ slug: string; focus: boolean } | null>(null);
+  const [reveal, setReveal] = useState<ReaderReveal>({ focus: false, animate: false });
   const selectedProject = selection.project === null ? null : projects[selection.project];
   const filtered = directory.filter(project => filter === 'all' || project.kind === filter);
   const columns = narrow ? 1 : 2;
   const rows = Array.from({ length: Math.ceil(filtered.length / columns) }, (_, index) => filtered.slice(index * columns, index * columns + columns));
 
-  const revealReader = useCallback((slug: string, focus: boolean) => setReveal({ slug, focus }), []);
-  const readerReady = useCallback(() => setReveal(current => current ? { ...current } : null), []);
-  // Scroll after the expanded row has committed, including direct hash entries.
-  // A frame scheduled in the click/hash handler can run before React mounts it.
-  useLayoutEffect(() => {
-    if (!reveal || reveal.slug !== opened) return;
-    const reader = document.getElementById(`reader-${reveal.slug}`);
-    const chapter = window.location.hash.startsWith(`#reader-${reveal.slug}-`) ? document.getElementById(window.location.hash.slice(1)) : null;
-    const target = chapter ?? reader;
-    if (reveal.focus) target?.focus({ preventScroll: true });
-    const scroll = () => target?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    scroll();
-    const frame = requestAnimationFrame(scroll);
-    return () => cancelAnimationFrame(frame);
-  }, [opened, reveal, narrow]);
+  const finishClosing = useCallback(() => {
+    setOpened(pending); setClosing(false); setPending(null);
+    if (pending) {
+      setReveal({ focus: true, animate: true });
+      setFilter(current => current === 'all' || projects.find(project => project.slug === pending)?.kind === current ? current : 'all');
+    }
+  }, [pending]);
   useEffect(() => {
     const query = window.matchMedia('(max-width: 700px)');
     const resize = () => setNarrow(query.matches);
@@ -59,38 +51,45 @@ export function ProjectsUniverse() {
       const chapterProject = projects.find(project => window.location.hash.startsWith(`#reader-${project.slug}-`));
       const slug = projectFromHash() ?? chapterProject?.slug ?? null;
       const cardTarget = projects.find(project => window.location.hash === `#open-${project.slug}`);
-      setOpened(slug); setFilter(slug ? 'all' : cardTarget?.kind ?? 'commercial');
+      setOpened(slug); setClosing(false); setPending(null); setFilter(slug ? 'all' : cardTarget?.kind ?? 'commercial');
       setSelection({ project: slug ? projects.findIndex(project => project.slug === slug) : null, technology: null });
-      if (slug) revealReader(slug, false);
+      if (slug) setReveal({ focus: false, animate: false });
     };
     restore();
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
     return () => { query.removeEventListener('change', resize); window.removeEventListener('popstate', restore); window.removeEventListener('hashchange', restore); };
-  }, [revealReader]);
+  }, []);
 
-  const openProject = (slug: string, trigger?: HTMLAnchorElement) => {
-    opener.current = trigger ?? null;
+  const openProject = (slug: string) => {
     const projectIndex = projects.findIndex(project => project.slug === slug);
-    if (filter !== 'all' && projects[projectIndex].kind !== filter) setFilter('all');
-    setOpened(slug); setSelection({ project: projectIndex, technology: null });
+    setSelection({ project: projectIndex, technology: null });
     if (window.location.hash !== `#${slug}`) window.history.pushState(window.history.state, '', `/projects#${slug}`);
-    revealReader(slug, true);
+    if (opened && opened !== slug) {
+      setPending(slug); setClosing(true);
+      return;
+    }
+    setPending(null);
+    if (filter !== 'all' && projects[projectIndex].kind !== filter) setFilter('all');
+    setOpened(slug); setClosing(false);
+    setReveal({ focus: true, animate: true });
   };
   const onProjectLink = (event: MouseEvent<HTMLAnchorElement>, slug: string) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); openProject(slug, event.currentTarget);
+    event.preventDefault();
+    if (opened === slug && !closing) closeReader();
+    else openProject(slug);
   };
   const closeReader = () => {
     const slug = opened;
-    setOpened(null);
+    document.getElementById(`open-${slug}`)?.focus({ preventScroll: true });
+    setPending(null); setClosing(true);
     window.history.replaceState(window.history.state, '', '/projects');
-    requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : document.getElementById(`open-${slug}`))?.focus());
   };
   const chooseFilter = (value: Filter) => {
     setFilter(value);
     if (opened && value !== 'all' && projects.find(project => project.slug === opened)?.kind !== value) {
-      setOpened(null); window.history.replaceState(window.history.state, '', '/projects');
+      setOpened(null); setClosing(false); setPending(null); window.history.replaceState(window.history.state, '', '/projects');
     }
   };
   return <>
@@ -120,7 +119,7 @@ export function ProjectsUniverse() {
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
-            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
+            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
               <div className="project-card-copy"><div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
                 <h3>{t(project.graphTitle ?? project.title)}</h3>
@@ -129,11 +128,11 @@ export function ProjectsUniverse() {
               </div>
             </a>
           </article>)}
-          {opened && row.some(project => project.slug === opened) && <ProjectReader key={opened} project={projects.find(project => project.slug === opened)!} onClose={closeReader} onReady={readerReady} />}
+          {opened && row.some(project => project.slug === opened) && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!} expanded={!closing} collapseTo={pending ?? opened} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />}
         </Fragment>)}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
-      <section className="universe-connect"><span aria-hidden="true">✦</span><h2>{t('Something in common?')}</h2><a href="mailto:yidanshao622@gmail.com">{t('Let’s connect')} <UniverseArrow /></a></section>
+      <section className="universe-connect"><h2>{t('Contact')}</h2><a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <UniverseArrow /></a></section>
     </main>
     <footer className="universe-footer"><Link href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
   </>;

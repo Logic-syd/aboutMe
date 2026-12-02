@@ -241,7 +241,7 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
   await expect(hero.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport({ ratio: 0.99 });
   const portraitKeywords = page.getByRole('complementary', { name: 'Portrait keywords', exact: true });
   await expect(portraitKeywords.getByRole('list')).toBeVisible();
-  await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI language learning', 'Browser extensions', 'Three.js & maps', 'Real-time interfaces', 'Games for hiking breaks']);
+  await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps']);
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
   await expect(page.getByText('Choose a building, meet the project and try it for yourself.', { exact: true })).toBeVisible();

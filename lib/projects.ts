@@ -36,7 +36,7 @@ export const projects: Project[] = [
     graphTitle: "iSolarCloud", contributions: [["Plant and device interfaces", "European product adaptation"], ["Typed business interfaces", "Data-access workflows"], ["China-to-Europe frontend migration", "Regional routing and country rules", "Numbers, time zones and service dependencies"], ["Plant feature configuration", "Device parameter settings", "Country, firmware and protocol capabilities"], ["CSS-in-JS business interfaces"]],
     featured: true,
     heroTitle: "iSolarCloud", heroDetail: "China → Europe",
-    kind: 'commercial', slug: 'isolarcloud', number: '02', title: 'iSolarCloud — Solar & Energy Storage Platform', shortTitle: 'European migration and device operations',
+    kind: 'commercial', slug: 'isolarcloud', number: '02', title: 'iSolarCloud', shortTitle: 'European migration and device operations',
     category: 'Energy · Regional migration · Device operations', organization: 'NeuVerge-Tron / Sungrow',
     description: "Vue and TypeScript frontend development for Sungrow’s solar and energy-storage platform: China-to-Europe migration, plant and device settings, and EU Data Act data access.",
     tags: ['Vue 3', 'TypeScript', 'Multi-region delivery', 'Plant & device workflows', 'CSS-in-JS'], role: 'Frontend development · China-to-Europe migration · Plant & device features',
@@ -158,7 +158,7 @@ export const projects: Project[] = [
   },
   {
     graphTitle: "Ronghe Pay", contributions: [["Vue 2 frontend rebuild", "PHP-based product upgrade"], ["Insurer and bank configuration", "Bank-specific response fields"], ["Real-time payment safeguards", "Duplicate-payment prevention"], ["Large-data rendering optimization"], ["Collections, payouts and reconciliation"]],
-    kind: 'commercial', slug: 'ronghe-pay', number: '07', title: 'Ronghe Pay — Insurance Payments Platform', shortTitle: 'Insurer integrations and bank payment workflows',
+    kind: 'commercial', slug: 'ronghe-pay', number: '07', title: 'Ronghe Pay', shortTitle: 'Insurer integrations and bank payment workflows',
     category: 'Fintech · Collections & payouts', organization: 'Fingard · Ronghe Pay',
     affiliation: 'The name combines “Ronghe” (integration in Chinese) with “Pay”: integrated payments.',
     description: "Rebuilt the frontend of a PHP-based insurance payments product in Vue 2 in 2018, then supported new insurance-company and bank integrations as the platform grew.",
@@ -178,7 +178,7 @@ export const projects: Project[] = [
     flow: ['Insurer + bank configuration', 'Payment workflows + safeguards', 'Reconciliation statements']
   },
   {
-    kind: 'independent', slug: 'mountain-chess', number: '08', title: 'Mountain Chess — Offline Chess for Hiking', shortTitle: 'Offline chess for hiking breaks',
+    kind: 'independent', slug: 'mountain-chess', number: '08', title: 'Mountain Chess', shortTitle: 'Offline chess for hiking breaks',
     graphTitle: 'Mountain chess', category: 'Personal product · Offline game', organization: 'Independent project', status: 'Published · Play online',
     description: 'I love hiking and chess, so I built a game for solo breaks in the mountains: a local computer opponent, saved games and offline play after the first online setup.',
     caseHeadings: {"problem": "Offline chess during a hike", "approach": "Caching, local play and saved games", "delivery": "Offline setup before a hike"},
@@ -214,7 +214,7 @@ export const projects: Project[] = [
     screenshotCredit: { label: 'Chess-piece artwork credits', href: 'https://github.com/Logic-syd/chessOffline/blob/main/dist/pieces/NOTICE.txt' }
   },
   {
-    kind: 'independent', slug: 'pfand-pause', number: '09', title: 'Pfand Pause 2.0 — A Bottle-Return Puzzle', shortTitle: 'A puzzle based on German bottle returns',
+    kind: 'independent', slug: 'pfand-pause', number: '09', title: 'Pfand Pause 2.0', shortTitle: 'A puzzle based on German bottle returns',
     graphTitle: 'Pfand Pause', category: 'Independent product · Puzzle game · Version 2.0', organization: 'Independent project', status: 'Published · Version 2.0',
     description: "A bottle-return puzzle inspired by moving to Germany. I researched, designed and built Pfand Pause; version 2.0 has twenty untimed rounds, glass sorting and a separate packaging quiz.",
     caseHeadings: {"problem": "German bottle-return rules", "approach": "Game rules, queued input and saved progress", "delivery": "Published version 2.0"},
@@ -343,7 +343,7 @@ export const projects: Project[] = [
     flow: ['Student training', 'Save + upload results', 'Teacher review + export']
   },
   {
-    kind: 'independent', slug: 'weibo-deleter', number: '13', title: 'Weibo Deleter — A Small Browser Extension', shortTitle: 'A browser extension for repeated Weibo deletions',
+    kind: 'independent', slug: 'weibo-deleter', number: '13', title: 'Weibo Deleter', shortTitle: 'A browser extension for repeated Weibo deletions',
     graphTitle: 'Weibo deleter', category: 'Personal tool · Browser extension', organization: 'Independent project', status: 'Public source',
     description: "A small React browser extension I built for a friend who wanted to delete old Weibo posts in batches.",
     caseHeadings: {"problem": "Repeated deletions through Weibo menus", "approach": "DOM selectors and menu timing"},
@@ -397,7 +397,7 @@ export const projects: Project[] = [
     flow: ['Majors + shared courses', '3D knowledge exploration', 'Course selection']
   },
   {
-    kind: 'independent', slug: 'catch-that-train', number: '15', title: 'Catch That Train! — A Journey Under Pressure', shortTitle: 'A mobile game about catching a train',
+    kind: 'independent', slug: 'catch-that-train', number: '15', title: 'Catch That Train!', shortTitle: 'A mobile game about catching a train',
     graphTitle: 'Catch That Train!', category: 'Independent product · Browser strategy game', organization: 'Personal project', status: 'Playable browser game · English & Chinese',
     description: "A portrait mobile browser game about rushing for a train in China. Four travelers navigate six stations, balancing time, energy, directions and everyday interruptions.",
     caseHeadings: {"problem": "Time pressure in a train-catching game", "approach": "Time accounting and interrupted input", "delivery": "Published game and current scope"},
@@ -467,7 +467,7 @@ export const projects: Project[] = [
     links: [{ label: 'Source Code', href: 'https://github.com/Logic-syd/Love-Story-Theater' }]
   },
   {
-    kind: 'independent', slug: 'wordweave', number: '17', title: 'Wordweave — Learn Through Context', shortTitle: 'English and German through everyday practice',
+    kind: 'independent', slug: 'wordweave', number: '17', title: 'Wordweave', shortTitle: 'English and German through everyday practice',
     graphTitle: 'Wordweave', category: 'Personal product · Full-stack AI language learning', organization: 'Independent project',
     status: 'In development',
     description: 'I started Wordweave for my own language learning and found it useful enough to keep building. It’s an AI-assisted web app and browser extension for Chinese speakers learning English and German, with contextual vocabulary, listening and speaking practice.',

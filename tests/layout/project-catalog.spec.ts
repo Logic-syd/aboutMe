@@ -72,6 +72,47 @@ test('projects expand in the collection, tabs work with a keyboard, and close re
   await expect(page).toHaveURL('/projects');
 });
 
+test('a project slides open and closing a long case folds it back to its card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/projects#operations-monitoring');
+  const shell = page.locator('.project-expansion');
+  const reader = page.locator('#reader-operations-monitoring');
+  const opener = page.locator('#open-operations-monitoring');
+  await expect(shell).toHaveAttribute('data-state', 'open');
+  const fullHeight = await shell.evaluate(element => element.getBoundingClientRect().height);
+  const sampleMotion = (phase: 'opening' | 'closing') => page.evaluate(phase => new Promise<{ height: number; scroll: number }[]>(resolve => {
+    const samples: { height: number; scroll: number }[] = [];
+    const sample = () => {
+      const element = document.querySelector<HTMLElement>('.project-expansion');
+      if (element?.dataset.state === phase) samples.push({ height: element.getBoundingClientRect().height, scroll: window.scrollY });
+      else if (samples.length) {
+        samples.push({ height: element?.getBoundingClientRect().height ?? 0, scroll: window.scrollY });
+        resolve(samples); return;
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }), phase);
+  // Closing from the ending must return through the page, without dropping
+  // the reader first and letting the browser clamp the old scroll position.
+  await reader.locator('.work-reader-ending button').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const [collapse] = await Promise.all([sampleMotion('closing'), reader.locator('.work-reader-ending button').click()]);
+  expect(collapse.length).toBeGreaterThan(2);
+  expect(collapse.some(sample => sample.height > 0 && sample.height < collapse[0].height * .95)).toBe(true);
+  expect(collapse.at(-1)!.scroll).toBeLessThan(collapse[0].scroll);
+  await expect(reader).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(opener).toBeInViewport();
+
+  const [expansion] = await Promise.all([sampleMotion('opening'), opener.click()]);
+  expect(expansion.length).toBeGreaterThan(2);
+  expect(expansion[0].height).toBeLessThan(fullHeight * .95);
+  expect(expansion.at(-1)!.height).toBeGreaterThan(expansion[0].height);
+  await expect(reader).toBeFocused();
+  await expect(reader).toBeInViewport();
+  await expect(page.locator('.project-reader')).toHaveCount(1);
+});
+
 test('shared selections survive reload and browser history, and only one reader is open', async ({ page }) => {
   await page.goto('/projects#wordweave');
   await expect(page.locator('#reader-wordweave')).toBeInViewport();
