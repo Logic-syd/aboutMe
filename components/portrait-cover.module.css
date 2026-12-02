@@ -28,6 +28,9 @@
 .ribbon { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: clamp(20px, 3vw, 46px); row-gap: 8px; width: 104%; margin: 0 0 0 -2%; padding: 18px 5%; rotate: -1.5deg; list-style: none; background: #29553e; color: #fbfcf8; font: 500 clamp(17px, 1.65vw, 24px)/1.4 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: 0; }
 .ribbon li { white-space: nowrap; }
 .cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
+@media (max-width: 1100px) {
+ .availability { top: 76px; }
+}
 @media (max-width: 800px) {
  .cover { --portrait-width: min(65vw, 420px); --portrait-height: calc(var(--scene-height) - 200px); }
 }
