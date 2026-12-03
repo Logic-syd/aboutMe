@@ -50,6 +50,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Something in common?': { de: 'Etwas gemeinsam?', zh: '发现共同的兴趣了吗？' },
   'Close project': { de: 'Projekt schließen', zh: '收起项目' },
   'Open project': { de: 'Projekt öffnen', zh: '打开项目' },
+  'Chrome Web Store': { de: 'Chrome Web Store', zh: 'Chrome 网上应用店' },
   'Full case study': { de: 'Ausführliche Fallstudie', zh: '完整项目详情' },
   'Project details': { de: 'Projektdetails', zh: '项目详情' },
   'Screenshots': { de: 'Screenshots', zh: '产品截图' },

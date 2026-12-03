@@ -7,7 +7,7 @@ export type Project = {
   delivery?: string; flow: string[]; lesson?: string; graphTitle?: string; contributions?: string[][];
   caseHeadings?: { problem: string; approach: string; delivery?: string };
   featured?: boolean; heroTitle?: string; heroDetail?: string;
-  links?: { label: 'Live Demo' | 'Play on Game Jolt' | 'Source Code'; href: string }[];
+  links?: { label: 'Live Demo' | 'Play on Game Jolt' | 'Chrome Web Store' | 'Source Code'; href: string }[];
   screenshots?: ProjectScreenshot[]; mobileScreenshots?: ProjectScreenshot[];
   screenshotLayout?: 'portrait-grid';
   mobileDescription?: string; mobileHighlights?: string[];
@@ -499,6 +499,7 @@ export const projects: Project[] = [
     flow: ['Read in context', 'Save vocabulary', 'Listen + speak'],
     links: [
       { label: 'Live Demo', href: 'https://weavie.netlify.app/' },
+      { label: 'Chrome Web Store', href: 'https://chromewebstore.google.com/detail/mmopomngnbeogjchjlbcegphejjpkfll' },
       { label: 'Source Code', href: 'https://github.com/Logic-syd/wordweave' }
     ],
     screenshots: [
