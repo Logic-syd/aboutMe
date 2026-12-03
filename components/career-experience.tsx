@@ -15,8 +15,14 @@ export function CareerExperience() {
     <div className="career-history-picker" aria-label="Choose a work experience">{experiences.map(experience => <button key={experience.id} onClick={() => setSelectedId(experience.id)} aria-pressed={selectedId === experience.id} aria-controls={`career-experience-${experience.id}`}><strong>{experience.company}</strong><span>{t(experience.city)}</span></button>)}</div>
     <div id="career-history-detail" className="career-history-panels" aria-live="polite">
       {experiences.map(experience => <article key={experience.id} id={`career-experience-${experience.id}`} className="career-history-detail" aria-hidden={selectedId !== experience.id} inert={selectedId !== experience.id}>
-        <p className="eyebrow">{t(experience.city)} / {t(experience.domain)}</p><h3>{experience.company}</h3><div className={`career-history-story ${workPhotos[experience.id] ? 'has-photo' : ''}`}><p className="experience-description">{t(experience.description)}</p>{workPhotos[experience.id] && <PhotoViewer photo={workPhotos[experience.id]} className="career-team-photo" sizes="(max-width: 800px) 380px, (max-width: 1100px) 180px, 230px" />}</div>
-        <div className="experience-case-links">{[experience.project, ...(experience.relatedProjects ?? [])].map(slug => <Link key={slug} className="text-link experience-case-link" href={`/projects#${slug}`}>{t(projects.find(project => project.slug === slug)?.title ?? '')}</Link>)}</div>
+        <p className="eyebrow">{t(experience.city)} / {t(experience.domain)}</p><h3>{experience.company}</h3>
+        <div className={`career-history-story ${workPhotos[experience.id] ? 'has-photo' : ''}`}>
+          <div className="career-history-copy">
+            <p className="experience-description">{t(experience.description)}</p>
+            <div className="experience-case-links">{[experience.project, ...(experience.relatedProjects ?? [])].map(slug => <Link key={slug} className="text-link experience-case-link" href={`/projects#${slug}`}>{t(projects.find(project => project.slug === slug)?.title ?? '')}</Link>)}</div>
+          </div>
+          {workPhotos[experience.id] && <PhotoViewer photo={workPhotos[experience.id]} className="career-team-photo" sizes="(max-width: 800px) 380px, (max-width: 1100px) 180px, 230px" />}
+        </div>
       </article>)}
     </div>
   </div>;

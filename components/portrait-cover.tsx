@@ -60,6 +60,6 @@ export function PortraitCover() {
     </div>
   </section>
   <aside className={styles.ribbonRegion} aria-label={t('Portrait keywords')}>
-    <ul className={styles.ribbon}>{keywords.map(keyword => <li key={keyword}>{t(keyword)}</li>)}</ul>
+    <div className={styles.ribbonFrame}><ul className={styles.ribbon}>{keywords.map(keyword => <li key={keyword}>{t(keyword)}</li>)}</ul></div>
   </aside></>;
 }

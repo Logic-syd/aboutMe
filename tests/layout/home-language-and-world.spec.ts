@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('switching companies keeps Experience and the following section in place', async ({ page }) => {
+test('Experience links follow the story while desktop company tabs stay in place', async ({ page }) => {
   await page.goto('/#career-history');
   await page.evaluate(() => document.fonts.ready);
   const experience = page.locator('#career-history');
@@ -23,9 +23,22 @@ test('switching companies keeps Experience and the following section in place', 
         await expect(inactive).toHaveAttribute('inert', '');
         await expect(inactive).not.toBeVisible();
       }
-      const current = await measure();
-      expect(Math.abs(current.height - initial.height)).toBeLessThan(1);
-      expect(Math.abs(current.followingTop - initial.followingTop)).toBeLessThan(1);
+      const spacing = await selected.evaluate(element => {
+        const description = element.querySelector('.experience-description')!.getBoundingClientRect();
+        const link = element.querySelector('.experience-case-link')!.getBoundingClientRect();
+        const story = element.querySelector('.career-history-story')!.getBoundingClientRect();
+        return { linkGap: link.top - description.bottom, trailingSpace: element.getBoundingClientRect().bottom - story.bottom };
+      });
+      expect(spacing.linkGap).toBeGreaterThanOrEqual(12);
+      expect(spacing.linkGap).toBeLessThanOrEqual(24);
+      if (page.viewportSize()!.width > 800) {
+        const current = await measure();
+        expect(Math.abs(current.height - initial.height)).toBeLessThan(1);
+        expect(Math.abs(current.followingTop - initial.followingTop)).toBeLessThan(1);
+      } else {
+        expect(spacing.trailingSpace).toBeGreaterThanOrEqual(0);
+        expect(spacing.trailingSpace).toBeLessThanOrEqual(24);
+      }
     }
   }
   await picker.locator('[aria-controls="career-experience-fingard"]').click();
