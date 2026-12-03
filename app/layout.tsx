@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './project-case.css';
 import './auvers-theme.css';
+import './material-texture.css';
 import { RouteScroll } from '@/components/route-scroll';
 import { profileDescription, siteUrl } from '@/lib/profile';
 

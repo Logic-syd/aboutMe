@@ -1,0 +1,11 @@
+/* Static pigment in the background paint; never a layer over page content. */
+:root {
+  --canvas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath fill='white' d='M0 0h180v180H0z' filter='url(%23grain)'/%3E%3C/svg%3E");
+  --photo-varnish:
+    radial-gradient(ellipse 65% 60% at 18% 12%, rgba(255, 241, 233, .025), transparent 66%),
+    radial-gradient(ellipse 80% 80% at 50% 46%, transparent 68%, rgba(29, 25, 26, .025));
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  :root { --canvas-grain: none; --photo-varnish: none; }
+}
