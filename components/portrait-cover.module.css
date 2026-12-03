@@ -12,16 +12,15 @@
 @keyframes nameMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .photograph { position: absolute; top: calc(var(--portrait-progress) * 85px); left: 50%; transform: translateX(-50%); width: calc(100% - (100% - var(--portrait-width)) * var(--portrait-progress)); height: calc(100% - (100% - var(--portrait-height)) * var(--portrait-progress)); overflow: hidden; border-radius: calc(24px * var(--portrait-progress)); }
 .photograph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 79% calc(43% * var(--portrait-progress)); }
-.photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #10271d30, #10271d10 55%, transparent 78%), linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
-.introduction { display: contents; }
+.photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
 .roleCard { position: absolute; top: 22%; left: 7%; display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 16px; rotate: -6deg; background: #29553e; color: #fff; font: 500 26px/1.2 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; }
 .availability { position: absolute; top: 20px; left: 50%; transform: translateX(-50%) rotate(-2deg); max-width: calc(100% - 40px); width: max-content; padding: 10px 18px; border-radius: 12px; background: #efd8e1; color: #503a43; box-shadow: 0 5px 16px #38252d12; font-size: 13px; font-weight: 500; line-height: 1.4; text-align: center; }
 .languageCard { position: absolute; right: 7%; bottom: 27%; padding: 8px 16px; border: 1px solid #f8fcf2ad; border-radius: 30px; background: #23392ecc; color: #fff; font-size: 13px; rotate: -5deg; }
 .identity { position: absolute; top: var(--identity-top); left: 50%; width: max-content; max-width: 94%; transform: translate(-50%, -20%); text-align: center; pointer-events: none; }
-.identity h1 { font-family: var(--handwritten), cursive; font-size: calc(var(--signature-size) * (1 - var(--portrait-progress)) + var(--portrait-width) * .25 * var(--portrait-progress)); font-weight: 400; line-height: .9; letter-spacing: 0; color: #fff8ee; text-shadow: 0 2px 18px rgba(0, 0, 0, .35), 1px 0 2px #10271da6, -1px 0 2px #10271da6, 0 1px 2px #10271da6, 0 -1px 2px #10271da6; }
+.identity h1 { font-family: var(--handwritten), cursive; font-size: calc(var(--signature-size) * (1 - var(--portrait-progress)) + var(--portrait-width) * .25 * var(--portrait-progress)); font-weight: 400; line-height: .9; letter-spacing: 0; color: #fff8ee; text-shadow: 0 2px 18px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.25); }
 .cover[data-framed='true'] .identity h1 { color: #265a3e; text-shadow: 0 1px 2px #ffffff99; }
-.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 7px; }
-.actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 24px; border: 1px solid #29453277; border-radius: 30px; background: #eef2eac9; backdrop-filter: blur(12px); color: #203d2b; font-size: 14px; white-space: nowrap; }
+.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px; border: 1px solid #49654e52; border-radius: 40px; background: #eef2eac9; backdrop-filter: blur(12px); }
+.actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 24px; border: 1px solid #29453277; border-radius: 30px; color: #203d2b; font-size: 14px; white-space: nowrap; }
 .actions a:first-child { background: #29553e; color: #fff; border-color: #29553e; }
 .actions a:hover { background: #d5e3d4; color: #193b2b; }
 .ribbonRegion { position: relative; z-index: 2; padding: 24px clamp(16px, 3vw, 44px); }
@@ -30,13 +29,6 @@
 .ribbon { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: clamp(16px, 3vw, 46px); row-gap: 8px; margin: 0; padding: 18px 24px; border: 1px solid #b8a478; list-style: none; background-color: #f0eadc; background-image: repeating-linear-gradient(0deg, #ffffff24 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, #73694f08 0 1px, transparent 1px 4px); box-shadow: inset 0 2px 6px #594d3226, 0 0 0 1px #253d2c; color: #34513f; font: 500 clamp(17px, 1.65vw, 24px)/1.4 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: 0; }
 .ribbon li { text-align: center; text-wrap: balance; }
 .cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
-@media (min-width: 1000px) {
- .introduction { position: absolute; top: 30%; left: clamp(72px, 6vw, 88px); display: flex; flex-direction: column; align-items: flex-start; gap: 20px; width: clamp(220px, 19.5vw, 280px); }
- .introduction .roleCard { position: relative; top: auto; left: auto; display: block; width: max-content; max-width: calc((100vw - var(--portrait-width)) / 2 - clamp(72px, 6vw, 88px) - 24px); margin-bottom: 4px; padding: 10px 16px; font-size: clamp(20px, 1.6vw, 23px); line-height: 1.2; text-wrap: balance; }
- .introduction .availability { position: relative; top: auto; left: auto; width: 100%; max-width: none; transform: rotate(-2deg); text-align: left; }
- .introduction .actions { position: static; transform: none; flex-wrap: wrap; padding: 0; }
- .introduction .actions a { padding-inline: 18px; }
-}
 @media (max-width: 1100px) {
  .availability { top: 76px; }
 }
@@ -78,4 +70,10 @@
  .roleCard { right: 12px; width: 108px; padding: 10px 11px; border-radius: 12px; font-size: 16px; }
  .roleCard:lang(de) { font-size: 15px; }
  .languageCard { right: 14px; bottom: 23%; padding: 7px 12px; font-size: 12px; }
+}
+@media (min-width: 801px) {
+ .availability { top: 14%; white-space: nowrap; }
+ .roleCard { top: 34%; rotate: -8deg; }
+ .languageCard { bottom: 24%; rotate: -8deg; }
+ .actions { bottom: 8%; }
 }

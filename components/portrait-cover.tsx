@@ -52,13 +52,11 @@ export function PortraitCover() {
     <div className={styles.scene} data-portrait-scene>
       <div className={styles.nameBackdrop} aria-hidden="true">{[0, 1].map(row => <div className={styles.nameTrack} data-name-track key={row}>{[0, 1].map(copy => <div className={styles.nameSequence} key={copy}>{[0, 1].map(repeat => <span className={styles.namePair} key={repeat}><span>Yidan</span> <span>Shao</span><span className={styles.nameSeparator}> · </span></span>)}</div>)}</div>)}</div>
       <div className={styles.photograph} data-hero-portrait><Image src={displayImage(heroPhoto.src)} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} sizes="(max-width: 800px) 1300px, 1600px" preload /></div>
-      <div className={styles.introduction}>
-        <p className={styles.roleCard}>{t('Senior Frontend Engineer')}</p>
-        <p className={styles.availability}>{t('Based in Munich, Germany. Open to relocate.')}</p>
-        <div className={styles.actions}><a href="#work">{t('View projects')}</a><a href="mailto:yidanshao622@gmail.com">{t('Email me')}</a></div>
-      </div>
+      <p className={styles.roleCard}>{t('Senior Frontend Engineer')}</p>
+      <p className={styles.availability}>{t('Based in Munich, Germany. Open to relocate.')}</p>
       <a className={styles.languageCard} href="#languages">中文 · EN · DE · 粵語</a>
       <div className={styles.identity}><h1 id="town-title">Yidan Shao</h1></div>
+      <div className={styles.actions}><a href="#work">{t('View projects')}</a><a href="mailto:yidanshao622@gmail.com">{t('Email me')}</a></div>
     </div>
   </section>
   <aside className={styles.ribbonRegion} aria-label={t('Portrait keywords')}>
