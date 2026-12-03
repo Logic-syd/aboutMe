@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mrs_Saint_Delafield, Instrument_Sans } from 'next/font/google';
+import { Allura, Instrument_Sans } from 'next/font/google';
 import './reference-home.css';
 import { displayImage } from '@/lib/image-assets';
 import { displaySerif } from '@/lib/display-font';
@@ -15,7 +15,7 @@ import { PortfolioLanguageProvider, Text } from '@/components/portfolio-language
 import { PortraitCover } from '@/components/portrait-cover';
 
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
-const handwritten = Mrs_Saint_Delafield({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
+const handwritten = Allura({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
 
 
 
