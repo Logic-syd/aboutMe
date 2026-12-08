@@ -1,4 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function expandPortraitRibbon(page: Page) {
+  const hero = page.locator('section[aria-labelledby="town-title"]');
+  await expect(hero).toHaveAttribute('data-actions-visible', /true|false/);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await hero.evaluate(element => {
+    const cover = element as HTMLElement;
+    const scene = cover.querySelector<HTMLElement>('[data-portrait-scene]')!;
+    window.scrollTo({ top: cover.offsetTop + (cover.offsetHeight - scene.offsetHeight || scene.offsetHeight * .44), behavior: 'instant' });
+  });
+  await expect(page.locator('[data-portrait-ribbon]')).toHaveAttribute('aria-hidden', 'false');
+}
 
 test('Experience links follow the story while desktop company tabs stay in place', async ({ page }) => {
   await page.goto('/#career-history');
@@ -52,6 +64,7 @@ test('Experience links follow the story while desktop company tabs stay in place
 
 test('English, German and Chinese change the homepage and persist after reload', async ({ page }) => {
   await page.goto('/');
+  await expandPortraitRibbon(page);
   const language = page.getByRole('group', { name: 'Website language' });
   await language.getByRole('button', { name: 'Deutsch', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
@@ -61,6 +74,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(germanKeywords).toContainText('KI-Anwendungen');
   await expect(germanKeywords).toContainText('Browser-Erweiterungen');
   await page.reload();
+  await expandPortraitRibbon(page);
   await expect(language.getByRole('button', { name: 'Deutsch', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await language.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -122,7 +136,9 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   });
   await expect.poll(async () => (await portrait.boundingBox())!.width).toBeLessThan(initial.width * .8);
   await expect(hero.getByRole('heading', { name: 'Yidan Shao' })).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toBeInViewport();
+  await expect(hero.locator('[data-hero-actions]')).toBeHidden();
+  await expect(hero.locator('[data-hero-actions]')).toHaveAttribute('inert', '');
+  await expect(hero.locator('[data-portrait-ribbon]')).toBeInViewport();
   await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
   // Names must keep moving while the visitor is not scrolling the page.
   const tracks = hero.locator('[data-name-track]');
@@ -146,18 +162,18 @@ test('the skills ribbon has one static copy and every keyword remains readable',
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
-  const ribbon = page.getByRole('complementary', { name: 'Portrait keywords' });
+  const ribbon = page.locator('[data-portrait-ribbon]');
 
   // Let hydration finish its initial homepage scroll reset before moving away.
   await expect(hero).toHaveAttribute('data-framed', 'false');
-  await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expandPortraitRibbon(page);
   await expect(ribbon.getByRole('button', { name: /Pause motion|Resume motion/ })).toHaveCount(0);
   const expectedKeywords = ['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps'];
   const keywords = ribbon.getByRole('listitem');
   await expect(keywords).toHaveText(expectedKeywords);
   for (const preference of ['no-preference', 'reduce'] as const) {
     await page.emulateMedia({ reducedMotion: preference });
-    await ribbon.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expandPortraitRibbon(page);
     for (const keyword of await keywords.all()) await expect(keyword).toBeInViewport({ ratio: .99 });
     expect(await ribbon.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0);
   }

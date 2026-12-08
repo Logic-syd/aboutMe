@@ -12,17 +12,21 @@ async function scrollPortrait(page: Page, progress: number) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test('the museum frame grows outside the portrait and disappears when scrolling back', async ({ page }) => {
+test('the frame unfolds its attached ribbon, hides the buttons and reverses when scrolling back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator(heroSelector);
   const frame = page.locator('[data-portrait-frame]');
   const label = page.locator('[data-portrait-label]');
   const portrait = page.locator('[data-hero-portrait]');
+  const ribbon = page.locator('[data-portrait-ribbon]');
+  const actions = page.locator('[data-hero-actions]');
   await expect(hero).toHaveAttribute('data-framed', 'false');
   const initial = (await portrait.boundingBox())!;
   const followingTop = await page.locator('#work').evaluate(element => element.getBoundingClientRect().top + scrollY);
   await expect(label).toBeHidden();
+  await expect(ribbon).toBeHidden();
+  await expect(actions).toBeVisible();
 
   await scrollPortrait(page, .5);
   await expect(label).toBeHidden();
@@ -31,6 +35,11 @@ test('the museum frame grows outside the portrait and disappears when scrolling 
   const halfProgress = await frame.evaluate(element => Number(element.style.getPropertyValue('--p')));
   expect(halfProgress).toBeGreaterThan(.45);
   expect(halfProgress).toBeLessThan(.55);
+  await expect(actions).toBeHidden();
+  await expect(actions).toHaveAttribute('inert', '');
+  const spreading = await frame.evaluate(element => Number(element.style.getPropertyValue('--ribbon-progress')));
+  expect(spreading).toBeGreaterThan(0);
+  expect(spreading).toBeLessThan(1);
 
   await scrollPortrait(page, .75);
   await expect(label).toBeInViewport({ ratio: .99 });
@@ -51,16 +60,26 @@ test('the museum frame grows outside the portrait and disappears when scrolling 
   expect(geometry.wood.right).toBeGreaterThan(geometry.photo.right);
   expect(geometry.wood.left).toBeGreaterThanOrEqual(0);
   expect(geometry.wood.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(ribbon).toHaveCount(1);
+  await expect(frame.locator('[data-portrait-ribbon]')).toHaveCount(1);
+  await expect(ribbon).toBeInViewport({ ratio: .99 });
+  const banner = (await ribbon.boundingBox())!;
+  expect(banner.y).toBeLessThan(geometry.wood.bottom);
+  expect(banner.y + banner.height).toBeGreaterThan(geometry.wood.bottom);
   expect(await page.locator('#work').evaluate(element => element.getBoundingClientRect().top + scrollY)).toBe(followingTop);
-  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
+  await expect(actions).toBeHidden();
 
   await scrollPortrait(page, 0);
   await expect(label).toBeHidden();
   expect(await frame.evaluate(element => element.style.getPropertyValue('--p'))).toBe('0');
   expect((await portrait.boundingBox())!.width).toBe(initial.width);
+  await expect(ribbon).toBeHidden();
+  await expect(actions).toBeVisible();
+  await expect(actions).not.toHaveAttribute('inert');
+  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
 });
 
-test('the exhibit label follows all three languages and stays clear of the buttons', async ({ page }) => {
+test('the exhibit label follows all three languages and stays clear of the attached ribbon and language sticker', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator(heroSelector)).toHaveAttribute('data-framed', 'false');
@@ -77,8 +96,8 @@ test('the exhibit label follows all three languages and stays clear of the butto
     await expect(label).toBeInViewport({ ratio: .99 });
     const fits = await label.evaluate(element => {
       const box = element.getBoundingClientRect();
-      const buttons = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"] [class*="actions"]')!.getBoundingClientRect();
-      return { clear: box.right <= buttons.left || box.left >= buttons.right || box.bottom <= buttons.top || box.top >= buttons.bottom, fits: element.scrollWidth <= element.clientWidth };
+      const obstacles = ['[data-portrait-ribbon]', 'section[aria-labelledby="town-title"] [class*="languageCard"]'].map(selector => document.querySelector(selector)!.getBoundingClientRect());
+      return { clear: obstacles.every(other => box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom), fits: element.scrollWidth <= element.clientWidth };
     });
     expect(fits.clear && fits.fits).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

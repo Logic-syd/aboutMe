@@ -23,6 +23,7 @@
 @keyframes nameMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .frame {
  --p: 0;
+ --ribbon-progress: 0;
  --frame-border: 32px;
  --frame-lip: 3px;
  --frame-mat: 9px;
@@ -77,8 +78,9 @@
 .photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
 .exhibitLabel {
  position: absolute;
- bottom: calc(16px - var(--frame-outset));
+ top: calc(var(--scene-height) * .76 - 64px - 85px * var(--portrait-progress));
  left: calc(100% + var(--frame-outset) + 16px);
+ transform: translateY(-100%);
  display: flex;
  flex-direction: column;
  width: max-content;
@@ -103,11 +105,13 @@
 /* Keep the signature's approved width with Allura's wider letterforms. */
 .identity h1 { font-family: var(--handwritten), cursive; font-size: calc((var(--signature-size) * (1 - var(--portrait-progress)) + var(--portrait-width) * .25 * var(--portrait-progress)) * .915); font-weight: 400; line-height: .9; letter-spacing: 0; white-space: nowrap; color: #fff8ee; text-shadow: 0 2px 18px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.25), 1px 0 2px rgba(0,0,0,.6), -1px 0 2px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.6), 0 -1px 2px rgba(0,0,0,.6); }
 .cover[data-framed='true'] .identity h1 { color: #265a3e; text-shadow: 0 1px 2px #ffffff99; }
-.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px; border: 1px solid #49654e52; border-radius: 40px; background: #eef2eac9; backdrop-filter: blur(12px); }
+.actions { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 6px; border: 1px solid #49654e52; border-radius: 40px; background: #eef2eac9; backdrop-filter: blur(12px); opacity: var(--actions-opacity, 1); }
+.cover[data-actions-visible='false'] .actions { visibility: hidden; pointer-events: none; }
 .actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 24px; border: 1px solid #29453277; border-radius: 30px; color: #203d2b; font-size: 14px; white-space: nowrap; }
 .actions a:first-child { background: #29553e; color: #fff; border-color: #29553e; }
 .actions a:hover { background: #d5e3d4; color: #193b2b; }
-.ribbonRegion { position: relative; z-index: 2; padding: 24px clamp(16px, 3vw, 44px); }
+.ribbonRegion { position: absolute; z-index: 4; bottom: calc(-1 * var(--frame-outset) - 30px); left: 50%; width: min(1000px, calc(100vw - 32px), calc(var(--portrait-width) + 500px)); transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+.frame[data-ribbon-open='true'] .ribbonRegion { visibility: visible; }
 .ribbonFrame { position: relative; padding: 11px; isolation: isolate; }
 .ribbonFrame::before {
  content: '';
@@ -117,9 +121,12 @@
  background-image: url('/textures/velvet-drape.svg');
  background-size: 100% 100%;
  background-repeat: no-repeat;
+ transform: scale(var(--ribbon-progress), calc(.35 + .65 * var(--ribbon-progress)));
+ transform-origin: 50% 65%;
  pointer-events: none;
 }
-.ribbon { position: relative; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: clamp(16px, 3vw, 46px); row-gap: 8px; margin: 0; padding: 18px 24px; border: 1px solid transparent; list-style: none; color: #f4eadb; text-shadow: 0 1px 2px #142a1d24; font: 500 clamp(17px, 1.65vw, 24px)/1.4 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: 0; }
+.ribbon { position: relative; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: clamp(12px, 1.6vw, 24px); row-gap: 8px; margin: 0; padding: 18px 24px; border: 1px solid transparent; list-style: none; color: #f4eadb; text-shadow: 0 1px 2px #142a1d24; font: 500 clamp(16px, 1.3vw, 19px)/1.4 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36; letter-spacing: 0; opacity: clamp(0, (var(--ribbon-progress) - .96) * 25, 1); visibility: hidden; }
+.frame[data-ribbon-readable='true'] .ribbon { visibility: visible; }
 .ribbon li { text-align: center; text-wrap: balance; transform-origin: center; }
 .ribbon li:nth-child(1) { transform: translateY(-7px) rotate(-3deg); }
 .ribbon li:nth-child(2) { transform: translateY(-9px) rotate(1deg); }
@@ -130,24 +137,24 @@
 @media (max-width: 1100px) {
  .availability { top: 76px; }
  .ribbonFrame::before { background-image: url('/textures/velvet-drape-mobile.svg'); }
+ .ribbon { font-size: 15px; }
  .ribbon li:nth-child(n) { transform: none; }
 }
 @media (max-width: 800px) {
  .cover { --portrait-width: min(65vw, 420px); --portrait-height: calc(var(--scene-height) - 200px); }
 }
 @media (max-width: 800px) {
+ .ribbonRegion { bottom: max(calc(-1 * var(--frame-outset) - 40px), calc(100% + 85px * var(--portrait-progress) - var(--scene-height) + 64px)); width: calc(100vw - 16px); }
+ .ribbon { padding: 14px 12px; font-size: 15px; }
  .exhibitLabel {
-  top: calc(var(--scene-height) - 66px - 85px * var(--portrait-progress));
+  top: calc(var(--scene-height) - 52px - 85px * var(--portrait-progress));
   bottom: auto;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100vw - 32px);
-  padding: 6px 12px;
-  line-height: 1.25;
+  max-width: calc(100vw - 20px);
+  padding: 3px 12px;
+  line-height: 14px;
  }
-}
-@media (min-width: 521px) and (max-width: 800px) {
- .exhibitLabel { top: calc(var(--scene-height) - 54px - 85px * var(--portrait-progress)); padding-block: 4px; line-height: 14px; }
 }
 @media (max-width: 760px) {
  .frame { --frame-border: 19px; --frame-lip: 2px; --frame-mat: 6px; }
@@ -161,8 +168,8 @@
  .actions a { padding: 10px 19px; font-size: 13px; }
  .nameBackdrop { font-size: 24vw; }
  .nameTrack:first-child .namePair > span:nth-child(2), .nameTrack:nth-child(2) .namePair > span:first-child { -webkit-text-stroke-width: 1px; }
- .ribbonFrame { padding: 8px; }
- .ribbon { padding: 14px 12px; font-size: 16px; }
+ .ribbonFrame { padding: 5px; }
+ .ribbon { padding-block: 10px; row-gap: 4px; font-size: clamp(13px, 3.8vw, 15px); }
 }
 @media (prefers-reduced-motion: reduce) {
  .cover { --portrait-progress: 1; --name-opacity: 1; height: var(--scene-height); }

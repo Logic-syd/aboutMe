@@ -239,11 +239,18 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
   await expect(portrait).toBeVisible();
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(hero.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport({ ratio: 0.99 });
+  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
+  await hero.evaluate(element => {
+    const cover = element as HTMLElement;
+    const scene = cover.querySelector<HTMLElement>('[data-portrait-scene]')!;
+    window.scrollTo({ top: cover.offsetTop + (cover.offsetHeight - scene.offsetHeight || scene.offsetHeight * .44), behavior: 'instant' });
+  });
+  await expect(page.locator('[data-portrait-ribbon]')).toHaveAttribute('aria-hidden', 'false');
   const portraitKeywords = page.getByRole('complementary', { name: 'Portrait keywords', exact: true });
   await expect(portraitKeywords.getByRole('list')).toBeVisible();
   await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps']);
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
+  await expect(hero.locator('[data-hero-actions]')).toBeHidden();
   await expect(page.getByText('Choose a building, meet the project and try it for yourself.', { exact: true })).toBeVisible();
   const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('button', { name: 'Explore All projects', exact: true }));
   await expect(workBuilding).toHaveAttribute('aria-expanded', 'false');
