@@ -70,6 +70,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Life': { de: 'Leben', zh: '生活' },
   'About me': { de: 'Über mich', zh: '关于我' },
   'Based in Munich, Germany. Open to relocate.': { de: 'In München. Offen für einen Umzug.', zh: '现居德国慕尼黑，可以搬迁。' },
+  'Open to relocate': { de: 'Offen für einen Umzug', zh: '可以搬迁' },
   'Frontend engineering': { de: 'Frontend-Entwicklung', zh: '前端开发' },
   'Full-stack projects & AI': { de: 'Fullstack-Projekte & KI', zh: '全栈项目与 AI' },
   'API platform lead': { de: 'API-Plattformleitung', zh: 'API 平台负责人' },

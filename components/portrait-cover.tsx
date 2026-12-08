@@ -12,6 +12,8 @@ const keywords = ['React & TypeScript', 'Full-stack projects', 'AI applications'
 export function PortraitCover() {
   const { t } = usePortfolioLanguage();
   const cover = useRef<HTMLElement>(null);
+  const portraitFrame = useRef<HTMLDivElement>(null);
+  const exhibitLabel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = cover.current;
     if (!element) return;
@@ -24,8 +26,16 @@ export function PortraitCover() {
     };
     const measure = () => {
       frame = 0;
-      const distance = element.offsetHeight - element.querySelector<HTMLElement>('[data-portrait-scene]')!.offsetHeight;
-      const progress = motion.matches || distance <= 0 ? 1 : Math.max(0, Math.min(1, (parseFloat(getComputedStyle(element).getPropertyValue('--header-height')) - element.getBoundingClientRect().top) / distance));
+      const sceneHeight = element.querySelector<HTMLElement>('[data-portrait-scene]')!.offsetHeight;
+      const distance = element.offsetHeight - sceneHeight;
+      const offset = parseFloat(getComputedStyle(element).getPropertyValue('--header-height')) - element.getBoundingClientRect().top;
+      const scrollProgress = Math.max(0, Math.min(1, offset / (distance > 0 ? distance : sceneHeight * .44)));
+      const progress = motion.matches || distance <= 0 ? 1 : scrollProgress;
+      // Smoothstep follows the existing scroll range, without a second animation loop.
+      const frameProgress = motion.matches ? Number(scrollProgress >= .55) : progress * progress * (3 - 2 * progress);
+      portraitFrame.current?.style.setProperty('--p', String(frameProgress));
+      portraitFrame.current?.setAttribute('data-label-visible', String(frameProgress > .8));
+      exhibitLabel.current?.setAttribute('aria-hidden', String(frameProgress <= .8));
       element.style.setProperty('--portrait-progress', String(progress));
       element.style.setProperty('--name-opacity', String(Math.max(0, Math.min(1, (progress - .1) / .2))));
       element.dataset.framed = String(progress > .55);
@@ -51,7 +61,15 @@ export function PortraitCover() {
   return <><section ref={cover} className={styles.cover} aria-labelledby="town-title">
     <div className={styles.scene} data-portrait-scene>
       <div className={styles.nameBackdrop} aria-hidden="true">{[0, 1].map(row => <div className={styles.nameTrack} data-name-track key={row}>{[0, 1].map(copy => <div className={styles.nameSequence} key={copy}>{[0, 1].map(repeat => <span className={styles.namePair} key={repeat}><span>Yidan</span> <span>Shao</span><span className={styles.nameSeparator}> · </span></span>)}</div>)}</div>)}</div>
-      <div className={styles.photograph} data-hero-portrait><Image src={displayImage(heroPhoto.src)} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} sizes="(max-width: 800px) 1300px, 1600px" preload /></div>
+      <div ref={portraitFrame} className={styles.frame} data-portrait-frame>
+        <div className={styles.frameWood} aria-hidden="true"><div className={styles.frameLip}><div className={styles.frameMat} /></div></div>
+        <div className={styles.photograph} data-hero-portrait><Image src={displayImage(heroPhoto.src)} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} sizes="(max-width: 800px) 1300px, 1600px" preload /></div>
+        <div ref={exhibitLabel} className={styles.exhibitLabel} data-portrait-label aria-hidden="true">
+          <strong>Yidan Shao</strong>
+          <span>{t('Senior Frontend Engineer')} · {t('Munich')}</span>
+          <span>{t('Open to relocate')}</span>
+        </div>
+      </div>
       <p className={styles.roleCard}>{t('Senior Frontend Engineer')}</p>
       <p className={styles.availability}>{t('Based in Munich, Germany. Open to relocate.')}</p>
       <a className={styles.languageCard} href="#languages">中文 · EN · DE · 粵語</a>
