@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { displaySerif } from '@/lib/display-font';
 import { PortfolioLanguageProvider } from '@/components/portfolio-language';
+import { Contact } from '@/components/site';
 import { ProjectsUniverse } from '@/components/projects-universe';
 import './projects-universe.css';
 
@@ -15,5 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  return <PortfolioLanguageProvider><div className={`projects-universe ${sans.variable} ${displaySerif.variable}`} id="top"><ProjectsUniverse /></div></PortfolioLanguageProvider>;
+  return <PortfolioLanguageProvider>
+    <div className={`projects-universe ${sans.variable} ${displaySerif.variable}`} id="top">
+      <ProjectsUniverse contact={<Contact variant="projects" />} />
+    </div>
+  </PortfolioLanguageProvider>;
 }

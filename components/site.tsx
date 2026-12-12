@@ -25,9 +25,9 @@ export function Footer({ pixel = false }: { pixel?: boolean } = {}) {
     <a href="#top"><Text>Back to top ↑</Text></a>
   </footer>;
 }
-export function Contact() {
-  return <section id="contact" className="contact-section" aria-labelledby="contact-title">
-    <GalleryViewer photo={springBreeze} className="contact-painting">
+export function Contact({ variant = 'home' }: { variant?: 'home' | 'projects' }) {
+  return <section id="contact" className={variant === 'home' ? 'contact-section' : 'contact-section universe-connect'} aria-labelledby="contact-title">
+    {variant === 'home' && <GalleryViewer photo={springBreeze} className="contact-painting">
       {/* Separate the darker ink and pink washes from the ochre paper using only alpha. */}
       <svg width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
@@ -43,7 +43,7 @@ export function Contact() {
         </defs>
       </svg>
       <Image src={springBreeze.src} alt="" width={springBreeze.width} height={springBreeze.height} sizes="(max-width: 800px) 50vw, (max-width: 1540px) 37vw, 562px" />
-    </GalleryViewer>
+    </GalleryViewer>}
     <div className="shell contact-inner">
       <h2 id="contact-title"><Text>Connect</Text></h2>
       <PhotoViewer photo={contactPhoto} className="contact-photo" sizes="(max-width: 650px) 96px, (max-width: 800px) 180px, (max-width: 1280px) 20vw, 250px" />

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectPlanet } from './project-planet';
 import { ProjectOrbit } from '@/components/project-orbit';
@@ -35,7 +35,7 @@ function readerFilter(filter: Filter, slug: string) {
   return projects.find(project => project.slug === slug)?.kind === filter ? filter : 'all';
 }
 
-export function ProjectsUniverse() {
+export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
   const { t } = usePortfolioLanguage();
   const [filter, setFilter] = useState<Filter>('commercial');
   const [opened, setOpened] = useState<string | null>(null);
@@ -64,6 +64,8 @@ export function ProjectsUniverse() {
       const index = projects.findIndex(project => hash === `#${project.slug}` || hash.startsWith(`#reader-${project.slug}-`));
       const slug = projects[index]?.slug ?? null;
       const saved: CatalogView | undefined = window.history.state?.catalogView;
+      // Jumping between the header and Connect should leave the open case in place.
+      if (!saved && (hash === '#contact' || hash === '#top')) return;
       // A native link to a related case creates a new entry without state.
       const view = saved ?? (slug ? relatedCatalog() : null);
       if (!saved && view) rememberCatalog(view);
@@ -165,7 +167,7 @@ export function ProjectsUniverse() {
     expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />;
   return <>
     <header className="universe-header">
-      <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><Link prefetch={false} href="/#contact">{t('Connect')} <UniverseArrow /></Link></nav>
+      <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><a href="#contact">{t('Connect')}</a></nav>
       <LanguageSwitcher />
     </header>
     <main id="main">
@@ -206,7 +208,7 @@ export function ProjectsUniverse() {
         </Fragment>)}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
-      <section className="universe-connect"><h2>{t('Connect')}</h2><a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <UniverseArrow /></a></section>
+      {contact}
     </main>
     <footer className="universe-footer"><Link prefetch={false} href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
   </>;
