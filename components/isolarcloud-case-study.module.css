@@ -86,7 +86,7 @@
 .viewControls button{font:11px/1.5 var(--sans);padding:10px 14px;min-height:44px;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--muted)}
 .viewControls button[aria-pressed=true]{background:var(--surface-selected);border-color:var(--line);color:var(--muted)}
 .productFigure{margin:0}
-.productFigure>a{position:relative;display:block}
+.productFigure>a{position:relative;display:block;background:var(--screenshot-backdrop);padding:var(--screenshot-inset)}
 .productFigure img{display:block;width:100%;height:auto}
 .imageAction{position:absolute;bottom:12px;right:12px;background:var(--surface);padding:7px 10px;font:9px var(--sans);color:var(--muted);border:1px solid var(--line)}
 .productFigure figcaption{display:flex;justify-content:space-between;gap:30px;padding:23px 25px;border-top:1px solid var(--line)}

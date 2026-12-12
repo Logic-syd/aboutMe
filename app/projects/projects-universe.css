@@ -6,6 +6,12 @@
   --ink: #f5f5ff; --muted: #d0d6ed; --primary: var(--sunlight); --primary-hover: #fff2cc;
   --pink: var(--primary); --accent: #c1ccff; --line: #c3ccff38; --accent-border: #b6c4ee80;
   --surface: #1b2143; --surface-soft: #252d52; --surface-selected: #3b466e;
+  /* Keep the same surround from cover to reader. Thin line drawings need more light. */
+  --screenshot-backdrop: radial-gradient(ellipse at 42% 26%, #acbedb, #818fb5 60%, #616d96);
+  --screenshot-inset: clamp(6px, .75vw, 10px);
+  --diagram-backdrop: radial-gradient(ellipse at 48% 42%, #cbd8ee, #a8b7d6 70%, #939fc5);
+  --diagram-ink: #293251;
+  --diagram-line: #535f85;
   --opaque-surface: var(--surface); --glass-border: #c5d1ff38; --glass-surface: #202749; --glass-shadow: 0 8px 26px #05092024;
   position: relative; isolation: isolate; min-height: 100svh; color: var(--ink); font-family: var(--sans);
   overflow-x: clip;
@@ -23,7 +29,7 @@
     radial-gradient(1px 1px at 128px 109px, #eaf3ffb3 70%, transparent) 0 0 / 307px 283px;
   opacity: .58;
 }
-/* Keep embedded product UIs and illustrations on their original light palette. */
+/* Keep embedded product UIs and the contents of diagram nodes light. */
 .projects-universe :is(.project-cover, .reader-demo, .diagram, .case-image-action) {
   --ink: #242344; --muted: #575570; --primary: #514da6; --primary-hover: #3d398b;
   --accent: #6862bb; --pink: #7160a9; --line: #cbc8e3; --accent-border: #aaa4d4;
@@ -32,6 +38,7 @@
   color: var(--ink);
 }
 .projects-universe .reader-demo { background: var(--surface); border-radius: 22px; }
+.project-reader .diagram { --muted: var(--diagram-ink); background: var(--diagram-backdrop); border-color: transparent; }
 .projects-universe button, .projects-universe input, .projects-universe select { font-family: var(--sans); }
 .projects-universe button, .projects-universe a { -webkit-tap-highlight-color: transparent; }
 .universe-arrow { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; margin-left: 4px; }
@@ -190,24 +197,18 @@
 .project-card-link { display: flex; flex-direction: column; flex: 1; border-radius: inherit; }
 .projects-universe .project-card-link:focus-visible { outline-offset: -3px; }
 .project-card-link[aria-expanded=true] { background: #7385d01a; }
-.project-cover { aspect-ratio: 1.9; flex-shrink: 0; min-height: 0; position: relative; overflow: hidden; margin: 10px 10px 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 22px; background: linear-gradient(135deg, #d1daf4, #e5dbef); }
-.project-cover.has-screenshot { background: radial-gradient(ellipse at 25% 50%, #f6e8ec 0%, #e4e1f7 70%); }
+.project-cover { aspect-ratio: 1.9; flex-shrink: 0; min-height: 0; position: relative; overflow: hidden; margin: 10px 10px 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 22px; background: var(--diagram-backdrop); }
+.project-cover.has-screenshot { background: var(--screenshot-backdrop); }
 .project-cover img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px #36334a15); }
-.cover-pfand-pause { background: radial-gradient(ellipse at 60% 15%, #cbd4ee, #ddd1f0) !important; }
-.cover-mountain-chess { background: radial-gradient(ellipse at 20% 20%, #d1e0df, #d9d9f0) !important; }
 .cover-catch-that-train img { max-height: 100%; width: auto; }
-.project-cover.has-illustration { padding: 0; background: radial-gradient(ellipse at 38% 45%, #f7f4fc, #e3def3); }
-.cover-renewable-energy-api.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f3f8fc, #dce5f4); }
-.cover-low-code-platform.has-illustration { background: radial-gradient(ellipse at 38% 45%, #fcf6f5, #e9dff1); }
+.project-cover.has-illustration { padding: 0; }
 .project-workflow-preview { position: absolute; inset: 0; }
-.cover-running-mini-program.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f5faf7, #deebe8); }
-.cover-smart-city-dashboards.has-illustration { background: radial-gradient(ellipse at 38% 45%, #f3f6fc, #e0e6f2); }
 .project-workflow-preview img { filter: none; }
 .project-cover-flow { position: relative; z-index: 1; display: flex; gap: 10px; align-items: center; justify-content: center; width: 100%; }
 .project-cover-flow > div { background: #fcfbffe0; border: 1px solid #fff; border-radius: 16px; padding: 15px 10px; flex: 1; max-width: 160px; min-height: 86px; font-size: clamp(12px, 1.1vw, 16px); line-height: 1.35; box-shadow: 0 8px 20px #6e649911; }
 .project-cover-flow > div:nth-of-type(2) { transform: translateY(-13px); }
 .project-cover-flow > div:nth-of-type(3) { transform: translateY(13px); }
-.project-cover-flow > span { color: #777099; font-size: 20px; }
+.project-cover-flow > span { color: var(--diagram-ink); font-size: 20px; }
 .workflow-orbit { position: absolute; width: 72%; height: 170%; border: 1px solid #ffffff9c; border-radius: 50%; transform: rotate(50deg); }
 .project-card-copy { position: relative; display: flex; flex-direction: column; flex: 1; padding: 22px 24px; }
 .project-card-copy :is(.project-card-meta, h3) { padding-right: 68px; }
@@ -276,7 +277,18 @@
 .reader-image-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .reader-image-picker button { padding: 8px 12px; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 12px; color: var(--muted); }
 .reader-image-picker button[aria-pressed=true] { background: var(--surface-selected); color: var(--cream); }
-.reader-screen { margin: 0; }.reader-screen > a { display: flex; justify-content: center; background: var(--surface-soft); border-radius: 12px; padding: 12px; }
+.reader-screen { margin: 0; }
+.reader-screen > a { display: flex; justify-content: center; border-radius: 12px; padding: 12px; background: var(--screenshot-backdrop); }
+.project-reader :is(.case-gallery-view, .case-mobile-screen, .case-portrait-grid figure) > a {
+  background: var(--screenshot-backdrop);
+  padding: var(--screenshot-inset);
+}
+.project-reader .case-portrait-grid figure > a { border-radius: 12px; }
+.project-reader .case-mobile-screen > a { width: 100%; display: flex; justify-content: center; }
+/* Draw outside the running app's fixed privacy crop so the visible area stays unchanged. */
+.project-reader .case-running-figure > a::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 12px; background: var(--screenshot-backdrop);
+}
 .reader-screen img { width: auto; max-width: 100%; height: auto; max-height: min(49vh, 450px); object-fit: contain; }
 .reader-screen figcaption { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 12px; }
 .reader-credit { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--starlight); text-decoration: underline; }

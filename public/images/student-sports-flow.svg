@@ -32,7 +32,7 @@
     <path d="m446 145-27 21-11-14m48 2 21 15 16-22" stroke="#c4a99e" stroke-width="11"/>
     <path d="m443 134 22 9-11 53-27-9z" fill="#b4a5c9"/>
     <rect x="483" y="137" width="13" height="22" rx="3" fill="#e9f4f1" stroke="#6e9290" stroke-width="2" transform="rotate(18 490 148)"/>
-    <path d="m500 156 26 0m-6-6 6 6-6 6" stroke="#a8bdb9" stroke-width="2" stroke-dasharray="2 4"/>
+    <path d="m500 156 26 0m-6-6 6 6-6 6" stroke="#48736f" stroke-width="2" stroke-dasharray="2 4"/>
   </g>
   <g stroke="#6e9290" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="545" y="78" width="118" height="190" rx="17" fill="#fbfffd"/>
@@ -46,5 +46,5 @@
     <path d="M559 232h21m14 0h21m14 0h21m-91 10h14m21 0h14m21 0h14" stroke="#c5d3d0" stroke-width="3"/>
     <path d="M590 256h28" stroke="#adc1bb"/>
   </g>
-  <g fill="#526e70" font-family="Arial,sans-serif" font-size="22" text-anchor="middle"><text x="184" y="309">Phone workouts</text><text x="535" y="309">Run tracking</text></g>
+  <g fill="#293251" font-family="Arial,sans-serif" font-size="22" text-anchor="middle"><text x="184" y="309">Phone workouts</text><text x="535" y="309">Run tracking</text></g>
 </svg>
