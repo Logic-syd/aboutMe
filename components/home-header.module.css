@@ -7,15 +7,35 @@
 .trigger { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #d5ddcf; border-radius: 50%; background: #f3f5ef; color: #2c593f; cursor: pointer; }
 .trigger svg { width: 22px; height: 22px; transition: transform 240ms ease; }
 .menu[data-open='true'] .trigger svg { transform: rotate(90deg); }
-.panel { position: absolute; right: 0; top: calc(100% + 10px); width: min(280px, calc(100vw - 36px)); padding: 20px 16px 16px; border-radius: 70px 24px 24px 70px; border: 1px solid #d5ddcf; background: #f2f5ee; box-shadow: 0 16px 48px #23392e24; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-12px, -8px) rotate(-4deg) scale(.96); transform-origin: top right; transition: opacity 180ms ease, transform 240ms ease, visibility 180ms; }
-.panel::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
-.menu[data-open='true'] .panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
-.header .menuNavigation { display: block; font-family: var(--sans); }
-.menuNavigation :global(.nav-sections) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0; border: 0; }
-.menuNavigation :global(.nav-sections a) { display: flex; align-items: center; min-height: 44px; padding: 9px 20px; border-radius: 28px; font: 500 15px/1.4 var(--sans); letter-spacing: 0; color: #294733; transition: background 160ms ease, transform 220ms ease; }
-@media (min-width: 801px) and (min-height: 541px) {
-  .menuNavigation :global(.nav-sections a:nth-child(1)), .menuNavigation :global(.nav-sections a:nth-child(6)) { margin-left: 26px; }
-  .menuNavigation :global(.nav-sections a:nth-child(2)), .menuNavigation :global(.nav-sections a:nth-child(5)) { margin-left: 10px; }
+.panel {
+  position: absolute; right: 0; top: 0; width: max-content;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease, visibility 0s linear 180ms;
+}
+.menu[data-open='true'] .panel {
+  visibility: visible; opacity: 1; pointer-events: auto; transition-delay: 0s;
+}
+.header .menuNavigation { display: block; font-family: var(--sans); background: #f3f5ef; border: 1px solid #d5ddcf; border-radius: 22px; }
+.menuNavigation :global(.nav-sections) { display: flex; align-items: stretch; gap: 0; padding: 0; border: 0; }
+.menuNavigation :global(.nav-sections a) {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 clamp(6px, 2.4vw - 14px, 19px); border-radius: 22px;
+  font: 500 clamp(13px, 1.3vw, 15px)/1.4 var(--sans); letter-spacing: 0; color: #294733;
+  transition: background 160ms ease;
+}
+@media (min-width: 801px) {
+  /* Open into the empty space on the left. The trigger and other controls stay put. */
+  .tools { reading-flow: flex-visual; }
+  .menu { order: -1; }
+  .trigger { position: relative; z-index: 1; }
+  .menu[data-open='true'] .trigger { background: transparent; border-color: transparent; }
+  .menuNavigation {
+    padding: 3px 44px 3px 4px;
+    clip-path: inset(0 0 0 calc(100% - 44px) round 22px);
+    transition: clip-path 200ms cubic-bezier(.22,.7,.3,1);
+  }
+  .menu[data-open='true'] .menuNavigation { clip-path: inset(0 0 0 0 round 22px); }
+  .menuNavigation :global(.nav-sections a:focus-visible) { outline-offset: -2px; }
 }
 .menuNavigation :global(.nav-sections a:hover), .menuNavigation :global(.nav-sections a:focus-visible) { background: #e0e8da; }
 .menuNavigation :global(.nav-sections a[aria-current='location']) { background: #315a42; color: #fff; }
@@ -46,9 +66,15 @@
   .header .sideNavigation { display: none; }
   .tools { gap: 8px; }
   /* The portrait leaves a narrow strip of garden below the menu button. */
-  .panel { width: clamp(110px, 29vw, 140px); padding: 6px; border-radius: 22px; transform: translateY(-6px) scale(.97); }
-  .menuNavigation :global(.nav-sections) { gap: 0; }
-  .menuNavigation :global(.nav-sections a) { justify-content: center; padding: 0 4px; font-size: 14px; }
+  .panel { top: calc(100% + 10px); width: clamp(110px, 31vw, 148px); }
+  .panel::before { content: ''; position: absolute; inset: -10px 0 auto; height: 10px; }
+  .menuNavigation {
+    padding: 6px; box-shadow: 0 10px 28px #142f2326;
+    transform: translateY(-6px) scale(.97); transform-origin: top right; transition: transform 180ms ease;
+  }
+  .menu[data-open='true'] .menuNavigation { transform: none; }
+  .menuNavigation :global(.nav-sections) { flex-direction: column; gap: clamp(0px, 2svh - 12px, 2px); }
+  .menuNavigation :global(.nav-sections a) { min-height: 44px; padding-inline: 4px; font-size: clamp(14px, 3.8vw, 15px); }
   .menuNavigation:lang(de) :global(.nav-full-label) { display: none; }
   .menuNavigation:lang(de) :global(.nav-short-label) { display: inline; }
 }
@@ -58,16 +84,18 @@
 @media (max-width: 650px) {
   :global(.reference-home) .header:global(.site-header) { padding-inline: 12px; gap: 8px; }
   .tools { gap: 6px; }
+  .header .tools :global(.language-switcher button) { min-width: 30px; padding-inline: 4px; font-size: 11px; }
+}
+@media (max-width: 650px), (min-width: 801px) and (max-width: 940px) {
   .profiles { gap: 0; padding: 0; }
   .profiles a { width: 44px; min-height: 42px; }
   .profiles svg { display: block; }
   .profiles a span { display: none; }
-  .header .tools :global(.language-switcher button) { min-width: 30px; padding-inline: 4px; font-size: 11px; }
 }
 @media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; } }
-@media (min-width: 801px) and (max-height: 540px), (max-height: 353px) {
-  .panel { width: min(300px, calc(100vw - 36px)); border-radius: 24px; padding: 12px; }
+@media (max-width: 800px) and (max-height: 353px) {
+  .panel { width: min(300px, calc(100vw - 36px)); }
   .menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }
   .menuNavigation :global(.nav-sections a) { padding-inline: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .trigger svg, .panel, .menuNavigation :global(.nav-sections a) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .trigger svg, .panel, .menuNavigation, .menuNavigation :global(.nav-sections a) { transition: none; } }

@@ -16,7 +16,9 @@ test('compact menu supports hover, click, keyboard and outside dismissal without
   const trigger = page.getByRole('button', { name: 'Navigation menu', exact: true });
   const panel = page.locator('#home-section-menu');
   const hero = page.locator('[data-portrait-scene]');
+  await page.evaluate(() => document.fonts.ready);
   const before = await hero.boundingBox();
+  const menuButton = await trigger.boundingBox();
   expect(before!.y).toBe(0);
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toBeHidden();
@@ -38,7 +40,13 @@ test('compact menu supports hover, click, keyboard and outside dismissal without
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  if (page.viewportSize()!.width <= 520) {
+  if (page.viewportSize()!.width > 800) {
+    expect(await trigger.boundingBox()).toEqual(menuButton);
+    expect(bounds.y).toBeCloseTo(menuButton!.y);
+    expect(bounds.height).toBeCloseTo(menuButton!.height);
+    const lastLink = await panel.getByRole('link', { name: 'Connect', exact: true }).boundingBox();
+    expect(lastLink!.x + lastLink!.width).toBeLessThanOrEqual(menuButton!.x);
+  } else if (page.viewportSize()!.width <= 520) {
     expect(bounds.x).toBeGreaterThan(page.viewportSize()!.width * .6);
     const links = await panel.getByRole('link').evaluateAll(items => items.map(item => {
       const { x, width, height } = item.getBoundingClientRect();
@@ -54,6 +62,8 @@ test('compact menu supports hover, click, keyboard and outside dismissal without
   await page.mouse.click(5, 120);
   await expect(panel).toBeHidden();
 
+  // The first link must accept focus while the panel is still opening.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
   await expect(panel.getByRole('link', { name: 'Projects', exact: true })).toBeFocused();
