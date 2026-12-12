@@ -49,11 +49,12 @@ export function LifePhotos() {
       </div>
     </div>
     <div ref={track} id="life-photo-track" className="life-photo-track" data-life-photo-track role="region" aria-label={t('Life photos')} tabIndex={0} onKeyDown={event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} className={`life-interest-photo${photo === catPhoto ? ' life-cat-photo' : photo === aiCommunityPhoto ? ' life-ai-photo' : ''}`} sizes="(max-width: 800px) min(72vw, 280px), clamp(176px, calc(75svh - 307.5px), 320px)" />)}
+      {photos.map(photo => <PhotoViewer key={photo.src} photo={photo} sequence={photos} className={`life-interest-photo${photo === catPhoto ? ' life-cat-photo' : photo === aiCommunityPhoto ? ' life-ai-photo' : ''}`} sizes="(max-width: 800px) min(72vw, 280px), clamp(176px, calc(75svh - 307.5px), 320px)" />)}
     </div>
   </section>;
 }

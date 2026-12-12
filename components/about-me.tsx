@@ -36,7 +36,7 @@ export function AboutMe() {
         <p>{t('Before travelling, I learned that sanitary pads were expensive locally and that many girls were leaving school. I brought sanitary pads and school supplies to donate, hoping to support their education and future.')}</p>
         <p>{t('I’d like to take part in more charitable and community work. If you have ideas, I’d love to connect and explore what we can do together for a kinder world, where people can thrive alongside one another.')}</p>
       </div>
-      <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 62px) / 2), (max-width: 1440px) 18vw, 260px" />)}</div>
+      <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} sequence={kilimanjaroPhotos} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 62px) / 2), (max-width: 1440px) 18vw, 260px" />)}</div>
     </section>
     <section id="experience" className="life-cities" aria-labelledby="life-cities-title"><div className="life-subheading"><h3 id="life-cities-title">{t('Cities I’ve called home')}</h3></div><CareerMap /></section>
   </div></section>;

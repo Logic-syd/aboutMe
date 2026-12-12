@@ -1,9 +1,10 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { DetailBackLink } from '@/components/detail-back-link';
 import { SectionNavigation } from '@/components/section-navigation';
 import { LanguageSwitcher, Text } from '@/components/portfolio-language';
-import { PhotoViewer } from '@/components/photo-viewer';
-import { contactPhoto } from '@/lib/about';
+import { GalleryViewer, PhotoViewer } from '@/components/photo-viewer';
+import { contactPhoto, springBreeze } from '@/lib/about';
 import { HomeHeader } from '@/components/home-header';
 
 export function Header({ detail = false, sidebar = false }: { detail?: boolean; sidebar?: boolean }) {
@@ -23,6 +24,23 @@ export function Footer({ pixel = false }: { pixel?: boolean } = {}) {
 }
 export function Contact() {
   return <section id="contact" className="contact-section" aria-labelledby="contact-title">
+    <GalleryViewer photo={springBreeze} className="contact-painting">
+      {/* Separate the darker ink and pink washes from the ochre paper using only alpha. */}
+      <svg width="0" height="0" focusable="false" aria-hidden="true">
+        <defs>
+          <filter id="spring-breeze-ink" colorInterpolationFilters="sRGB">
+            <feColorMatrix result="ink" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -11 0 0 0 8.86" />
+            <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -15 15 0 2.15" />
+            <feComposite in2="ink" operator="over" result="branches" />
+            {/* The central blossom's pale stamens match the paper. Keep that detail intact. */}
+            <feFlood x="77%" y="19%" width="7%" height="9%" result="stamens" />
+            <feComposite in="SourceGraphic" in2="stamens" operator="in" />
+            <feComposite in2="branches" operator="over" />
+          </filter>
+        </defs>
+      </svg>
+      <Image src={springBreeze.src} alt="" width={springBreeze.width} height={springBreeze.height} sizes="(max-width: 800px) 50vw, (max-width: 1540px) 37vw, 562px" />
+    </GalleryViewer>
     <div className="shell contact-inner">
       <h2 id="contact-title"><Text>Connect</Text></h2>
       <PhotoViewer photo={contactPhoto} className="contact-photo" sizes="(max-width: 650px) 96px, (max-width: 800px) 180px, (max-width: 1280px) 20vw, 250px" />

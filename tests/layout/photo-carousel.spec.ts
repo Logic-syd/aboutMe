@@ -296,3 +296,101 @@ test('the visible city map, selector and personal stories stay in sync inside Ab
   await expect(shanghai.getByRole('button', { name: 'Shanghai', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(shanghai.getByRole('button', { name: 'Zhangjiang', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Life photo viewing switches full originals and restores the opening photo and scroll position', async ({ page }) => {
+  await page.goto('/#life-outside-work');
+  await page.evaluate(() => document.fonts.ready);
+  const track = page.locator('.life-photo-track');
+  const trigger = track.locator('.personal-photo').getByRole('button', { name: 'Open photo: Kumu Art Museum, Tallinn — a Tenet filming location', exact: true });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  const position = () => track.evaluate(element => ({ pageY: window.scrollY, trackX: element.scrollLeft }));
+  const before = await position();
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const originals = [
+    { caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', file: 'museum-hall.jpg', width: '1280', height: '720' },
+    { caption: 'Royal Museums of Fine Arts of Belgium, Brussels', file: 'brussels-royal-museums.jpg', width: '960', height: '1280' },
+  ];
+  async function expectOriginal(index: number) {
+    const photo = originals[index];
+    await expect(dialog.getByText(photo.caption, { exact: true })).toBeVisible();
+    const image = dialog.locator('img');
+    await expect(image).toHaveAttribute('src', new RegExp(`url=%2Fimages%2Fpersonal%2F${photo.file.replace('.', '\\.')}(?:&|$)`));
+    await expect(image).toHaveAttribute('width', photo.width);
+    await expect(image).toHaveAttribute('height', photo.height);
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    const bounds = await image.boundingBox();
+    expect(bounds!.width / bounds!.height).toBeCloseTo(Number(photo.width) / Number(photo.height), 2);
+    if (index === 0) {
+      const { width, height } = page.viewportSize()!;
+      expect(bounds!.width).toBeGreaterThan(Math.min(width * .78, height, 1100));
+    }
+  }
+  await expectOriginal(0);
+  const browserShortcut = await dialog.evaluate(element => element.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true }),
+  ));
+  expect(browserShortcut).toBe(true);
+  await page.keyboard.press('ArrowRight');
+  await expectOriginal(1);
+  await dialog.getByRole('button', { name: 'Previous photo', exact: true }).click();
+  await expectOriginal(0);
+  await dialog.getByRole('button', { name: 'Next photo', exact: true }).click();
+  await expectOriginal(1);
+  await page.keyboard.press('ArrowLeft');
+  await expectOriginal(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await expect.poll(position).toEqual(before);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+});
+
+test.describe('Touch gallery', () => {
+  test.use({ hasTouch: true });
+
+  test('the close button responds to the first tap immediately after a swipe', async ({ page }) => {
+    await page.goto('/#life-outside-work');
+    const trigger = page.getByRole('button', { name: /^Open photo: Kumu Art Museum/ });
+    await trigger.tap();
+    const dialog = page.getByRole('dialog');
+    const image = dialog.locator('img');
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    const box = (await image.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    for (let step = 0; step <= 8; step++) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: step ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: box.x + box.width * (.85 - .7 * step / 8), y: box.y + box.height / 2 }],
+      });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(image).toHaveAttribute('src', /brussels-royal-museums/);
+    await dialog.getByRole('button', { name: 'Close photo' }).tap();
+    await expect(dialog).not.toBeVisible();
+  });
+});
+
+test('Contact painting opens its full image and museum source and returns focus on Escape', async ({ page }) => {
+  await page.goto('/#contact');
+  await page.evaluate(() => document.fonts.ready);
+  const trigger = page.locator('#contact button.contact-painting');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  const before = await page.evaluate(() => window.scrollY);
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('A Spring Breeze', { exact: true })).toBeVisible();
+  await expect(dialog.locator('img')).toHaveAttribute('src', /url=%2Fimages%2Fyun-shouping-spring-breeze\.jpg(?:&|$)/);
+  const source = dialog.getByRole('link');
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute('href', 'https://digitalarchive.npm.gov.tw/Collection/Detail/4650?dep=P');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+});

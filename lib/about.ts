@@ -1,5 +1,23 @@
 export type Education = { school: string; degree: string; college: string; context: string; year?: string };
-export type PersonalPhoto = { src: string; alt: string; caption: string; width: number; height: number; position?: string; fit?: 'cover' | 'contain'; shortCaption?: string; previewCrop?: { x: number; y: number; width: number; height: number } };
+export type GalleryImage = {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  previewCrop?: { x: number; y: number; width: number; height: number };
+  detail?: string;
+  collection?: { name: string; url: string };
+};
+export type PersonalPhoto = GalleryImage & { position?: string; fit?: 'cover' | 'contain'; shortCaption?: string };
+
+export const springBreeze: GalleryImage = {
+  src: '/images/yun-shouping-spring-breeze.jpg', width: 1500, height: 1189,
+  alt: 'Pink peach blossoms and willow leaves on paper, with an inscription and red seals',
+  caption: 'A Spring Breeze',
+  detail: 'Yun Shouping, Qing dynasty, 17th century',
+  collection: { name: 'National Palace Museum, Taipei', url: 'https://digitalarchive.npm.gov.tw/Collection/Detail/4650?dep=P' },
+};
 
 // Education and photo contexts are owner-confirmed. Display framing preserves the original files.
 export const education: Education = { school: 'Jilin University', degree: 'Bachelor’s degree', college: 'School of Software', context: 'A member of China’s Project 985 university initiative.' };
@@ -21,8 +39,8 @@ export const outdoorPhotos: PersonalPhoto[] = [
   { src: '/images/personal/snowy-river.jpg', alt: 'Yidan with braided hair beside a river surrounded by snow in Allgäu', caption: 'Hiking in Allgäu', width: 960, height: 1280, fit: 'contain' },
 ];
 export const museumPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind at Kumu Art Museum in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
-  { src: '/images/personal/brussels-royal-museums.jpg', alt: 'Yidan looking at The Death of Marat at the Royal Museums of Fine Arts of Belgium in Brussels', caption: 'Royal Museums of Fine Arts of Belgium, Brussels', width: 960, height: 1280, fit: 'contain' },
+  { src: '/images/personal/museum-hall.jpg', alt: 'Yidan seen from behind at Kumu Art Museum in Tallinn, wearing pink and carrying a turquoise tote bag', caption: 'Kumu Art Museum, Tallinn — a Tenet filming location', detail: 'My tote bag reads “WAY TO CINEMAS”.', width: 1280, height: 720, fit: 'contain', previewCrop: { x: 640, y: 0, width: 540, height: 720 } },
+  { src: '/images/personal/brussels-royal-museums.jpg', alt: 'Yidan looking at The Death of Marat at the Royal Museums of Fine Arts of Belgium in Brussels', caption: 'Royal Museums of Fine Arts of Belgium, Brussels', detail: 'Jacques-Louis David, The Death of Marat', width: 960, height: 1280, fit: 'contain' },
 ];
 export const travelPhotos: PersonalPhoto[] = [
   { src: '/images/personal/rome-portrait.jpg', alt: 'Yidan in a green floral dress holding a plush toy in front of a columned stone building in Rome', caption: 'Rome, waiting to see the Pope', width: 959, height: 1280, fit: 'contain' },
