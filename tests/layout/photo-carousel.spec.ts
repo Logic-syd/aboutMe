@@ -169,16 +169,6 @@ test('life photographs belong to their stories and still open the original', asy
   await expect(pragueDialog).not.toBeVisible();
   await expect(pragueTrigger).toBeFocused();
 
-  const photo = about.locator('.life-graduation-friends');
-  const trigger = photo.getByRole('button', { name: /^Open photo:/ });
-  await trigger.click();
-  const dialog = photo.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('img')).toHaveAttribute('src', /url=%2Fimages%2Fpersonal%2Fgraduation-classmates.jpg/);
-  await page.keyboard.press('Escape');
-  await expect(dialog).not.toBeVisible();
-  await expect(trigger).toBeFocused();
-
   const officePhoto = about.locator('.life-graduation-office');
   await expect(officePhoto.locator('figcaption')).toHaveText('Working in Munich');
   const officeTrigger = officePhoto.getByRole('button', { name: 'Open photo: Outside my current office · Munich', exact: true });
@@ -195,6 +185,30 @@ test('life photographs belong to their stories and still open the original', asy
   await expect(officeTrigger).toBeFocused();
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('graduation previews and enlarged photos use only redacted assets', async ({ page, request }) => {
+  await page.goto('/#about');
+  for (const [frame, subject] of [['main', 'portrait'], ['friends', 'classmates']]) {
+    const photo = page.locator(`.life-graduation-${frame}`);
+    const trigger = photo.getByRole('button', { name: /^Open photo:/ });
+    const dialog = photo.getByRole('dialog');
+    const file = `graduation-${subject}`;
+    await trigger.scrollIntoViewIfNeeded();
+    await expect.poll(() => trigger.locator('img').evaluate((img: HTMLImageElement) =>
+      img.naturalWidth && new URL(img.currentSrc).searchParams.get('url')
+    )).toBe(`/images/optimized/personal/${file}-redacted.webp`);
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.locator('img').evaluate((img: HTMLImageElement) =>
+      img.naturalWidth && new URL(img.currentSrc).searchParams.get('url')
+    )).toBe(`/images/personal/${file}-redacted.jpg`);
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+    expect((await request.head(`/images/personal/${file}.jpg`)).status()).toBe(404);
+    expect((await request.head(`/images/optimized/personal/${file}.webp`)).status()).toBe(404);
+  }
 });
 
 test('education and languages are visible by default and the language anchor remains usable', async ({ page }) => {

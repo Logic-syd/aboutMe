@@ -47,8 +47,8 @@ export const travelPhotos: PersonalPhoto[] = [
   { src: '/images/personal/prague-kafka-bookshop.jpg', alt: 'Yidan in a pale pink jacket reading a book beside wooden bookshelves at the Kafka bookshop in Prague', caption: 'Kafka bookshop · Prague', shortCaption: 'Kafka bookshop, Prague', width: 960, height: 1280, fit: 'contain' },
 ];
 export const personalPhotos: PersonalPhoto[] = [
-  { src: '/images/personal/graduation-portrait.jpg', alt: 'Graduation portrait at Jilin University', caption: 'Graduation day · Jilin University', shortCaption: 'Jilin University', width: 1280, height: 960, position: '65% 50%', previewCrop: { x: 360, y: 0, width: 720, height: 960 } },
-  { src: '/images/personal/graduation-classmates.jpg', alt: 'Graduation celebration with classmates', caption: 'Graduation with classmates', shortCaption: 'With classmates', width: 1280, height: 960, position: '40% 60%', previewCrop: { x: 160, y: 0, width: 720, height: 960 } },
+  { src: '/images/personal/graduation-portrait-redacted.jpg', alt: 'Graduation portrait at Jilin University', caption: 'Graduation day · Jilin University', shortCaption: 'Jilin University', width: 1280, height: 960, position: '65% 50%', previewCrop: { x: 360, y: 0, width: 720, height: 960 } },
+  { src: '/images/personal/graduation-classmates-redacted.jpg', alt: 'Graduation celebration with classmates', caption: 'Graduation with classmates', shortCaption: 'With classmates', width: 1280, height: 960, position: '40% 60%', previewCrop: { x: 160, y: 0, width: 720, height: 960 } },
   profilePhoto,
 ];
 export const kilimanjaroPhotos: PersonalPhoto[] = [
