@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+async function revealPhoneNav(page: Page) {
+  if (page.viewportSize()!.width > 800) return;
+  await page.evaluate(() => window.scrollBy({ top: -50, behavior: 'instant' }));
+  await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
+}
+
 async function expandPortraitRibbon(page: Page) {
   const hero = page.locator('section[aria-labelledby="town-title"]');
   await expect(hero).toHaveAttribute('data-actions-visible', /true|false/);
@@ -22,6 +28,7 @@ test('Experience links follow the story while desktop company tabs stay in place
     followingTop: document.querySelector('#skills')!.getBoundingClientRect().top + scrollY,
   }));
   for (const language of ['English', 'Deutsch', '中文']) {
+    await revealPhoneNav(page);
     await page.getByRole('button', { name: language, exact: true }).click();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const initial = await measure();
@@ -86,6 +93,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   const cities = page.locator('.life-cities');
   await cities.getByRole('button', { name: /柏林/ }).click();
   await expect(cities.locator('.place-memory')).toContainText('我买了首映票');
+  await revealPhoneNav(page);
   await language.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI applications');

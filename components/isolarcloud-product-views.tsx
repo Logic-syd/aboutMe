@@ -1,5 +1,6 @@
 'use client';
 
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 import Image from 'next/image';
 import { displayImage } from '@/lib/image-assets';
 import { useState } from 'react';
@@ -13,20 +14,21 @@ const views = [
 ];
 
 export function IsolarCloudProductViews({ project }: { project: Project }) {
+  const { t } = usePortfolioLanguage();
   const [selected, setSelected] = useState(0);
   const screenshot = project.screenshots![selected];
   const view = views[selected];
   return <div className={styles.productViews}>
-    <div className={styles.viewControls} role="group" aria-label="Explore iSolarCloud product screens">
-      {views.map((item, index) => <button type="button" key={item.label} aria-pressed={selected === index} onClick={() => setSelected(index)}>{item.label}</button>)}
+    <div className={styles.viewControls} role="group" aria-label={t('Explore iSolarCloud product screens')}>
+      {views.map((item, index) => <button type="button" key={item.label} aria-pressed={selected === index} onClick={() => setSelected(index)}>{t(item.label)}</button>)}
     </div>
     <figure className={styles.productFigure}>
-      <a href={screenshot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full screenshot: ${view.label}`}>
-        <Image src={displayImage(screenshot.src)} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} sizes="auto, (max-width: 700px) 92vw, 1152px" />
-        <span className={styles.imageAction}>Open full image</span>
+      <a href={screenshot.src} target="_blank" rel="noopener noreferrer" aria-label={`${t('Open full screenshot')}: ${t(view.label)}`}>
+        <Image src={displayImage(screenshot.src)} alt={t(screenshot.alt)} width={screenshot.width} height={screenshot.height} sizes="auto, (max-width: 700px) 92vw, 1152px" />
+        <span className={styles.imageAction}>{t('Open full image')}</span>
       </a>
-      <figcaption><div><h3>{view.title}</h3><p>{view.text}</p></div></figcaption>
+      <figcaption><div><h3>{t(view.title)}</h3><p>{t(view.text)}</p></div></figcaption>
     </figure>
-    <p className={styles.sourceNote}>Screens from the public <a href={project.screenshotCredit!.href} target="_blank" rel="noopener noreferrer">iSolarCloud European visitor demo ↗</a>. They illustrate the product context; the contribution sections describe my own frontend work.</p>
+    <p className={styles.sourceNote}>{t('Screens from the public')} <a href={project.screenshotCredit!.href} target="_blank" rel="noopener noreferrer">{t('iSolarCloud European visitor demo ↗')}</a>{t('. They illustrate the product context; the contribution sections describe my own frontend work.')}</p>
   </div>;
 }

@@ -10,7 +10,7 @@ Architecture descriptions explain the platform rather than claiming ownership of
 
 ## API reconstruction
 
-`components/api-platform-demo.tsx` uses synthetic application IDs, sample endpoints and invented energy figures inside the documented response envelope. It supports five sites, two endpoints, English/Chinese, permission rejection and explicit timeout recovery. Input changes cancel stale work. No API calls, real credentials or encryption occur.
+`components/api-platform-demo.tsx` uses synthetic application IDs, sample endpoints and invented energy figures inside the documented response envelope. It supports five sites, two endpoints, English, German and Chinese, permission rejection and explicit timeout recovery. Input changes cancel stale work. No API calls, real credentials or encryption occur.
 
 ## Export reconstruction
 

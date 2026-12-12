@@ -1,3 +1,6 @@
+'use client';
+
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 import Link from 'next/link';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
@@ -11,30 +14,34 @@ const pipeline = [
 ];
 
 export function SportsPipelineChapter({ id = "sports-pipeline" }: { id?: string }) {
-  return <CaseChapter id={id} title="Camera input and individual results" description="System workflow: I implemented the frontend integrations; AI analysis and face recognition ran on the backend.">
-      <CaseNotes label="Camera-to-feedback pipeline" notes={pipeline.map(step => ({label: step.name, title: step.name, summary: step.tech, body: <p>{step.text}</p>}))} />
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('Camera input and individual results')} description={t('System workflow: I implemented the frontend integrations; AI analysis and face recognition ran on the backend.')}>
+      <CaseNotes label={t('Camera-to-feedback pipeline')} notes={pipeline.map(step => ({label: t(step.name), title: t(step.name), summary: t(step.tech), body: <p>{t(step.text)}</p>}))} />
     </CaseChapter>;
 }
 
 export function SportsScalingChapter({ id = "sports-scaling" }: { id?: string }) {
-  return <CaseChapter id={id} title="Stream stalls with eight cameras" description="Increasing the number of cameras brought richer assessment data—and a persistent stream-stalling issue.">
-      <CaseNotes label="Camera scaling and investigation" notes={[
-        {label: 'From 2 to 8 cameras', title: 'The two-to-eight-camera change', body: <><div className={styles.cameraCount} aria-label="Camera inputs increased from 2 to 8"><span>2 <i aria-hidden="true">→</i> 8</span><p>Camera inputs</p></div><p>When we expanded from two cameras to eight, the system could capture more data. But in certain operating states, the data stream would stall. This became a difficult, long-running issue for the team.</p><p className="case-takeaway">The team eventually resolved the stream-stalling issue after a sustained period of investigation and debugging.</p></>},
-        {label: 'Investigation today', title: 'How I would investigate this today.', summary: 'A diagnostic approach to this class of multi-stream problem:', body: <ol><li><strong>Trace each input through the pipeline.</strong> Correlate camera and session IDs with timestamps at capture, AI response and rendering to locate where progress stops.</li><li><strong>Inspect queue growth and processing cost.</strong> Check whether decoding, analysis or rendering falls behind incoming data. Bound preview-frame queues while preserving scored results.</li><li><strong>Reproduce state transitions.</strong> Exercise start, pause, end and restart paths, checking that subscriptions and camera resources are released and one stalled source cannot block the others.</li></ol>},
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('Stream stalls with eight cameras')} description={t('Increasing the number of cameras brought richer assessment data—and a persistent stream-stalling issue.')}>
+      <CaseNotes label={t('Camera scaling and investigation')} notes={[
+        {label: t('From 2 to 8 cameras'), title: t('The two-to-eight-camera change'), body: <><div className={styles.cameraCount} aria-label={t('Camera inputs increased from 2 to 8')}><span>2 <i aria-hidden="true">→</i> 8</span><p>{t('Camera inputs')}</p></div><p>{t('When we expanded from two cameras to eight, the system could capture more data. But in certain operating states, the data stream would stall. This became a difficult, long-running issue for the team.')}</p><p className="case-takeaway">{t('The team eventually resolved the stream-stalling issue after a sustained period of investigation and debugging.')}</p></>},
+        {label: t('Investigation today'), title: t('How I would investigate this today.'), summary: t('A diagnostic approach to this class of multi-stream problem:'), body: <ol><li><strong>{t('Trace each input through the pipeline.')}</strong> {t('Correlate camera and session IDs with timestamps at capture, AI response and rendering to locate where progress stops.')}</li><li><strong>{t('Inspect queue growth and processing cost.')}</strong> {t('Check whether decoding, analysis or rendering falls behind incoming data. Bound preview-frame queues while preserving scored results.')}</li><li><strong>{t('Reproduce state transitions.')}</strong> {t('Exercise start, pause, end and restart paths, checking that subscriptions and camera resources are released and one stalled source cannot block the others.')}</li></ol>},
       ]} />
     </CaseChapter>;
 }
 
 export function SportsMigrationChapter({ id = "sports-migration" }: { id?: string }) {
-  return <CaseChapter id={id} title="The jQuery-to-React migration">
-      <div className="case-two-column"><div className={styles.migrationCopy}><p>The migration replaced the existing jQuery UI with React while retaining the examination and training workflows. The challenge extended beyond rebuilding screens: live inputs and assessment feedback still had to work together.</p><div className={styles.migrationRoute}><span>jQuery</span><span aria-hidden="true">→</span><strong>React</strong></div></div>
-        <div className={styles.technicalNotes}><article><div><h3>Keep results attached to a person</h3><p>Several participants could be active in the same session. Recognition data and incoming scores had to reach the corresponding individual display.</p></div></article><article><div><h3>Coordinate live and final feedback</h3><p>Visual updates accompanied the activity; spoken results followed the session. My work included synchronizing the audio and visual presentation around that assessment flow.</p></div></article></div>
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('The jQuery-to-React migration')}>
+      <div className="case-two-column"><div className={styles.migrationCopy}><p>{t('The migration replaced the existing jQuery UI with React while retaining the examination and training workflows. The challenge extended beyond rebuilding screens: live inputs and assessment feedback still had to work together.')}</p><div className={styles.migrationRoute}><span>jQuery</span><span aria-hidden="true">→</span><strong>React</strong></div></div>
+        <div className={styles.technicalNotes}><article><div><h3>{t('Keep results attached to a person')}</h3><p>{t('Several participants could be active in the same session. Recognition data and incoming scores had to reach the corresponding individual display.')}</p></div></article><article><div><h3>{t('Coordinate live and final feedback')}</h3><p>{t('Visual updates accompanied the activity; spoken results followed the session. My work included synchronizing the audio and visual presentation around that assessment flow.')}</p></div></article></div>
       </div>
     </CaseChapter>;
 }
 
 
 export function SportsRelatedProject({ inline = false }: { inline?: boolean }) {
+  const { t } = usePortfolioLanguage();
   const RelatedLink = inline ? 'a' : Link;
-  return <RelatedLink href={"/projects#running-mini-program"} className={styles.related}><div><span className={styles.kicker}>Also at Danzhu</span><h2>Student training mini-program</h2><p>The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.</p></div></RelatedLink>;
+  return <RelatedLink href={"/projects#running-mini-program"} className={styles.related}><div><span className={styles.kicker}>{t('Also at Danzhu')}</span><h2>{t('Student training mini-program')}</h2><p>{t('The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.')}</p></div></RelatedLink>;
 }

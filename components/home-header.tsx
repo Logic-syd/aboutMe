@@ -8,12 +8,48 @@ import styles from './home-header.module.css';
 export function HomeHeader() {
   const { t } = usePortfolioLanguage();
   const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedByHover = useRef(false);
   const cancelClose = () => { if (closeTimer.current) clearTimeout(closeTimer.current); };
   const closeMenu = useCallback(() => { openedByHover.current = false; setOpen(false); }, []);
+  useEffect(() => {
+    const bar = header.current;
+    const content = document.getElementById('work');
+    if (!bar || !content) return;
+    const mobile = matchMedia('(max-width: 800px)');
+    let anchor = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const top = Math.max(0, window.scrollY);
+      if (!mobile.matches || content.getBoundingClientRect().top > bar.offsetHeight) {
+        // The portrait and its framed state keep the original floating controls.
+        if (bar.dataset.reading) delete bar.dataset.reading;
+      } else {
+        // Ignore small changes of direction while the finger settles.
+        if (bar.dataset.reading && Math.abs(top - anchor) < 12) return;
+        const next = top < anchor ? 'up' : 'down';
+        if (bar.dataset.reading !== next) bar.dataset.reading = next;
+      }
+      anchor = top;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const watch = () => {
+      if (mobile.matches) window.addEventListener('scroll', schedule, { passive: true });
+      else window.removeEventListener('scroll', schedule);
+      schedule();
+    };
+    watch();
+    mobile.addEventListener('change', watch);
+    return () => {
+      mobile.removeEventListener('change', watch);
+      window.removeEventListener('scroll', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) closeMenu(); };
@@ -32,7 +68,7 @@ export function HomeHeader() {
     destination?.focus({ preventScroll: true });
   };
 
-  return <header className={`site-header ${styles.header}`}>
+  return <header ref={header} className={`site-header ${styles.header}`} data-menu-open={open}>
     <div className={styles.tools}>
       <div className={styles.profiles}>
         <a href="https://linkedin.com/in/yidanshao/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4" /></svg><span>LinkedIn</span></a>

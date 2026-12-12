@@ -44,3 +44,31 @@ test('compact menu supports hover, click, keyboard and outside dismissal without
   await expect(panel).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+test('phone reading hides the toolbar on the way down and keeps menus and keyboard access usable', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  try {
+    await page.goto('/#about');
+    await page.evaluate(() => document.fonts.ready);
+    const tools = page.getByRole('group', { name: 'Website language' });
+    const trigger = page.getByRole('button', { name: 'Navigation menu', exact: true });
+    const scroll = (delta: number) => page.evaluate(top => window.scrollBy({ top, behavior: 'instant' }), delta);
+    await page.locator('.life-graduation').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(tools).not.toBeInViewport();
+    await expect(trigger).not.toBeInViewport();
+    await scroll(-80);
+    await expect(tools).toBeInViewport();
+    await trigger.tap();
+    await scroll(120);
+    await expect(page.locator('#home-section-menu')).toBeInViewport();
+    await trigger.tap();
+    await scroll(70);
+    await expect(tools).not.toBeInViewport();
+    await page.getByRole('link', { name: 'LinkedIn', exact: true }).first().focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('header a[aria-label="GitHub"]')).toBeFocused();
+    await expect(tools).toBeInViewport();
+  } finally {
+    await page.close();
+  }
+});

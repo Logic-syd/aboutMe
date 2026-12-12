@@ -1,3 +1,6 @@
+'use client';
+
+import { usePortfolioLanguage } from '@/components/portfolio-language';
 import type { Project } from '@/lib/projects';
 import { IsolarCloudProductViews } from '@/components/isolarcloud-product-views';
 import { CaseChapter } from '@/components/case-chapter';
@@ -13,17 +16,21 @@ const migrationNotes = [
 ];
 
 export function SolarMigrationChapter({ id = "migration" }: { id?: string }) {
-  return <CaseChapter id={id} title="China-to-Europe migration" description="I worked on regional behavior and service dependencies while preserving the original platform’s workflows."><CaseNotes label="China-to-Europe migration topics" notes={migrationNotes.map(note => ({ label: note.label, title: note.title, summary: note.summary, body: <p>{note.text}</p> }))} /></CaseChapter>;
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('China-to-Europe migration')} description={t('I worked on regional behavior and service dependencies while preserving the original platform’s workflows.')}><CaseNotes label={t('China-to-Europe migration topics')} notes={migrationNotes.map(note => ({ label: t(note.label), title: t(note.title), summary: t(note.summary), body: <p>{t(note.text)}</p> }))} /></CaseChapter>;
 }
 
 export function SolarFeaturesChapter({ id = "features" }: { id?: string }) {
-  return <CaseChapter id={id} title="Plant and device settings" description="My work also covered feature settings and business interfaces for specific plants and devices."><div className={styles.featureGrid}><article><span className={styles.kicker}>Plant context</span><h3>Plant-specific features</h3><p>Plant-specific interfaces need to keep the selected plant, its data and its available features together as the user moves between views.</p></article><article><span className={styles.kicker}>Device capabilities</span><h3>Country, firmware and protocol rules</h3><p>Parameter-setting logic considers country, grid type, firmware and protocol capabilities. Batch settings need to respect differences between the selected devices.</p></article><article><span className={styles.kicker}>Availability and recovery</span><h3>Unavailable features and recovery</h3><p>I coordinated plant and device states with country rules: explaining disabled features, hiding unavailable functions and providing fallback actions for abnormal states.</p></article></div></CaseChapter>;
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('Plant and device settings')} description={t('My work also covered feature settings and business interfaces for specific plants and devices.')}><div className={styles.featureGrid}><article><span className={styles.kicker}>{t('Plant context')}</span><h3>{t('Plant-specific features')}</h3><p>{t('Plant-specific interfaces need to keep the selected plant, its data and its available features together as the user moves between views.')}</p></article><article><span className={styles.kicker}>{t('Device capabilities')}</span><h3>{t('Country, firmware and protocol rules')}</h3><p>{t('Parameter-setting logic considers country, grid type, firmware and protocol capabilities. Batch settings need to respect differences between the selected devices.')}</p></article><article><span className={styles.kicker}>{t('Availability and recovery')}</span><h3>{t('Unavailable features and recovery')}</h3><p>{t('I coordinated plant and device states with country rules: explaining disabled features, hiding unavailable functions and providing fallback actions for abnormal states.')}</p></article></div></CaseChapter>;
 }
 
 export function SolarCaseFacts() {
-  return <div data-case-overview className={styles.overview} aria-label="Project focus"><div><span className={styles.overviewNumber}>CN → EU</span><p>Frontend migration<span>Regional routing · Country rules · Localization</span></p></div><div><span className={styles.overviewNumber}>↳</span><p>Plants & devices<span>Feature settings · Capability-aware operations</span></p></div><div className={styles.stack}><span className={styles.kicker}>Technologies</span><p>Vue 3 · TypeScript · Pinia<br /> ECharts · Axios · MQTT</p></div></div>;
+  const { t } = usePortfolioLanguage();
+  return <div data-case-overview className={styles.overview} aria-label={t('Project focus')}><div><span className={styles.overviewNumber}>CN → EU</span><p>{t('Frontend migration')}<span>{t('Regional routing · Country rules · Localization')}</span></p></div><div><span className={styles.overviewNumber}>↳</span><p>{t('Plants & devices')}<span>{t('Feature settings · Capability-aware operations')}</span></p></div><div className={styles.stack}><span className={styles.kicker}>{t('Technologies')}</span><p>Vue 3 · TypeScript · Pinia<br /> ECharts · Axios · MQTT</p></div></div>;
 }
 
 export function SolarProductChapter({ project, id = "product" }: { project: Project; id?: string }) {
-  return <CaseChapter id={id} title="Plant monitoring and device operations" description="Plants, devices, energy analysis and operational workflows within a shared, multi-region web application." layout="media"><IsolarCloudProductViews project={project} /></CaseChapter>;
+  const { t } = usePortfolioLanguage();
+  return <CaseChapter id={id} title={t('Plant monitoring and device operations')} description={t('Plants, devices, energy analysis and operational workflows within a shared, multi-region web application.')} layout="media"><IsolarCloudProductViews project={project} /></CaseChapter>;
 }

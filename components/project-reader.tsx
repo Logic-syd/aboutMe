@@ -10,7 +10,8 @@ import { SportsProjectReader } from '@/components/sports-project-reader';
 import { WorkProjectReader } from '@/components/work-project-reader';
 import { MobileGallery, PortraitGallery } from '@/components/project-gallery';
 import { Diagram } from '@/components/diagram';
-import { usePortfolioLanguage } from '@/components/portfolio-language';
+import { TranslationScope, usePortfolioLanguage } from '@/components/portfolio-language';
+import { readerTranslations } from '@/lib/reader-translations';
 import { displayImage } from '@/lib/image-assets';
 import type { Project } from '@/lib/projects';
 
@@ -20,10 +21,10 @@ type ReaderProps = { project: Project; onClose: () => void; onReady?: () => void
 export function ProjectReader(props: ReaderProps) {
   const { onReady, project: { slug } } = props;
   useLayoutEffect(() => onReady?.(), [onReady, slug]);
-  if (props.project.slug === 'renewable-energy-api') return <ApiProjectReader {...props} />;
-  if (props.project.slug === 'sports-education') return <SportsProjectReader {...props} />;
-  if (props.project.kind === 'commercial') return <WorkProjectReader {...props} />;
-  return <TabbedProjectReader {...props} />;
+  const Reader = slug === 'renewable-energy-api' ? ApiProjectReader
+    : slug === 'sports-education' ? SportsProjectReader
+    : props.project.kind === 'commercial' ? WorkProjectReader : TabbedProjectReader;
+  return <TranslationScope dictionary={readerTranslations}><Reader {...props} /></TranslationScope>;
 }
 
 function TabbedProjectReader({ project, onClose }: ReaderProps) {
@@ -60,10 +61,10 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
           <div><p>{t(project.problem)}</p></div>
           <div><h3>{t('My part')}</h3><p className="reader-role">{t(project.role)}</p><ul>{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></div>
         </div>
-        {<ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
+        <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
       </CaseChapter>}
       {tab === 'screens' && (project.screenshotLayout === 'portrait-grid' ? <PortraitGallery id={`${prefix}-screens`} screens={screens} /> : screen && <CaseChapter id={`${prefix}-screens`} title={t('Inside the project')} layout="media">
-        <div className="reader-image-picker" role="group" aria-label={t('Choose a product screenshot')}>{screens.map((item, index) => <button key={item.src} onClick={() => setImage(index)} aria-pressed={image === index}>{t(item.label ?? `Screen ${index + 1}`)}</button>)}</div>
+        <div className="reader-image-picker" role="group" aria-label={t('Choose a product screenshot')}>{screens.map((item, index) => <button key={item.src} onClick={() => setImage(index)} aria-pressed={image === index}>{item.label ? t(item.label) : `${t('Screen')} ${index + 1}`}</button>)}</div>
         <figure className="reader-screen"><a href={screen.src} target="_blank" rel="noopener noreferrer" aria-label={t('Open full image')}><Image src={displayImage(screen.src)} alt={t(screen.alt)} width={screen.width} height={screen.height} sizes="(max-width: 700px) 85vw, 1000px" /></a><figcaption>{t(screen.caption)}</figcaption></figure>
         {project.screenshotCredit && <a className="reader-credit" href={project.screenshotCredit.href} target="_blank" rel="noopener noreferrer">{t(project.screenshotCredit.label)} <UniverseArrow /></a>}
       </CaseChapter>)}

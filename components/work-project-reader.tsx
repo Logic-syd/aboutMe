@@ -55,7 +55,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
       {project.affiliation && <p className="reader-affiliation">{t(project.affiliation)}</p>}
       {isSolar ? <><div className="api-reader-ownership"><h3>{t(solar.role)}</h3><p>{t(solar.contribution)}</p></div><SolarCaseFacts /></> : <>
         <div className="work-reader-facts"><div><h3>{t('My role')}</h3><p>{t(project.role)}</p></div>{project.status && <div><h3>{t('Project status')}</h3><p>{t(project.status)}</p></div>}</div>
-        <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+        <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
       </>}
       {!!project.links?.length && <div className="reader-actions">{project.links.map(link => <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{t(link.label)} <UniverseArrow /></a>)}</div>}
       <nav className="work-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>

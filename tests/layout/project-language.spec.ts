@@ -1,0 +1,94 @@
+import { expect, test } from '@playwright/test';
+import { projects } from '../../lib/projects';
+import { caseDemos, caseIntroductions } from '../../lib/project-case-introductions';
+import { translations } from '../../lib/portfolio-translations';
+import { readerTranslations } from '../../lib/reader-translations';
+
+test('both reader languages cover every project narrative and screenshot', () => {
+  const copy = { ...translations, ...readerTranslations };
+  const missing: string[] = [];
+  for (const project of projects) {
+    const intro = caseIntroductions[project.slug as keyof typeof caseIntroductions];
+    const demo = caseDemos[project.slug as keyof typeof caseDemos];
+    const strings = [
+      project.description, project.role, project.category, project.affiliation, project.status,
+      ...Object.values(intro ?? {}), ...Object.values(demo ?? {}), ...Object.values(project.caseHeadings ?? {}),
+      project.problem, ...project.responsibilities, ...project.decisions.flatMap(note => [note.title, note.text]),
+      project.delivery, project.lesson, project.mobileDescription, ...(project.mobileHighlights ?? []),
+      ...[...(project.screenshots ?? []), ...(project.mobileScreenshots ?? [])].flatMap(screen => [screen.caption, screen.alt, screen.label]),
+      ...project.flow.filter(label => label !== 'PostgreSQL'),
+    ];
+    for (const text of strings) {
+      if (!text) continue;
+      for (const lang of ['de', 'zh'] as const) {
+        if (!copy[text]?.[lang]?.trim() || (text.length > 50 && copy[text][lang] === text)) missing.push(`${project.slug} (${lang}): ${text}`);
+      }
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+test('the active API case and completed sample switch languages together', async ({ page }) => {
+  await page.goto('/projects#renewable-energy-api');
+  const reader = page.locator('#reader-renewable-energy-api');
+  const language = page.getByRole('group', { name: 'Website language' });
+  const demo = reader.locator('[data-case-demo="api"]');
+  await demo.getByRole('button', { name: 'Run sample request' }).click();
+  await expect(demo.getByRole('status')).toHaveText('Sample response received');
+  for (const [name, role, result] of [
+    ['中文', 'React 前端负责人', '已收到示例响应'],
+    ['Deutsch', 'Leitung des React-Frontends', 'Testantwort erhalten'],
+    ['English', 'React frontend lead', 'Sample response received'],
+  ]) {
+    await language.getByRole('button', { name, exact: true }).click();
+    await expect(reader.locator('.api-reader-ownership h3')).toHaveText(role);
+    await expect(demo.getByRole('status')).toHaveText(result);
+    await expect(page).toHaveURL(/#renewable-energy-api$/);
+  }
+});
+
+test('Wordweave retains the selected screenshot and topic while translating the reader', async ({ page }) => {
+  await page.goto('/projects#wordweave');
+  const reader = page.locator('#reader-wordweave');
+  const language = page.getByRole('group', { name: 'Website language' });
+  const wordweave = projects.find(project => project.slug === 'wordweave')!;
+  await reader.getByRole('tab', { name: 'Screenshots' }).click();
+  await reader.getByRole('button', { name: 'Listening', exact: true }).click();
+  await language.getByRole('button', { name: '中文' }).click();
+  await expect(reader.locator('.reader-image-picker button[aria-pressed=true]')).toHaveText('听力');
+  await expect(reader.locator('figcaption')).toHaveText(readerTranslations[wordweave.screenshots![1].caption].zh);
+  await reader.locator('[id$="-engineering-tab"]').click();
+  await reader.locator('.case-note-tabs button').nth(1).click();
+  await language.getByRole('button', { name: 'Deutsch' }).click();
+  await expect(reader.locator('.case-note-panel[aria-hidden=false] p')).toHaveText(readerTranslations[wordweave.decisions[1].text].de);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('the translated sports console fits all three participants', async ({ page }) => {
+  await page.goto('/projects#sports-education');
+  const panel = page.locator('[data-case-demo="sports"] [class*="sidePanel"]');
+  await expect(panel).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const name of ['Deutsch', '中文']) {
+    await page.getByRole('group', { name: 'Website language' }).getByRole('button', { name }).click();
+    await expect(panel.locator('[data-participants="3"] > div')).toHaveCount(3);
+    const fits = await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1);
+    expect(fits).toBe(true);
+  }
+});
+
+test('the builder translates its options but preserves visitor input', async ({ page }) => {
+  await page.goto('/projects#low-code-platform');
+  const demo = page.locator('[data-case-demo="low-code"]');
+  await demo.getByRole('button', { name: 'Try your app' }).click();
+  await demo.getByLabel('Site name').fill('Reading');
+  await demo.getByLabel('Priority').selectOption('Urgent');
+  await demo.getByRole('button', { name: 'Submit sample' }).click();
+  const receipt = demo.locator('dl');
+  await expect(receipt).toContainText('Urgent');
+  for (const [name, value] of [['Deutsch', 'Dringend'], ['中文', '紧急']]) {
+    await page.getByRole('group', { name: 'Website language' }).getByRole('button', { name }).click();
+    await expect(receipt).toContainText(value);
+    await expect(receipt).toContainText('Reading');
+  }
+});

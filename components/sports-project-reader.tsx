@@ -33,7 +33,7 @@ export function SportsProjectReader({ project, onClose }: { project: Project; on
     <CaseIntro>
       <div className="reader-heading"><div><p>{t(project.organization)} <span> / {t(project.category)}</span></p><h2 id={`${prefix}-title`}>{t(project.title)}</h2></div><button className="reader-close" onClick={onClose} aria-label={t('Close project')}>×</button></div>
       <div className="sports-reader-intro"><div><h3>{t(introduction.title)}</h3><p>{t(introduction.description)}</p><p className="sports-reader-role">{t(introduction.role)}</p></div><div><h3>{t('China’s high-school entrance PE exams.')}</h3><p>{t(introduction.contribution)}</p></div></div>
-      <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+      <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
       <nav className="sports-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
     </CaseIntro>
     <CaseChapter id={`${prefix}-demo`} title={t(demo.title)} description={t(demo.description)} layout="demo"><div className="reader-demo"><SportsDemo /></div></CaseChapter>

@@ -33,7 +33,19 @@
 .sideNavigation :global(.nav-full-label) { position: absolute; left: 100%; padding: 5px 10px; white-space: nowrap; border-radius: 12px; background: #f3f5ef; color: #315a42; font-size: 12px; opacity: 0; visibility: hidden; pointer-events: none; }
 .sideNavigation :global(.nav-short-label) { display: none; }
 .sideNavigation :global(a:hover .nav-full-label), .sideNavigation :global(a:focus-visible .nav-full-label) { opacity: 1; visibility: visible; }
-@media (max-width: 800px) { :global(.reference-home) .header:global(.site-header) { height: 64px; padding: 10px 18px; }.header .sideNavigation { display: none; }.tools { gap: 8px; } }
+@media (max-width: 800px) {
+  :global(.reference-home) .header:global(.site-header) { height: 64px; padding: 10px 18px; }
+  :global(.reference-home) .header:global(.site-header)[data-reading] {
+    background: #f3f5ef;
+    pointer-events: auto;
+  }
+  .header[data-reading="down"][data-menu-open="false"]:not(:has(:focus-visible)) { transform: translateY(-100%); }
+  .header .sideNavigation { display: none; }
+  .tools { gap: 8px; }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .header:not(:has(:focus-visible)) { transition: transform 180ms ease-out; }
+}
 @media (max-width: 650px) {
   :global(.reference-home) .header:global(.site-header) { padding-inline: 12px; gap: 8px; }
   .tools { gap: 6px; }

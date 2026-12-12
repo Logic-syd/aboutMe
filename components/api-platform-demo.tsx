@@ -1,20 +1,20 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePortfolioLanguage, type PortfolioLanguage } from '@/components/portfolio-language';
 import styles from './api-platform-demo.module.css';
 
-type Language = 'en' | 'zh';
 type Site = 'eu' | 'cn' | 'international' | 'au' | 'in';
 type Endpoint = 'summary' | 'devices';
 type Phase = 'idle' | 'permission' | 'gateway' | 'complete' | 'denied' | 'timeout';
 type SampleResponse = { result_code: '1'; result_data: Record<string, string | number> };
 
-const sites: { id: Site; en: string; zh: string }[] = [
-  { id: 'eu', en: 'Europe', zh: '欧洲' },
-  { id: 'cn', en: 'China', zh: '中国' },
-  { id: 'international', en: 'International', zh: '国际' },
-  { id: 'au', en: 'Australia', zh: '澳洲' },
-  { id: 'in', en: 'India', zh: '印度' },
+const sites: ({ id: Site } & Record<PortfolioLanguage, string>)[] = [
+  { id: 'eu', en: 'Europe', de: 'Europa', zh: '欧洲' },
+  { id: 'cn', en: 'China', de: 'China', zh: '中国' },
+  { id: 'international', en: 'International', de: 'International', zh: '国际' },
+  { id: 'au', en: 'Australia', de: 'Australien', zh: '澳洲' },
+  { id: 'in', en: 'India', de: 'Indien', zh: '印度' },
 ];
 
 const copy = {
@@ -42,6 +42,33 @@ const copy = {
     protocolTitle: 'One request layer. Two different contracts.',
     protocol: 'The API debugger uses application credentials and shows the raw response. Ordinary portal calls can use encrypted payloads and unwrap the result. This reconstruction simulates the debugger; it performs no encryption.',
     local: 'Local simulation', gatewayLabel: 'gateway', statusIdle: 'Ready',
+    caption: 'Interactive reconstruction · Sample data · No live requests.',
+  },
+  de: {
+    title: 'API-Testkonsole', sample: 'TESTMODUS', language: 'Sprache der Konsole',
+    configuration: '01 / EINSTELLUNGEN', site: 'Standort', app: 'Beispiel-App',
+    authorized: 'Freigegeben', restricted: 'Kein Zugriff',
+    endpoint: 'API-Endpunkt', summary: 'Anlagendaten', devices: 'Gerätestatus',
+    scenario: 'Gateway', healthy: 'Normale Antwort', delayed: 'Timeout testen',
+    run: 'Testanfrage senden', running: 'Anfrage läuft…', reset: 'Zurücksetzen',
+    request: 'ANFRAGEVORSCHAU', credentials: 'Fiktive App-Zugangsdaten',
+    route: '02 / ANFRAGE VERFOLGEN', permission: 'Zugriff', gateway: 'Gateway', response: 'Antwort',
+    ready: 'Bereit zum Testen', checking: 'App-Rechte werden geprüft…', routing: 'Warten auf das gewählte Gateway…',
+    complete: 'Testantwort erhalten', denied: 'Anfrage vor dem Gateway gestoppt', timeout: 'Zeitüberschreitung am Test-Gateway',
+    idleHint: 'Wähle einen Standort und sende eine Testanfrage. Hier siehst du die Zugriffsprüfung, den Weg der Anfrage und die Antwort.',
+    deniedHint: 'Diese App hat keinen Zugriff auf den gewählten Endpunkt. Das Gateway hat keine Anfrage erhalten.',
+    deniedAction: 'Mit freigegebener App erneut versuchen',
+    timeoutHint: 'Die Testanfrage hat das Zeitlimit überschritten. Der POST-Aufruf wird nach einem Timeout nicht automatisch wiederholt.',
+    retry: 'Mit verfügbarem Gateway erneut versuchen',
+    granted: 'Erlaubt', checkingShort: 'Prüfung', deniedShort: 'Abgelehnt', waiting: 'Ausstehend', notReached: 'Entfällt',
+    received: 'Erhalten', timedOut: 'Timeout', selected: 'Gewählt', readyShort: 'Bereit',
+    successLabel: 'TESTANLAGE / 001', today: 'Tagesertrag', power: 'Leistung jetzt', capacity: 'Nennleistung',
+    online: 'Geräte online', offline: 'Geräte offline', availability: 'Verfügbarkeit',
+    json: 'JSON im Original ansehen', responseNote: 'Die Beispielfelder folgen der dokumentierten Antwortstruktur.',
+    protocolTitle: 'Eine Anfrageschicht, zwei Antwortformate',
+    protocol: 'Der API-Debugger nutzt App-Zugangsdaten und zeigt die vollständige Antwort. Das Portal kann Daten verschlüsseln und nur das Ergebnis auslesen. Diese Simulation des Debuggers verwendet keine Verschlüsselung.',
+    local: 'Lokale Simulation', gatewayLabel: 'Gateway', statusIdle: 'Bereit',
+    caption: 'Interaktive Simulation · Beispieldaten · Keine echten Anfragen.',
   },
   zh: {
     title: '开发者调试台', sample: '示例模式', language: '界面语言',
@@ -67,6 +94,7 @@ const copy = {
     protocolTitle: '共用请求层，不同的接口约定。',
     protocol: 'API 调试器使用应用凭据，并展示原始响应。普通门户请求可使用加密载荷，并提取业务结果。本演示重现调试流程，不执行加密。',
     local: '本地模拟', gatewayLabel: '网关', statusIdle: '就绪',
+    caption: '交互演示 · 示例数据 · 不发送真实请求。',
   },
 };
 
@@ -81,7 +109,11 @@ function createSample(site: Site, endpoint: Endpoint): SampleResponse {
 }
 
 export function ApiPlatformDemo() {
-  const [language, setLanguage] = useState<Language>('en');
+  const { language: pageLanguage } = usePortfolioLanguage();
+  // A local language choice lasts until the visitor switches the whole page.
+  const [override, setOverride] = useState<{ page: PortfolioLanguage; demo: PortfolioLanguage } | null>(null);
+  if (override && override.page !== pageLanguage) setOverride(null);
+  const language = override?.demo ?? pageLanguage;
   const [site, setSite] = useState<Site>('eu');
   const [application, setApplication] = useState<'authorized' | 'restricted'>('authorized');
   const [endpoint, setEndpoint] = useState<Endpoint>('summary');
@@ -154,13 +186,15 @@ export function ApiPlatformDemo() {
     : [{ label: t.online, value: result?.result_data.online_devices, unit: '' }, { label: t.offline, value: result?.result_data.offline_devices, unit: '' }, { label: t.availability, value: result?.result_data.availability_percent, unit: '%' }];
 
   return (
-    <div className={styles.demo} data-case-demo="api">
-      <div className={styles.console} lang={language === 'en' ? 'en' : 'zh-CN'}>
+    <div className={styles.demo} data-case-demo="api" lang={language === 'zh' ? 'zh-CN' : language}>
+      <div className={styles.console}>
         <div className={styles.toolbar}>
           <div className={styles.identity}><span className={styles.logo} aria-hidden="true">↗</span><span>{t.title}</span><span className={styles.sample}>{t.sample}</span></div>
           <div className={styles.language} role="group" aria-label={t.language}>
-            <button type="button" aria-pressed={language === 'en'} onClick={() => { clearRun(); setLanguage('en'); }}>EN</button>
-            <button type="button" aria-pressed={language === 'zh'} onClick={() => { clearRun(); setLanguage('zh'); }}>中文</button>
+            {(['en', 'de', 'zh'] as const).map(code => (
+              <button key={code} type="button" lang={code} aria-pressed={language === code}
+                onClick={() => setOverride({ page: pageLanguage, demo: code })}>{code === 'zh' ? '中文' : code.toUpperCase()}</button>
+            ))}
           </div>
         </div>
         <div className={styles.workspace}>
@@ -208,7 +242,7 @@ export function ApiPlatformDemo() {
           </div>
         </div>
       </div>
-      <p className={styles.caption}>Interactive reconstruction · Sample data · No live requests.</p>
+      <p className={styles.caption}>{t.caption}</p>
     </div>
   );
 }

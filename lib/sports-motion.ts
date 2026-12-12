@@ -5,7 +5,7 @@ export const sportsSamplePeople = [
 ];
 
 type Point = [number, number];
-export function paintSportsMotion(canvas: HTMLCanvasElement, time: number, participants: number, overlay: boolean, reduced: boolean, showCaption = true) {
+export function paintSportsMotion(canvas: HTMLCanvasElement, time: number, participants: number, overlay: boolean, reduced: boolean, showCaption = true, t: (text: string) => string = text => text) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.clearRect(0, 0, 1120, 570);
@@ -15,8 +15,8 @@ export function paintSportsMotion(canvas: HTMLCanvasElement, time: number, parti
   ctx.strokeStyle = "#c4d7c019"; ctx.lineWidth = 1;
   for (let y = 370; y <= 570; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1120, y); ctx.stroke(); }
   for (let x = -500; x < 1800; x += 160) { ctx.beginPath(); ctx.moveTo(560 + (x - 560) * .4, 370); ctx.lineTo(x, 570); ctx.stroke(); }
-  if (showCaption) { ctx.fillStyle = "#d6e0cf48"; ctx.font = "12px monospace"; ctx.fillText("MOVEMENT STUDIO / JUMPING JACKS", 38, 38);
-  ctx.textAlign = "right"; ctx.fillText("SYNTHETIC MOTION", 1082, 38); ctx.textAlign = "left"; }
+  if (showCaption) { ctx.fillStyle = "#d6e0cf48"; ctx.font = "12px monospace"; ctx.fillText(t("MOVEMENT STUDIO / JUMPING JACKS"), 38, 38);
+  ctx.textAlign = "right"; ctx.fillText(t("SYNTHETIC MOTION"), 1082, 38); ctx.textAlign = "left"; }
   for (let i = 0; i < participants; i++) {
     const x = participants === 1 ? 560 : 260 + i * 300;
     const p = reduced ? (showCaption ? .3 : .75) : (1 - Math.cos(Math.max(0, time - i * .22) * Math.PI * 2 / 1.8)) / 2;
@@ -31,7 +31,7 @@ export function paintSportsMotion(canvas: HTMLCanvasElement, time: number, parti
     ctx.fillStyle = "#14271f55"; ctx.beginPath(); ctx.ellipse(x, 486, 96 + p * 15, 17, 0, 0, Math.PI * 2); ctx.fill();
     if (overlay) {
       ctx.strokeStyle = sportsSamplePeople[i].color + "88"; ctx.lineWidth = 1; ctx.setLineDash([6, 7]); ctx.strokeRect(x - 126, 91, 252, 417); ctx.setLineDash([]);
-      ctx.fillStyle = sportsSamplePeople[i].color; ctx.font = `${showCaption ? 13 : 20}px monospace`; ctx.fillText(`ID 0${i + 1} · TRACKED`, x - 124, 78);
+      ctx.fillStyle = sportsSamplePeople[i].color; ctx.font = `${showCaption ? 13 : 20}px monospace`; ctx.fillText(`ID 0${i + 1} · ${t("TRACKED")}`, x - 124, 78);
       if (showCaption) { ctx.fillStyle = "#253a31"; ctx.fillRect(x - 80, 101, 160, 23); }
     }
     const line = (points: Point[], color: string, width: number) => {
@@ -59,7 +59,7 @@ export function paintSportsMotion(canvas: HTMLCanvasElement, time: number, parti
       }
       ctx.strokeStyle = "#f4e2ba"; ctx.lineWidth = 1; ctx.strokeRect(x - 22, 140 - lift, 44, 42);
     }
-    ctx.font = `${showCaption ? 13 : 24}px monospace`; ctx.textAlign = "center"; ctx.fillStyle = sportsSamplePeople[i].color; ctx.fillText(showCaption ? sportsSamplePeople[i].name.toUpperCase() : `0${i + 1} / ${sportsSamplePeople[i].score} PTS`, x, 540); ctx.textAlign = "left";
+    ctx.font = `${showCaption ? 13 : 24}px monospace`; ctx.textAlign = "center"; ctx.fillStyle = sportsSamplePeople[i].color; ctx.fillText(showCaption ? t(sportsSamplePeople[i].name).toUpperCase() : `0${i + 1} / ${sportsSamplePeople[i].score} PTS`, x, 540); ctx.textAlign = "left";
   }
 }
 
