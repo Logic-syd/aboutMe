@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200" preserveAspectRatio="none"><title>Loosely draped green velvet ribbon</title><defs><linearGradient id="face" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#34513d"/><stop offset=".28" stop-color="#45624a"/><stop offset=".58" stop-color="#365640"/><stop offset="1" stop-color="#294634"/></linearGradient><linearGradient id="reverse" x2=".2" y2="1"><stop stop-color="#213d2e"/><stop offset=".52" stop-color="#3a5841"/><stop offset="1" stop-color="#1c3528"/></linearGradient><radialGradient id="napLight" cx=".28" cy=".1" r=".75"><stop stop-color="#9aa983" stop-opacity=".11"/><stop offset="1" stop-color="#3a5743" stop-opacity="0"/></radialGradient><clipPath id="cloth"><path d="M22 39C146 3 322 34 562 15C573 46 578 75 577 103L591 164C416 202 262 160 30 184C48 143 28 93 22 39Z"/></clipPath><filter id="softFold" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="4.5"/></filter><filter id="contact" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="pile" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".72 .4" numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><style>@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.pile,.glaze,.contact{display:none}}</style><g class="contact" opacity=".13" filter="url(#contact)"><path d="M22 39C146 3 322 34 562 15C573 46 578 75 577 103L591 164C416 202 262 160 30 184C48 143 28 93 22 39Z" transform="translate(0 7)" fill="#273e2d"/></g><path d="M18 72C10 55 18 29 39 15L99 35C62 66 64 96 80 114L41 136C24 113 15 89 18 72Z" fill="url(#reverse)"/><path d="M514 20L560 11C585 28 594 60 578 81L544 106C559 65 544 43 514 20Z" fill="url(#reverse)"/><path d="M22 39C146 3 322 34 562 15C573 46 578 75 577 103L591 164C416 202 262 160 30 184C48 143 28 93 22 39Z" fill="url(#face)"/><g clip-path="url(#cloth)"><path d="M0 0H600V200H0Z" fill="url(#napLight)" class="glaze"/><path d="M48 33C83 65 76 129 107 175" fill="none" stroke="#102c1e" stroke-width="18" opacity=".23" filter="url(#softFold)"/><path d="M58 31C94 65 87 129 117 174" fill="none" stroke="#9daf8c" stroke-width="10" opacity=".12" filter="url(#softFold)"/><path d="M282 27C255 61 277 129 300 176" fill="none" stroke="#102c1e" stroke-width="18" opacity=".23" filter="url(#softFold)"/><path d="M292 28C267 62 289 128 310 176" fill="none" stroke="#9daf8c" stroke-width="10" opacity=".12" filter="url(#softFold)"/><path d="M541 23C514 67 548 111 555 170" fill="none" stroke="#102c1e" stroke-width="18" opacity=".23" filter="url(#softFold)"/><path d="M551 22C525 66 560 112 565 169" fill="none" stroke="#9daf8c" stroke-width="10" opacity=".12" filter="url(#softFold)"/><path class="pile" d="M0 0H600V200H0Z" filter="url(#pile)" opacity=".15" style="mix-blend-mode:soft-light"/></g><path d="M26 41C146 6 322 37 558 18" fill="none" stroke="#829574" stroke-width=".8" opacity=".24"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="150" viewBox="0 0 600 150" preserveAspectRatio="none">
+  <title>Folded green velvet for a narrow frame</title>
+  <defs>
+    <path id="cloth" d="M22 18C36 -11 155 18 287 18C452 18 555 -12 575 14C580 30 571 84 560 128C530 114 427 140 300 142C165 143 84 112 39 129Q25 72 22 18Z"/>
+    <clipPath id="front"><use href="#cloth"/></clipPath>
+    <linearGradient id="velvet" y1=".5" y2=".6">
+      <stop stop-color="#122d22"/><stop offset=".045" stop-color="#426249"/>
+      <stop offset=".1" stop-color="#234434"/><stop offset=".22" stop-color="#375a42"/>
+      <stop offset=".38" stop-color="#1b4334"/><stop offset=".58" stop-color="#315240"/>
+      <stop offset=".75" stop-color="#395c45"/><stop offset=".9" stop-color="#1c4132"/>
+      <stop offset=".965" stop-color="#416049"/><stop offset="1" stop-color="#173629"/>
+    </linearGradient>
+    <linearGradient id="turned" x2=".22" y2="1">
+      <stop stop-color="#3d5c46"/><stop offset=".2" stop-color="#183121"/>
+      <stop offset=".56" stop-color="#355a43"/><stop offset=".8" stop-color="#173528"/>
+      <stop offset="1" stop-color="#081e19"/>
+    </linearGradient>
+    <linearGradient id="gloss" x2="0" y2="1">
+      <stop stop-color="#e0dfba" stop-opacity=".2"/><stop offset=".35" stop-color="#8a9e80" stop-opacity="0"/>
+      <stop offset="1" stop-color="#081912" stop-opacity=".38"/>
+    </linearGradient>
+    <filter id="fold" x="-80%" y="-25%" width="260%" height="150%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="pile" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".7 .44" numOctaves="3" seed="12" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <style>@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.pile,.glaze{display:none}}</style>
+  <path d="M0 22Q40 50 89 30L79 120L8 138L19 86Z M598 14Q571 40 523 33L511 116L593 133L580 77Z" fill="url(#turned)"/>
+  <path d="M22 18Q23 30 68 42L88 141Q41 140 39 129Z M575 14Q577 27 534 43L513 142Q559 138 560 128Z" fill="#102b23"/>
+  <use href="#cloth" fill="url(#velvet)"/>
+  <use href="#cloth" fill="url(#gloss)"/>
+  <g clip-path="url(#front)">
+    <g class="glaze" filter="url(#fold)" fill="none">
+      <path d="M37 1Q38 72 85 143M212 -5Q227 85 295 160M479 0Q470 69 424 156M560 0Q558 70 516 146" stroke="#041b15" stroke-width="16" opacity=".23"/>
+      <path d="M51 0Q50 63 103 146M231 0Q249 81 309 150M493 0Q487 75 446 144M577 0Q569 68 532 138" stroke="#afbb91" stroke-width="12" opacity=".105"/>
+    </g>
+    <path class="pile" d="M0 0H600V150H0Z" filter="url(#pile)" opacity=".21" style="mix-blend-mode:soft-light"/>
+  </g>
+  <path d="M23 20C36 -9 155 20 287 20C452 20 555 -10 574 16M40 125C84 108 165 139 300 138C427 136 530 110 560 124" stroke="#cec69e" stroke-width="1.5" opacity=".45" fill="none"/>
+</svg>

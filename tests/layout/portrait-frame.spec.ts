@@ -12,7 +12,7 @@ async function scrollPortrait(page: Page, progress: number) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test('the frame unfolds its attached ribbon, hides the buttons and reverses when scrolling back', async ({ page }) => {
+test('the ribbon unfolds below the frame, hides the buttons and reverses when scrolling back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator(heroSelector);
@@ -64,8 +64,8 @@ test('the frame unfolds its attached ribbon, hides the buttons and reverses when
   await expect(frame.locator('[data-portrait-ribbon]')).toHaveCount(1);
   await expect(ribbon).toBeInViewport({ ratio: .99 });
   const banner = (await ribbon.boundingBox())!;
-  expect(banner.y).toBeLessThan(geometry.wood.bottom);
-  expect(banner.y + banner.height).toBeGreaterThan(geometry.wood.bottom);
+  expect(banner.y - geometry.wood.bottom).toBeGreaterThanOrEqual(4);
+  expect(banner.y + banner.height).toBeLessThan(page.viewportSize()!.height);
   expect(await page.locator('#work').evaluate(element => element.getBoundingClientRect().top + scrollY)).toBe(followingTop);
   await expect(actions).toBeHidden();
 
@@ -79,7 +79,7 @@ test('the frame unfolds its attached ribbon, hides the buttons and reverses when
   await expect(hero.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', 'mailto:yidanshao622@gmail.com');
 });
 
-test('the exhibit label follows all three languages and stays clear of the attached ribbon and language sticker', async ({ page }) => {
+test('the exhibit label, floating ribbon and language sticker stay clear in all three languages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator(heroSelector)).toHaveAttribute('data-framed', 'false');
@@ -96,10 +96,18 @@ test('the exhibit label follows all three languages and stays clear of the attac
     await expect(label).toBeInViewport({ ratio: .99 });
     const fits = await label.evaluate(element => {
       const box = element.getBoundingClientRect();
-      const obstacles = ['[data-portrait-ribbon]', 'section[aria-labelledby="town-title"] [class*="languageCard"]'].map(selector => document.querySelector(selector)!.getBoundingClientRect());
-      return { clear: obstacles.every(other => box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom), fits: element.scrollWidth <= element.clientWidth };
+      const ribbon = document.querySelector('[data-portrait-ribbon]')!;
+      const banner = ribbon.getBoundingClientRect();
+      const sticker = document.querySelector('section[aria-labelledby="town-title"] [class*="languageCard"]')!.getBoundingClientRect();
+      const words = Array.from(ribbon.querySelectorAll('li'), item => item.getBoundingClientRect());
+      return {
+        clear: [banner, sticker].every(other => box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom),
+        fits: element.scrollWidth <= element.clientWidth,
+        stickerAboveRibbon: sticker.bottom < banner.top,
+        wordsOnRibbon: words.every(word => word.top >= banner.top && word.bottom <= banner.bottom && word.left >= banner.left && word.right <= banner.right),
+      };
     });
-    expect(fits.clear && fits.fits).toBe(true);
+    expect(fits).toEqual({ clear: true, fits: true, stickerAboveRibbon: true, wordsOnRibbon: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
 });

@@ -1,1 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200" preserveAspectRatio="none"><title>Loosely draped green velvet ribbon</title><defs><linearGradient id="face" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#34513d"/><stop offset=".28" stop-color="#45624a"/><stop offset=".58" stop-color="#365640"/><stop offset="1" stop-color="#294634"/></linearGradient><linearGradient id="reverse" x2=".2" y2="1"><stop stop-color="#213d2e"/><stop offset=".52" stop-color="#3a5841"/><stop offset="1" stop-color="#1c3528"/></linearGradient><radialGradient id="napLight" cx=".28" cy=".1" r=".75"><stop stop-color="#9aa983" stop-opacity=".11"/><stop offset="1" stop-color="#3a5743" stop-opacity="0"/></radialGradient><clipPath id="cloth"><path d="M38 57C182 -6 327 -4 492 41C679 93 849 94 1116 30C1137 24 1158 24 1170 32L1151 112C958 190 755 188 471 148C305 111 188 115 77 159C59 125 47 88 38 57Z"/></clipPath><filter id="softFold" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="5"/></filter><filter id="contact" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="pile" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".72 .4" numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><style>@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.pile,.glaze,.contact{display:none}}</style><g class="contact" opacity=".13" filter="url(#contact)"><path d="M38 57C182 -6 327 -4 492 41C679 93 849 94 1116 30C1137 24 1158 24 1170 32L1151 112C958 190 755 188 471 148C305 111 188 115 77 159C59 125 47 88 38 57Z" transform="translate(0 7)" fill="#273e2d"/></g><path d="M8 104C8 81 20 57 43 40L123 61C82 86 74 121 93 148L50 173C24 147 12 124 8 104Z" fill="url(#reverse)"/><path d="M1083 40L1152 17C1191 38 1197 84 1177 115L1126 142C1145 103 1120 66 1083 40Z" fill="url(#reverse)"/><path d="M38 57C182 -6 327 -4 492 41C679 93 849 94 1116 30C1137 24 1158 24 1170 32L1151 112C958 190 755 188 471 148C305 111 188 115 77 159C59 125 47 88 38 57Z" fill="url(#face)"/><g clip-path="url(#cloth)"><path d="M0 0H1200V200H0Z" fill="url(#napLight)" class="glaze"/><path d="M101 43C126 65 121 115 145 140" fill="none" stroke="#102c1e" stroke-width="22" opacity=".23" filter="url(#softFold)"/><path d="M111 40C137 66 132 115 155 139" fill="none" stroke="#9daf8c" stroke-width="12" opacity=".12" filter="url(#softFold)"/><path d="M347 21C372 48 386 97 416 137" fill="none" stroke="#102c1e" stroke-width="22" opacity=".23" filter="url(#softFold)"/><path d="M358 22C385 52 398 98 428 139" fill="none" stroke="#9daf8c" stroke-width="12" opacity=".12" filter="url(#softFold)"/><path d="M695 80C669 109 678 145 710 172" fill="none" stroke="#102c1e" stroke-width="22" opacity=".23" filter="url(#softFold)"/><path d="M707 81C681 108 691 145 722 174" fill="none" stroke="#9daf8c" stroke-width="12" opacity=".12" filter="url(#softFold)"/><path d="M1083 39C1088 68 1114 99 1147 114" fill="none" stroke="#102c1e" stroke-width="22" opacity=".23" filter="url(#softFold)"/><path d="M1094 36C1099 66 1125 96 1158 112" fill="none" stroke="#9daf8c" stroke-width="12" opacity=".12" filter="url(#softFold)"/><path class="pile" d="M0 0H1200V200H0Z" filter="url(#pile)" opacity=".15" style="mix-blend-mode:soft-light"/></g><path d="M42 59C182 -3 327 -1 492 44C679 96 849 97 1115 33" fill="none" stroke="#829574" stroke-width=".8" opacity=".24"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 110" width="1200" height="110" preserveAspectRatio="none">
+  <title>Forest green velvet, unfurled</title>
+  <defs>
+    <!-- Two high edges, a shallow catenary and an off-centre fold. -->
+    <path id="silk" d="M75 26C92 -6 216 7 335 22S522 37 610 42C824 54 1017 10 1083 7Q1114 5 1120 18L1106 74C1099 63 1077 63 1051 67C836 101 750 113 559 99C359 84 162 44 93 79Q78 57 75 26Z"/>
+    <path id="left" d="M6 22C48 50 108 17 158 24L130 82C85 77 48 102 2 76Q30 69 44 55Z"/>
+    <path id="right" d="M1036 31C1114 27 1154 42 1199 8L1171 47Q1179 54 1197 64C1159 92 1102 79 1050 89Z"/>
+    <clipPath id="fabric"><use href="#silk"/><use href="#left"/><use href="#right"/></clipPath>
+    <linearGradient id="nap" x1="0" x2="1" y1=".48" y2=".56">
+      <stop stop-color="#122f26"/><stop offset=".025" stop-color="#305442"/>
+      <stop offset=".055" stop-color="#3b5c45"/><stop offset=".107" stop-color="#325541"/>
+      <stop offset=".2" stop-color="#234734"/><stop offset=".265" stop-color="#385a44"/>
+      <stop offset=".31" stop-color="#2a4d39"/><stop offset=".475" stop-color="#173d30"/>
+      <stop offset=".59" stop-color="#305540"/><stop offset=".69" stop-color="#395c45"/>
+      <stop offset=".78" stop-color="#244736"/><stop offset=".92" stop-color="#1b4030"/>
+      <stop offset=".966" stop-color="#40654c"/><stop offset="1" stop-color="#183628"/>
+    </linearGradient>
+    <linearGradient id="hem" x2="0" y2="1">
+      <stop stop-color="#c5c6a0" stop-opacity=".17"/><stop offset=".28" stop-color="#839976" stop-opacity=".05"/>
+      <stop offset=".57" stop-color="#102c23" stop-opacity="0"/><stop offset="1" stop-color="#051b17" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="tail">
+      <stop stop-color="#45684d"/><stop offset=".22" stop-color="#264535"/>
+      <stop offset=".4" stop-color="#3e6249"/><stop offset=".6" stop-color="#102c23"/>
+      <stop offset="1" stop-color="#061d18"/>
+    </linearGradient>
+    <linearGradient id="flap" href="#tail" x1="1" x2="0"/>
+    <linearGradient id="return" x2=".95" y2=".24">
+      <stop stop-color="#183627"/><stop offset=".34" stop-color="#091d18"/>
+      <stop offset="1" stop-color="#3c5841"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-30%" width="220%" height="160%">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <filter id="pile" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".7 .44" numOctaves="3" seed="12" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <style>@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.pile,.glaze{display:none}}</style>
+  <use href="#left" fill="url(#tail)"/>
+  <use href="#right" fill="url(#flap)"/>
+  <path d="M75 26Q74 37 134 45L149 92Q93 89 91 77Z" fill="url(#return)"/>
+  <path d="M1120 18Q1126 30 1068 37L1044 96Q1106 86 1106 74Z" fill="url(#return)"/>
+  <path d="M92 76Q103 72 149 92L136 60ZM1106 74Q1098 69 1044 96L1055 59Z" fill="#0b231b"/>
+  <use href="#silk" fill="url(#nap)"/>
+  <use href="#silk" fill="url(#hem)"/>
+  <g clip-path="url(#fabric)">
+    <g class="glaze" fill="none" stroke-linecap="round" filter="url(#soft)">
+      <path d="M67 28Q110 4 216 15M971 34Q1074 4 1124 17" stroke="#dedab6" stroke-width="4" opacity=".23"/>
+      <path d="M48 20Q74 67 11 80M92 9Q93 52 136 89M265 9Q273 36 318 96M543 24Q566 75 613 112M904 18Q903 62 867 104M1083 9Q1080 54 1036 81M1136 9Q1137 65 1190 72" stroke="#041b15" stroke-width="16" opacity=".22"/>
+      <path d="M115 9Q119 40 158 74M281 9Q298 46 334 89M576 27Q590 64 631 113M918 18Q914 63 887 99M1094 10Q1092 54 1060 72" stroke="#b3bf91" stroke-width="11" opacity=".105"/>
+    </g>
+    <path class="pile" d="M0 0H1200V110H0Z" filter="url(#pile)" opacity=".21" style="mix-blend-mode:soft-light"/>
+  </g>
+  <g fill="none" stroke="#d6ceaa" stroke-linecap="round">
+    <path d="M76 27C93 -4 216 9 335 24S522 39 610 44C824 56 1017 12 1083 9Q1114 7 1119 19" opacity=".46" stroke-width="1.2"/>
+    <path d="M94 76C162 41 359 81 559 96C750 110 836 98 1051 64Q1095 57 1106 71" opacity=".39" stroke-width=".95"/>
+    <path d="M6 74Q41 93 87 79M1112 78Q1166 82 1193 64" opacity=".4"/>
+  </g>
+</svg>
