@@ -4,6 +4,7 @@ test('both Connect sections offer the same photo and contact links in every lang
   for (const path of ['/', '/projects']) {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
+    await expect(footer).toHaveCSS('border-top-width', '0px');
     if (path === '/') await expect(footer.getByText('Yidan Shao', { exact: true })).toBeVisible({ visible: page.viewportSize()!.width > 650 });
     await expect(footer.locator('a[href="#top"]')).toBeVisible();
     const contact = page.locator('#contact');

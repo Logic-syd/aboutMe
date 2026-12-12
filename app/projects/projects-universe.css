@@ -357,7 +357,7 @@
 .universe-connect .personal-photo-open { color: var(--sky); }
 .universe-connect .contact-photo dialog { background: radial-gradient(ellipse at 50% 25%, var(--surface-selected), var(--sky) 80%); }
 .universe-connect .contact-photo dialog::backdrop { background: var(--sky); }
-.universe-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--starlight); font-size: 12px; }
+.universe-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; color: var(--starlight); font-size: 12px; }
 .universe-footer a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 .universe-footer a:hover { color: var(--sunlight); }
 @media (max-width: 1100px) {
