@@ -51,6 +51,7 @@ test('projects expand in the collection, tabs work with a keyboard, and close re
   await expect(page).toHaveURL('/projects#wordweave');
   const reader = page.locator('#reader-wordweave');
   await expect(reader).toBeFocused();
+  await expect(page.locator('.universe-project-grid #reader-wordweave')).toBeVisible();
   await expect(reader).toContainText('Independent full-stack developer');
   const tabs = reader.getByRole('tablist', { name: 'Project details' });
   await tabs.getByRole('tab', { name: 'Overview', exact: true }).focus();
@@ -259,7 +260,10 @@ test('exploring a planet outside the current filter restores the constellation a
   await explore.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const top = await page.evaluate(() => window.scrollY);
   await explore.click();
-  await expect(page.locator('#reader-wordweave')).toBeFocused();
+  await expect(page.locator('.universe-hero + .project-expansion #reader-wordweave')).toBeFocused();
+  await expect(explore).toHaveAttribute('aria-expanded', 'true');
+  await page.reload();
+  await expect(page.locator('.universe-hero + .project-expansion #reader-wordweave')).toBeInViewport();
   await page.locator('.reader-close').click();
   await expect(work).toHaveAttribute('aria-pressed', 'true');
   await expect(explore).toBeFocused();

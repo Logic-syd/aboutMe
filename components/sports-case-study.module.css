@@ -30,4 +30,4 @@
 .stepTitle{font-weight:600}
 .migrationRoute>span:first-child,.migrationRoute strong{border-radius:10px;font-weight:500}
 .cameraCount>span,.cameraCount i{font-family:var(--sans);font-weight:500;font-variant-numeric:tabular-nums;color:var(--primary)}
-@media(prefers-reduced-transparency:reduce){.context,.related,.scalingBody,.pipelineStep{background:#f7faf3;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.context,.related,.scalingBody,.pipelineStep{background:var(--opaque-surface,#f7faf3);-webkit-backdrop-filter:none;backdrop-filter:none}}

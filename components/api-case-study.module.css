@@ -95,4 +95,4 @@
 .note summary{border-radius:10px}
 .noteNumber,.deliverySteps li>span{font-variant-numeric:tabular-nums}
 .page a:focus-visible,.note summary:focus-visible{outline-color:var(--primary)}
-@media(prefers-reduced-transparency:reduce){.contact,.dataFocus{background:#f7faf3;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.contact,.dataFocus{background:var(--opaque-surface,#f7faf3);-webkit-backdrop-filter:none;backdrop-filter:none}}

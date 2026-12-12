@@ -27,7 +27,7 @@ export function SolarFeaturesChapter({ id = "features" }: { id?: string }) {
 
 export function SolarCaseFacts() {
   const { t } = usePortfolioLanguage();
-  return <div data-case-overview className={styles.overview} aria-label={t('Project focus')}><div><span className={styles.overviewNumber}>CN → EU</span><p>{t('Frontend migration')}<span>{t('Regional routing · Country rules · Localization')}</span></p></div><div><span className={styles.overviewNumber}>↳</span><p>{t('Plants & devices')}<span>{t('Feature settings · Capability-aware operations')}</span></p></div><div className={styles.stack}><span className={styles.kicker}>{t('Technologies')}</span><p>Vue 3 · TypeScript · Pinia<br /> ECharts · Axios · MQTT</p></div></div>;
+  return <div data-case-overview className={styles.overview} aria-label={t('Project focus')}><div><span className={styles.overviewNumber}>CN → EU</span><p>{t('Frontend migration')}<span>{t('Regional routing · Country rules · Localization')}</span></p></div><div><span className={styles.overviewNumber} aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 3v12h16m-6-6 6 6-6 6" /></svg></span><p>{t('Plants & devices')}<span>{t('Feature settings · Capability-aware operations')}</span></p></div><div className={styles.stack}><span className={styles.kicker}>{t('Technologies')}</span><p>Vue 3 · TypeScript · Pinia<br /> ECharts · Axios · MQTT</p></div></div>;
 }
 
 export function SolarProductChapter({ project, id = "product" }: { project: Project; id?: string }) {

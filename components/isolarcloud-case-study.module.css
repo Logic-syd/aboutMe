@@ -140,7 +140,7 @@
 .note summary{border-radius:10px}
 .noteNumber,.deliverySteps li>span{font-variant-numeric:tabular-nums}
 .page a:focus-visible,.note summary:focus-visible{outline-color:var(--primary)}
-@media(prefers-reduced-transparency:reduce){.contact,.dataFocus{background:#f7faf3;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.contact,.dataFocus{background:var(--opaque-surface,#f7faf3);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 .productViews{border-radius:24px;border-color:var(--glass-border);background:var(--glass-surface);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
 .viewControls{border-radius:23px 23px 0 0;background:var(--surface-soft)}
@@ -149,6 +149,6 @@
 .viewControls button:hover{background:var(--surface-selected)}
 .productFigure{background:transparent}
 .productFigure figcaption{background:var(--surface-soft)}
-.imageAction{border-radius:999px;background:#f8fbf4eb;border-color:var(--glass-border);color:var(--primary);box-shadow:0 2px 10px #30533f0b}
+.imageAction{border-radius:999px;background:var(--surface);border-color:var(--glass-border);color:var(--primary);box-shadow:0 2px 10px #30533f0b}
 .sourceNote{border-radius:0 0 23px 23px}
-@media(prefers-reduced-transparency:reduce){.productViews{background:#f7faf3;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.productViews{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}

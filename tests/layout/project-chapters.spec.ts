@@ -7,6 +7,16 @@ async function expectCompleteScreens(page: Page) {
   const issues = await page.evaluate(() => {
     const issues: string[] = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('Page overflows horizontally');
+    const heading = document.querySelector('.reader-heading');
+    if (heading) {
+      const planet = heading.querySelector('.project-planet')!.getBoundingClientRect();
+      for (const element of heading.querySelectorAll('p, h2, button')) {
+        const box = element.getBoundingClientRect();
+        if (box.left < planet.right && box.right > planet.left && box.top < planet.bottom && box.bottom > planet.top) {
+          issues.push(`Planet overlaps ${element.tagName} in the project heading`);
+        }
+      }
+    }
     if (innerWidth <= 800) return issues;
     const screens = [...document.querySelectorAll<HTMLElement>('[data-case-screen]')];
     for (const screen of screens) {

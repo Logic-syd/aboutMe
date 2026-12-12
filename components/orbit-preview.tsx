@@ -3,12 +3,11 @@ import { UniverseArrow } from './universe-arrow';
 import { usePortfolioLanguage } from './portfolio-language';
 import { graphTitles, type GraphSelection } from '@/lib/graph';
 import { projects } from '@/lib/projects';
-import { branchLayout, orbitCenter, orbitPoint, orbits, orbitTilt, ringTilt, sunTile } from '@/lib/orbit-layout';
+import { branchLayout, orbitCenter, orbitPoint, orbits, orbitTilt, planetTile, ringTilt, sunTile } from '@/lib/orbit-layout';
 import { separateNodes } from '@/lib/constellation-collisions';
 
 const planets = projects.map((_, index) => orbitPoint(index));
 const percent = (unit: number) => Number((unit * 100).toFixed(3)) + '%';
-const tile = (index: number) => `${index % 6 * 20}% ${Math.floor(index / 6) * 50}%`;
 
 export function OrbitPaths() {
   return <svg className="orbit-paths" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
@@ -57,7 +56,7 @@ export function OrbitPreview({ selection, onProject, onTechnology, onReset, onOp
     {branch && <svg className="orbit-rays" aria-hidden="true">
       {branch.satellites.map(({ x, y }, i) => <line opacity={selection.technology === null || i === selection.technology ? 1 : .35} key={i} x1={branch.parent.x} y1={branch.parent.y} x2={x} y2={y} />)}
     </svg>}
-    <button className="orbit-core" onClick={onReset} style={{ backgroundPosition: tile(sunTile) }}>
+    <button className="orbit-core" onClick={onReset} style={{ backgroundPosition: planetTile(sunTile) }}>
       <span>{t('My work')}</span>
     </button>
     {planets.map(({ x, y, size: radius, small }, index) => {
@@ -68,7 +67,7 @@ export function OrbitPreview({ selection, onProject, onTechnology, onReset, onOp
         aria-label={t(graphTitles[index])} aria-pressed={selected === index} onClick={() => onProject(index)}
         style={{ left: position?.x ?? percent(x), top: position?.y ?? percent(y),
           '--diameter': radius * 2 + 'px', '--small': small * 2 + 'px', '--tilt': tilt + 'deg' } as CSSProperties}>
-        <span className={tilt ? 'ringed' : undefined} style={{ backgroundPosition: tile(index % sunTile) }} />
+        <span className={tilt ? 'ringed' : undefined} style={{ backgroundPosition: planetTile(index % sunTile) }} />
         {selected !== index && <span className="orbit-tooltip" aria-hidden="true" style={{ left: x < .24 ? '100%' : x > .76 ? '0%' : '50%' }}>{t(graphTitles[index])}</span>}
       </button>;
     })}

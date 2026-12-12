@@ -256,5 +256,5 @@
  .case-gallery-view figcaption{border-radius:0 0 23px 23px}
 }
 @media(prefers-reduced-transparency:reduce){
- .project-case .case-facts,.case-notes,.case-mobile-layout,.case-gallery-view,.case-media-tabs{background:#f7faf3;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .project-case .case-facts,.case-notes,.case-mobile-layout,.case-gallery-view,.case-media-tabs{background:var(--opaque-surface,#f7faf3);-webkit-backdrop-filter:none;backdrop-filter:none}
 }

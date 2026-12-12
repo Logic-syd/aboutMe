@@ -17,6 +17,7 @@ const slots = [
   [1, 61, 14], [2, 78, 16], [1, 165, 16], [2, 53, 14], [0, -55, 17],
 ];
 export const sunTile = 17;
+export const planetTile = (index: number) => `${index % 6 * 20}% ${Math.floor(index / 6) * 50}%`;
 export const ringTilt = (index: number) => index === 1 ? -24 : index === 4 ? 18 : index === 13 ? -17 : 0;
 export function orbitPoint(index: number) {
   const [ring, phase, size] = slots[index] ?? [index % 3, index * 137.51, 15];

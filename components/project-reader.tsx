@@ -14,6 +14,7 @@ import { TranslationScope, usePortfolioLanguage } from '@/components/portfolio-l
 import { readerTranslations } from '@/lib/reader-translations';
 import { displayImage } from '@/lib/image-assets';
 import type { Project } from '@/lib/projects';
+import { ProjectReaderHeading } from './project-reader-heading';
 
 
 type ReaderProps = { project: Project; onClose: () => void; onReady?: () => void };
@@ -50,7 +51,7 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
     setTab(tabs[index].id); document.getElementById(`${prefix}-${tabs[index].id}-tab`)?.focus();
   };
   return <section className="project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
-    <div className="reader-heading"><div><p>{t(project.organization)} <span> / {t(project.category)}</span></p><h2 id={`${prefix}-title`}>{t(project.title)}</h2></div><button className="reader-close" onClick={onClose} aria-label={t('Close project')}>×</button></div>
+    <ProjectReaderHeading project={project} onClose={onClose} />
     <p className="reader-description">{t(project.description)}</p>
     {project.affiliation && <p className="reader-affiliation">{t(project.affiliation)}</p>}
     <div className="reader-actions">{project.links?.map(link => <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{t(link.label === 'Live Demo' ? 'Open project' : link.label)} <UniverseArrow /></a>)}</div>

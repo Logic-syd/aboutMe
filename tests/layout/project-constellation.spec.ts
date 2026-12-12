@@ -140,7 +140,10 @@ test.describe('touch chart', () => {
     await expect(technology).toHaveAttribute('aria-pressed', 'true');
     const origin = await page.evaluate(() => scrollY);
     await stage.locator('.orbit-title').tap();
-    await expect(page.locator('#reader-wordweave')).toBeFocused();
+    await expect(page.locator('.universe-hero + .project-expansion #reader-wordweave')).toBeFocused();
+    const tile = await planet.locator('span').first().evaluate(node => getComputedStyle(node).backgroundPosition);
+    await expect(page.locator('#open-wordweave .project-planet')).toHaveCSS('background-position', tile);
+    await expect(page.locator('#reader-wordweave .project-planet')).toHaveCSS('background-position', tile);
     await page.locator('.reader-close').tap();
     await expect(stage.locator('.orbit-title')).toBeFocused();
     await expect(planet).toHaveAttribute('aria-pressed', 'true');

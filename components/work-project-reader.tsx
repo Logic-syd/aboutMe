@@ -9,6 +9,7 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { UniverseArrow } from '@/components/universe-arrow';
 import { caseIntroductions } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
+import { ProjectReaderHeading } from './project-reader-heading';
 
 export function WorkProjectReader({ project, onClose }: { project: Project; onClose: () => void }) {
   const { t } = usePortfolioLanguage();
@@ -50,7 +51,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
 
   return <section className="project-reader work-project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <CaseIntro>
-      <div className="reader-heading"><div><p>{t(project.organization)} <span> / {t(project.category)}</span></p><h2 id={`${prefix}-title`}>{t(project.title)}</h2></div><button className="reader-close" onClick={onClose} aria-label={t('Close project')}>×</button></div>
+      <ProjectReaderHeading project={project} onClose={onClose} />
       <p className="reader-description">{t(isSolar ? solar.description : project.description)}</p>
       {project.affiliation && <p className="reader-affiliation">{t(project.affiliation)}</p>}
       {isSolar ? <><div className="api-reader-ownership"><h3>{t(solar.role)}</h3><p>{t(solar.contribution)}</p></div><SolarCaseFacts /></> : <>

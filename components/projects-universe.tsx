@@ -5,6 +5,7 @@ import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
+import { ProjectPlanet } from './project-planet';
 import { ProjectOrbit } from '@/components/project-orbit';
 import { ProjectExpansion, originScroll, type ReaderOrigin, type ReaderReveal } from '@/components/project-expansion';
 import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
@@ -18,6 +19,12 @@ type Filter = 'all' | Project['kind'];
 const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
 
 type CatalogView = { filter: Filter; selection: GraphSelection; hash: string; origin?: ReaderOrigin };
+
+// Keep placement with the open reader. Its return target can already belong
+// to the next project while the current one is folding away.
+function revealAt(origin?: ReaderOrigin, animate = true): ReaderReveal & { belowOrbit: boolean } {
+  return { focus: !!origin, animate, belowOrbit: !!origin && 'source' in origin };
+}
 
 function rememberCatalog(view: CatalogView, hash = window.location.hash) {
   const { pathname, search } = window.location;
@@ -37,8 +44,9 @@ export function ProjectsUniverse() {
   const [catalog, setCatalog] = useState<CatalogView | null>(null);
   const [selection, setSelection] = useState<GraphSelection>({ project: null, technology: null });
   const [narrow, setNarrow] = useState(false);
-  const [reveal, setReveal] = useState<ReaderReveal>({ focus: false, animate: false });
+  const [reveal, setReveal] = useState(() => revealAt(undefined, false));
   const selectedProject = selection.project === null ? null : projects[selection.project];
+  const orbitExpanded = reveal.belowOrbit && opened === selectedProject?.slug && !closing;
   const filtered = directory.filter(project => filter === 'all' || project.kind === filter);
   const columns = narrow ? 1 : 2;
   const rows = Array.from({ length: Math.ceil(filtered.length / columns) }, (_, index) => filtered.slice(index * columns, index * columns + columns));
@@ -64,7 +72,7 @@ export function ProjectsUniverse() {
       if (slug) {
         setFilter(readerFilter(view?.filter ?? 'all', slug));
         setSelection(view?.selection.project === index ? view.selection : { project: index, technology: null });
-        setReveal({ focus: !!view?.origin, animate: false });
+        setReveal(revealAt(view?.origin, false));
       } else if (view) {
         setFilter(view.filter);
         setSelection(view.selection);
@@ -94,7 +102,7 @@ export function ProjectsUniverse() {
   const finishClosing = (autoScroll: boolean) => {
     setOpened(pending); setClosing(false); setPending(null);
     if (pending) {
-      setReveal({ focus: true, animate: true });
+      setReveal(revealAt(catalog?.origin));
       setFilter(current => readerFilter(current, pending));
     } else if (catalog) {
       setFilter(catalog.filter);
@@ -117,7 +125,7 @@ export function ProjectsUniverse() {
     setPending(null);
     setFilter(readerFilter(filter, slug));
     setOpened(slug); setClosing(false);
-    setReveal({ focus: true, animate: true });
+    setReveal(revealAt(origin));
   }, [filter, opened, selection]);
   const openPlanet = useCallback((index: number) => {
     openProject(projects[index].slug, { source: 'planet', scrollY: window.scrollY });
@@ -132,8 +140,8 @@ export function ProjectsUniverse() {
   const onProjectLink = (event: MouseEvent<HTMLAnchorElement>, slug: string) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (opened === slug && !closing) return closeReader();
     const link = event.currentTarget;
+    if (link.getAttribute('aria-expanded') === 'true') return closeReader();
     openProject(slug, link.id
       ? { card: link.id, top: link.getBoundingClientRect().top }
       : { source: 'summary', scrollY: window.scrollY });
@@ -153,6 +161,8 @@ export function ProjectsUniverse() {
     }
     rememberCatalog(view, dismiss ? '' : window.location.hash);
   };
+  const expansion = opened && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!}
+    expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />;
   return <>
     <header className="universe-header">
       <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><Link prefetch={false} href="/#contact">{t('Connect')} <UniverseArrow /></Link></nav>
@@ -165,11 +175,15 @@ export function ProjectsUniverse() {
         <div className="orbit-selection" aria-live="polite">
           {selectedProject ? <><div><span>{t(selectedProject.kind === 'independent' ? 'Personal' : 'Work')}</span><strong>{t(selectedProject.graphTitle ?? selectedProject.title)}</strong></div>
             <div className="orbit-technologies" aria-label={t('Technologies')}>{selectedProject.tags.map((tag, index) => <button key={tag} aria-pressed={selection.technology === index} onClick={() => selectTechnology(index)}>{tag}</button>)}</div>
-            <a href={`#${selectedProject.slug}`} onClick={event => onProjectLink(event, selectedProject.slug)}>{t('Explore project')} ↓</a>
+            <a href={`#${selectedProject.slug}`} aria-expanded={orbitExpanded} aria-controls={orbitExpanded ? `reader-${opened}` : undefined}
+              onClick={event => onProjectLink(event, selectedProject.slug)}>
+              {orbitExpanded ? <>{t('Close project')} ↑</> : <>{t('Explore project')} ↓</>}
+            </a>
             {selection.technology !== null && <ul className="orbit-contributions" aria-label="Selected technology contributions">{graphLeaves(selection.project!, selection.technology).map(item => <li key={item}>{t(item)}</li>)}</ul>}
           </> : <><span aria-hidden="true">✧</span><p>{t('Each planet is a project. Its moons show the technologies I used.')}</p></>}
         </div>
       </section>
+      {reveal.belowOrbit && expansion}
 
       <section id="project-list" className="universe-catalog" aria-labelledby="catalog-title">
         <div className="catalog-heading"><div><p className="universe-kicker">{t('Made with curiosity')}</p><h2 id="catalog-title">{t('Explore the collection')}<sup>{projects.length}</sup></h2></div>
@@ -177,16 +191,18 @@ export function ProjectsUniverse() {
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
-            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
+            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={!reveal.belowOrbit && opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
-              <div className="project-card-copy"><div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
+              <div className="project-card-copy">
+                <ProjectPlanet project={project} />
+                <div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
                 <h3>{t(project.graphTitle ?? project.title)}</h3>
                 <p>{t(project.description)}</p>
                 <div className="project-card-bottom"><span>{project.tags.slice(0, 3).join(' / ')}</span></div>
               </div>
             </a>
           </article>)}
-          {opened && row.some(project => project.slug === opened) && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!} expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />}
+          {!reveal.belowOrbit && opened && row.some(project => project.slug === opened) && expansion}
         </Fragment>)}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>

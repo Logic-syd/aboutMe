@@ -7,6 +7,7 @@ import { SportsPipelineChapter, SportsScalingChapter, SportsMigrationChapter, Sp
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { caseIntroductions, caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
+import { ProjectReaderHeading } from './project-reader-heading';
 
 const SportsDemo = dynamic(() => import('./sports-assessment-demo').then(module => module.SportsAssessmentDemo));
 
@@ -31,7 +32,7 @@ export function SportsProjectReader({ project, onClose }: { project: Project; on
   };
   return <section className="project-reader sports-project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <CaseIntro>
-      <div className="reader-heading"><div><p>{t(project.organization)} <span> / {t(project.category)}</span></p><h2 id={`${prefix}-title`}>{t(project.title)}</h2></div><button className="reader-close" onClick={onClose} aria-label={t('Close project')}>×</button></div>
+      <ProjectReaderHeading project={project} onClose={onClose} />
       <div className="sports-reader-intro"><div><h3>{t(introduction.title)}</h3><p>{t(introduction.description)}</p><p className="sports-reader-role">{t(introduction.role)}</p></div><div><h3>{t('China’s high-school entrance PE exams.')}</h3><p>{t(introduction.contribution)}</p></div></div>
       <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
       <nav className="sports-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
