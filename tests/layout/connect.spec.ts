@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 test('both Connect sections offer the same photo and contact links in every language', async ({ page }) => {
   for (const path of ['/', '/projects']) {
     await page.goto(path);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByText('Yidan Shao', { exact: true })).toBeVisible({ visible: page.viewportSize()!.width > 650 });
+    await expect(footer.locator('a[href="#top"]')).toBeVisible();
     const contact = page.locator('#contact');
     await expect(contact.locator('a')).toHaveText(['yidanshao622@gmail.com', 'LinkedIn', 'GitHub']);
     expect(await contact.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([

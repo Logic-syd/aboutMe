@@ -403,6 +403,10 @@
   .project-reader .case-notes { display: block; }.project-reader .case-note-panel { padding: 16px 0; }
   .universe-footer { font-size: 11px; gap: 10px; }.universe-footer > span { display: none; }
 }
+@media (max-width: 650px) {
+  .universe-footer { justify-content: flex-end; }
+  .universe-footer > a[href="/"] { display: none; }
+}
 @media (max-width: 359px) {
   .universe-header, .universe-header nav { gap: 10px; }
 }
