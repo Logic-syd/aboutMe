@@ -38,6 +38,19 @@ test('compact menu supports hover, click, keyboard and outside dismissal without
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  if (page.viewportSize()!.width <= 520) {
+    expect(bounds.x).toBeGreaterThan(page.viewportSize()!.width * .6);
+    const links = await panel.getByRole('link').evaluateAll(items => items.map(item => {
+      const { x, width, height } = item.getBoundingClientRect();
+      return { center: x + width / 2, height, fits: item.scrollWidth <= item.clientWidth };
+    }));
+    expect(links).toHaveLength(6);
+    for (const link of links) {
+      expect(link.center).toBeCloseTo(bounds.x + bounds.width / 2, 0);
+      expect(link.height).toBeGreaterThanOrEqual(44);
+      expect(link.fits).toBe(true);
+    }
+  }
   await page.mouse.click(5, 120);
   await expect(panel).toBeHidden();
 

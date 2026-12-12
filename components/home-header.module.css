@@ -13,8 +13,10 @@
 .header .menuNavigation { display: block; font-family: var(--sans); }
 .menuNavigation :global(.nav-sections) { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0; border: 0; }
 .menuNavigation :global(.nav-sections a) { display: flex; align-items: center; min-height: 44px; padding: 9px 20px; border-radius: 28px; font: 500 15px/1.4 var(--sans); letter-spacing: 0; color: #294733; transition: background 160ms ease, transform 220ms ease; }
-.menuNavigation :global(.nav-sections a:nth-child(1)), .menuNavigation :global(.nav-sections a:nth-child(6)) { margin-left: 26px; }
-.menuNavigation :global(.nav-sections a:nth-child(2)), .menuNavigation :global(.nav-sections a:nth-child(5)) { margin-left: 10px; }
+@media (min-width: 801px) and (min-height: 541px) {
+  .menuNavigation :global(.nav-sections a:nth-child(1)), .menuNavigation :global(.nav-sections a:nth-child(6)) { margin-left: 26px; }
+  .menuNavigation :global(.nav-sections a:nth-child(2)), .menuNavigation :global(.nav-sections a:nth-child(5)) { margin-left: 10px; }
+}
 .menuNavigation :global(.nav-sections a:hover), .menuNavigation :global(.nav-sections a:focus-visible) { background: #e0e8da; }
 .menuNavigation :global(.nav-sections a[aria-current='location']) { background: #315a42; color: #fff; }
 .menuNavigation :global(.nav-sections a)::after { display: none; }
@@ -43,6 +45,12 @@
   .header[data-reading="down"][data-menu-open="false"]:not(:has(:focus-visible)) { transform: translateY(-100%); }
   .header .sideNavigation { display: none; }
   .tools { gap: 8px; }
+  /* The portrait leaves a narrow strip of garden below the menu button. */
+  .panel { width: clamp(110px, 29vw, 140px); padding: 6px; border-radius: 22px; transform: translateY(-6px) scale(.97); }
+  .menuNavigation :global(.nav-sections) { gap: 0; }
+  .menuNavigation :global(.nav-sections a) { justify-content: center; padding: 0 4px; font-size: 14px; }
+  .menuNavigation:lang(de) :global(.nav-full-label) { display: none; }
+  .menuNavigation:lang(de) :global(.nav-short-label) { display: inline; }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
   .header:not(:has(:focus-visible)) { transition: transform 180ms ease-out; }
@@ -57,5 +65,9 @@
   .header .tools :global(.language-switcher button) { min-width: 30px; padding-inline: 4px; font-size: 11px; }
 }
 @media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; } }
-@media (max-height: 540px) { .panel { width: 300px; border-radius: 24px; padding: 12px; }.menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }.menuNavigation :global(.nav-sections a:nth-child(n)) { margin: 0; padding-inline: 12px; } }
+@media (min-width: 801px) and (max-height: 540px), (max-height: 353px) {
+  .panel { width: min(300px, calc(100vw - 36px)); border-radius: 24px; padding: 12px; }
+  .menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }
+  .menuNavigation :global(.nav-sections a) { padding-inline: 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .trigger svg, .panel, .menuNavigation :global(.nav-sections a) { transition: none; } }
