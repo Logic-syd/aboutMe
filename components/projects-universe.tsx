@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectOrbit } from '@/components/project-orbit';
-import { ProjectExpansion, type ReaderReveal } from '@/components/project-expansion';
+import { ProjectExpansion, originScroll, type ReaderOrigin, type ReaderReveal } from '@/components/project-expansion';
 import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
 import { projects, type Project } from '@/lib/projects';
 import { displayImage } from '@/lib/image-assets';
@@ -17,9 +17,15 @@ const directory = [...firstProjects.map(slug => projects.find(project => project
 type Filter = 'all' | Project['kind'];
 const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
 
-function projectFromHash() {
-  const slug = window.location.hash.slice(1);
-  return projects.some(project => project.slug === slug) ? slug : null;
+type CatalogView = { filter: Filter; selection: GraphSelection; hash: string; origin?: ReaderOrigin };
+
+function rememberCatalog(view: CatalogView, hash = window.location.hash) {
+  const { pathname, search } = window.location;
+  window.history.replaceState({ ...window.history.state, catalogView: view }, '', pathname + search + hash);
+}
+
+function readerFilter(filter: Filter, slug: string) {
+  return projects.find(project => project.slug === slug)?.kind === filter ? filter : 'all';
 }
 
 export function ProjectsUniverse() {
@@ -28,6 +34,7 @@ export function ProjectsUniverse() {
   const [opened, setOpened] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<CatalogView | null>(null);
   const [selection, setSelection] = useState<GraphSelection>({ project: null, technology: null });
   const [narrow, setNarrow] = useState(false);
   const [reveal, setReveal] = useState<ReaderReveal>({ focus: false, animate: false });
@@ -36,24 +43,35 @@ export function ProjectsUniverse() {
   const columns = narrow ? 1 : 2;
   const rows = Array.from({ length: Math.ceil(filtered.length / columns) }, (_, index) => filtered.slice(index * columns, index * columns + columns));
 
-  const finishClosing = useCallback(() => {
-    setOpened(pending); setClosing(false); setPending(null);
-    if (pending) {
-      setReveal({ focus: true, animate: true });
-      setFilter(current => current === 'all' || projects.find(project => project.slug === pending)?.kind === current ? current : 'all');
-    }
-  }, [pending]);
+  // Back/Forward and a reloaded reader need the view belonging to *that*
+  // history entry. Shared links without an origin still open in All projects.
+  const relatedCatalog = useEffectEvent(() => opened ? catalog : null);
   useEffect(() => {
     const query = window.matchMedia('(max-width: 700px)');
     const resize = () => setNarrow(query.matches);
     resize(); query.addEventListener('change', resize);
     const restore = () => {
-      const chapterProject = projects.find(project => window.location.hash.startsWith(`#reader-${project.slug}-`));
-      const slug = projectFromHash() ?? chapterProject?.slug ?? null;
-      const cardTarget = projects.find(project => window.location.hash === `#open-${project.slug}`);
-      setOpened(slug); setClosing(false); setPending(null); setFilter(slug ? 'all' : cardTarget?.kind ?? 'commercial');
-      setSelection({ project: slug ? projects.findIndex(project => project.slug === slug) : null, technology: null });
-      if (slug) setReveal({ focus: false, animate: false });
+      const { hash, pathname } = window.location;
+      if (pathname !== '/projects') return;
+      const index = projects.findIndex(project => hash === `#${project.slug}` || hash.startsWith(`#reader-${project.slug}-`));
+      const slug = projects[index]?.slug ?? null;
+      const saved: CatalogView | undefined = window.history.state?.catalogView;
+      // A native link to a related case creates a new entry without state.
+      const view = saved ?? (slug ? relatedCatalog() : null);
+      if (!saved && view) rememberCatalog(view);
+      setOpened(slug); setClosing(false); setPending(null);
+      setCatalog(view);
+      if (slug) {
+        setFilter(readerFilter(view?.filter ?? 'all', slug));
+        setSelection(view?.selection.project === index ? view.selection : { project: index, technology: null });
+        setReveal({ focus: !!view?.origin, animate: false });
+      } else if (view) {
+        setFilter(view.filter);
+        setSelection(view.selection);
+      } else {
+        const card = projects.find(project => hash === `#open-${project.slug}`);
+        if (card) setFilter(card.kind);
+      }
     };
     restore();
     window.addEventListener('popstate', restore);
@@ -61,55 +79,96 @@ export function ProjectsUniverse() {
     return () => { query.removeEventListener('change', resize); window.removeEventListener('popstate', restore); window.removeEventListener('hashchange', restore); };
   }, []);
 
-  const openProject = (slug: string) => {
+  useLayoutEffect(() => {
+    const origin = catalog?.origin;
+    if (opened || !origin) return;
+    const opener = 'card' in origin
+      ? document.getElementById(origin.card)
+      : document.querySelector<HTMLElement>(origin.source === 'planet'
+        ? '.universe-orbit .orbit-title, .universe-orbit .space-case-link, .orbit-selection > a'
+        : '.orbit-selection > a');
+    opener?.focus({ preventScroll: true });
+    window.scrollTo({ top: originScroll(origin), behavior: 'instant' });
+  }, [catalog, opened]);
+
+  const finishClosing = (autoScroll: boolean) => {
+    setOpened(pending); setClosing(false); setPending(null);
+    if (pending) {
+      setReveal({ focus: true, animate: true });
+      setFilter(current => readerFilter(current, pending));
+    } else if (catalog) {
+      setFilter(catalog.filter);
+      setSelection(catalog.selection);
+      if (!autoScroll) setCatalog(null);
+    }
+  };
+
+  const openProject = useCallback((slug: string, origin: ReaderOrigin) => {
     const projectIndex = projects.findIndex(project => project.slug === slug);
-    setSelection({ project: projectIndex, technology: null });
-    if (window.location.hash !== `#${slug}`) window.history.pushState(window.history.state, '', `/projects#${slug}`);
+    const view = { filter, selection, origin, hash: opened ? '' : window.location.hash };
+    if (!opened) rememberCatalog(view);
+    setCatalog(view);
+    setSelection(selection.project === projectIndex ? selection : { project: projectIndex, technology: null });
+    if (window.location.hash !== `#${slug}`) window.history.pushState({ ...window.history.state, catalogView: view }, '', `#${slug}`);
     if (opened && opened !== slug) {
       setPending(slug); setClosing(true);
       return;
     }
     setPending(null);
-    if (filter !== 'all' && projects[projectIndex].kind !== filter) setFilter('all');
+    setFilter(readerFilter(filter, slug));
     setOpened(slug); setClosing(false);
     setReveal({ focus: true, animate: true });
-  };
+  }, [filter, opened, selection]);
+  const openPlanet = useCallback((index: number) => {
+    openProject(projects[index].slug, { source: 'planet', scrollY: window.scrollY });
+  }, [openProject]);
+  const selectProject = useCallback((index: number) => {
+    setSelection(current => ({ project: current.project === index ? null : index, technology: null }));
+  }, []);
+  const selectTechnology = useCallback((index: number) => {
+    setSelection(current => ({ ...current, technology: current.technology === index ? null : index }));
+  }, []);
+  const resetSelection = useCallback(() => setSelection({ project: null, technology: null }), []);
   const onProjectLink = (event: MouseEvent<HTMLAnchorElement>, slug: string) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (opened === slug && !closing) closeReader();
-    else openProject(slug);
+    if (opened === slug && !closing) return closeReader();
+    const link = event.currentTarget;
+    openProject(slug, link.id
+      ? { card: link.id, top: link.getBoundingClientRect().top }
+      : { source: 'summary', scrollY: window.scrollY });
   };
   const closeReader = () => {
-    const slug = opened;
-    document.getElementById(`open-${slug}`)?.focus({ preventScroll: true });
+    if (!catalog?.origin) document.getElementById(`open-${opened}`)?.focus({ preventScroll: true });
     setPending(null); setClosing(true);
-    window.history.replaceState(window.history.state, '', '/projects');
+    rememberCatalog(catalog ?? { filter, selection, hash: '' }, catalog?.hash ?? '');
   };
   const chooseFilter = (value: Filter) => {
+    const dismiss = opened && readerFilter(value, opened) !== value;
+    const view = opened && !dismiss && catalog ? { ...catalog, filter: value } : { filter: value, selection, hash: opened ? '' : window.location.hash };
     setFilter(value);
-    if (opened && value !== 'all' && projects.find(project => project.slug === opened)?.kind !== value) {
-      setOpened(null); setClosing(false); setPending(null); window.history.replaceState(window.history.state, '', '/projects');
+    setCatalog(view);
+    if (dismiss) {
+      setOpened(null); setClosing(false); setPending(null);
     }
+    rememberCatalog(view, dismiss ? '' : window.location.hash);
   };
   return <>
     <header className="universe-header">
-      <Link href="/" className="universe-wordmark" aria-label="Yidan Shao home">ys<span>.</span></Link>
-      <nav aria-label={t('Main navigation')}><Link href="/">← {t('Home')}</Link><Link href="/projects" aria-current="page">{t('Projects')}</Link><Link href="/#contact">{t('Connect')} <UniverseArrow /></Link></nav>
+      <Link prefetch={false} href="/" className="universe-wordmark" aria-label="Yidan Shao home">ys<span>.</span></Link>
+      <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><Link prefetch={false} href="/#contact">{t('Connect')} <UniverseArrow /></Link></nav>
       <LanguageSwitcher />
     </header>
     <main id="main">
       <section className="universe-hero" aria-labelledby="universe-title">
         <div className="universe-heading"><div><p className="universe-kicker">{t('A little universe of things I build')}</p><h1 id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></h1></div><p>{t('Useful tools, playful experiments, and the systems behind everyday work.')}<a href="#project-list">{t('Browse projects')} ↓</a></p></div>
-        <ProjectOrbit onOpenProject={index => openProject(projects[index].slug)} selection={selection} onProject={index => setSelection(current => ({ project: current.project === index ? null : index, technology: null }))}
-          onTechnology={index => setSelection(current => ({ ...current, technology: current.technology === index ? null : index }))}
-          onReset={() => setSelection({ project: null, technology: null })} />
+        <ProjectOrbit selection={selection} onOpenProject={openPlanet} onProject={selectProject} onTechnology={selectTechnology} onReset={resetSelection} />
         <div className="orbit-selection" aria-live="polite">
           {selectedProject ? <><div><span>{t(selectedProject.kind === 'independent' ? 'Personal' : 'Work')}</span><strong>{t(selectedProject.graphTitle ?? selectedProject.title)}</strong></div>
-            <div className="orbit-technologies" aria-label={t('Technologies')}>{selectedProject.tags.map((tag, index) => <button key={tag} aria-pressed={selection.technology === index} onClick={() => setSelection(current => ({ ...current, technology: current.technology === index ? null : index }))}>{tag}</button>)}</div>
+            <div className="orbit-technologies" aria-label={t('Technologies')}>{selectedProject.tags.map((tag, index) => <button key={tag} aria-pressed={selection.technology === index} onClick={() => selectTechnology(index)}>{tag}</button>)}</div>
             <a href={`#${selectedProject.slug}`} onClick={event => onProjectLink(event, selectedProject.slug)}>{t('Explore project')} ↓</a>
             {selection.technology !== null && <ul className="orbit-contributions" aria-label="Selected technology contributions">{graphLeaves(selection.project!, selection.technology).map(item => <li key={item}>{t(item)}</li>)}</ul>}
-          </> : <><span aria-hidden="true">✧</span><p>{t('Every dot is a project. Follow the connections, or find something below.')}</p></>}
+          </> : <><span aria-hidden="true">✧</span><p>{t('Each planet is a project. Its moons show the technologies I used.')}</p></>}
         </div>
       </section>
 
@@ -128,13 +187,13 @@ export function ProjectsUniverse() {
               </div>
             </a>
           </article>)}
-          {opened && row.some(project => project.slug === opened) && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!} expanded={!closing} collapseTo={pending ?? opened} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />}
+          {opened && row.some(project => project.slug === opened) && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!} expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />}
         </Fragment>)}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
       <section className="universe-connect"><h2>{t('Connect')}</h2><a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <UniverseArrow /></a></section>
     </main>
-    <footer className="universe-footer"><Link href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
+    <footer className="universe-footer"><Link prefetch={false} href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
   </>;
 }
 

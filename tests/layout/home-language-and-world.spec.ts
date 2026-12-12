@@ -21,6 +21,11 @@ async function expandPortraitRibbon(page: Page) {
 test('Experience links follow the story while desktop company tabs stay in place', async ({ page }) => {
   await page.goto('/#career-history');
   await page.evaluate(() => document.fonts.ready);
+  // The browser can follow the fragment before the mobile scroll listener
+  // mounts. Wait for its initial reading position before reversing direction.
+  if (page.viewportSize()!.width <= 800) {
+    await expect(page.locator('header.site-header')).toHaveAttribute('data-reading', /^(up|down)$/);
+  }
   const experience = page.locator('#career-history');
   const picker = experience.locator('.career-history-picker');
   const measure = () => page.evaluate(() => ({

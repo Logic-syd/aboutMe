@@ -193,3 +193,77 @@ test('project navigation and reading remain available in all three languages', a
     await page.locator('.reader-close').click();
   }
 });
+
+test('closing or navigating back restores the filtered card at its original viewport offset', async ({ page }) => {
+  await page.goto('/projects#project-list');
+  const personal = page.locator('.catalog-filters').getByRole('button', { name: /^Personal/ });
+  await personal.click();
+  const opener = page.locator('#open-discovery-map');
+  const reader = page.locator('#reader-discovery-map');
+  const top = await opener.evaluate(element => {
+    window.scrollBy({ top: element.getBoundingClientRect().top - 137, behavior: 'instant' });
+    return element.getBoundingClientRect().top;
+  });
+  const expectRestored = async () => {
+    await expect(reader).toHaveCount(0);
+    await expect(page).toHaveURL('/projects#project-list');
+    await expect(personal).toHaveAttribute('aria-pressed', 'true');
+    await expect(opener).toBeFocused();
+    expect(Math.abs((await opener.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
+  };
+
+  await opener.click();
+  await expect(reader).toBeFocused();
+  await page.goBack();
+  await expectRestored();
+  await page.goForward();
+  await expect(reader).toBeInViewport();
+  await page.reload();
+  await expect(reader).toBeInViewport();
+  await expect(personal).toHaveAttribute('aria-pressed', 'true');
+  await reader.locator('.reader-close').click();
+  await expectRestored();
+});
+
+test('returning from a related reader keeps the original card and the latest compatible filter', async ({ page }) => {
+  await page.goto('/projects');
+  const sports = page.locator('#open-sports-education');
+  const all = page.locator('.catalog-filters').getByRole('button', { name: /^All projects/ });
+  await all.click();
+  const top = await sports.evaluate(element => {
+    window.scrollBy({ top: element.getBoundingClientRect().top - 84, behavior: 'instant' });
+    return element.getBoundingClientRect().top;
+  });
+  await sports.click();
+  await expect(page.locator('#reader-sports-education')).toBeFocused();
+  const work = page.locator('.catalog-filters').getByRole('button', { name: /^Work/ });
+  await work.click();
+  await page.locator('#reader-sports-education').getByRole('link', { name: /Student training mini-program/ }).click();
+  await expect(page.locator('#reader-running-mini-program')).toBeInViewport();
+  await page.locator('#reader-running-mini-program .work-reader-ending button').click();
+  await expect(page.locator('.project-reader')).toHaveCount(0);
+  await expect(work).toHaveAttribute('aria-pressed', 'true');
+  await expect(sports).toBeFocused();
+  expect(Math.abs((await sports.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
+});
+
+test('exploring a planet outside the current filter restores the constellation and technology', async ({ page }) => {
+  await page.goto('/projects#wordweave');
+  await page.locator('.reader-close').click();
+  const work = page.locator('.catalog-filters').getByRole('button', { name: /^Work/ });
+  await work.click();
+  const tech = page.locator('.orbit-technologies button').first();
+  const explore = page.locator('.orbit-selection > a');
+  await tech.click();
+  await expect(tech).toHaveAttribute('aria-pressed', 'true');
+  await explore.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const top = await page.evaluate(() => window.scrollY);
+  await explore.click();
+  await expect(page.locator('#reader-wordweave')).toBeFocused();
+  await page.locator('.reader-close').click();
+  await expect(work).toHaveAttribute('aria-pressed', 'true');
+  await expect(explore).toBeFocused();
+  await expect(tech).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.orbit-contributions')).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(top);
+});

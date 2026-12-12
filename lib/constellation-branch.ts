@@ -6,6 +6,7 @@ export type BranchPoint = Point & { angle: number; label: Point };
 /** Radial slots around the clicked planet, using the space available at its edges. */
 export function radialBranch(parent: Point, count: number, width: number, height: number, compact: boolean,
   options: { parentLabel: LabelBounds; showLabels: boolean; obstacles?: CollisionNode[] }): BranchPoint[] {
+  if (!count) return [];
   const radius = compact ? 10 : 12;
   const labelWidth = compact ? 98 : 132, labelHeight = 58;
   const bounds = { left: 12, right: width - 12, top: 34, bottom: height - (compact ? 96 : 72) };
@@ -32,34 +33,47 @@ export function radialBranch(parent: Point, count: number, width: number, height
       candidates.push({ x: node.x, y: node.y, label, angle, node, distance });
     }
   }
-  let chosen: typeof candidates = [], bestLayoutCost = Infinity;
+  const angles = Array.from({ length: count }, (_, index) => -Math.PI / 2 + index / count * Math.PI * 2);
+  if (!candidates.length) return angles.map(angle => ({
+    x: parent.x + Math.cos(angle) * 80, y: parent.y + Math.sin(angle) * 70, angle, label: { x: 0, y: -40 },
+  }));
+  let chosen: number[] = [], bestLayoutCost = Infinity;
   const gap = compact ? 16 : 18;
-  const preference = (candidate: typeof candidates[number], index: number) => {
-    const preferred = -Math.PI / 2 + index / count * Math.PI * 2;
-    return Math.abs(Math.atan2(Math.sin(candidate.angle - preferred), Math.cos(candidate.angle - preferred))) * 20
-      + Math.abs(candidate.distance - 1) * 28;
-  };
+  // Orders reuse the same slot preferences and pairwise contacts. Only
+  // candidates actually placed in a trial need a row of contact depths.
+  const preferences = angles.map(preferred => candidates.map(({ angle, distance }) =>
+    Math.abs(Math.atan2(Math.sin(angle - preferred), Math.cos(angle - preferred))) * 20
+      + Math.abs(distance - 1) * 28));
+  const depths: Float64Array[] = [];
+  function depth(placed: number, next: number) {
+    const row = depths[placed] ??= new Float64Array(candidates.length).fill(-1);
+    if (row[next] < 0) row[next] = nodeContact(candidates[next].node, candidates[placed].node, gap)?.depth ?? 0;
+    return row[next];
+  }
   // Edge planets have fewer usable angles. Try each placement order so a
   // convenient first label cannot leave the remaining labels squeezed together.
   for (let first = 0; first < count; first++) {
     for (const direction of [1, -1]) {
-      const layout: typeof candidates = [];
+      const layout: number[] = [];
       for (let step = 0; step < count; step++) {
         const index = (first + step * direction + count) % count;
-        const preferred = -Math.PI / 2 + index / count * Math.PI * 2;
-        let best: typeof candidates[number] | undefined, bestCost = Infinity;
-        for (const candidate of candidates) {
-          const overlap = layout.reduce((sum, other) => sum + (nodeContact(candidate.node, other.node, gap)?.depth ?? 0), 0);
-          const cost = overlap * 1000 + preference(candidate, index);
+        const scores = preferences[index];
+        let best = 0, bestCost = Infinity;
+        for (let candidate = 0; candidate < candidates.length; candidate++) {
+          if (scores[candidate] >= bestCost) continue;
+          const overlap = layout.reduce((sum, other) => sum + depth(other, candidate), 0);
+          const cost = overlap * 1000 + scores[candidate];
           if (cost < bestCost) { best = candidate; bestCost = cost; }
         }
-        layout[index] = best ?? { x: parent.x + Math.cos(preferred) * 80, y: parent.y + Math.sin(preferred) * 70,
-          angle: preferred, label: { x: 0, y: -40 }, distance: 1, node: parentNode };
+        layout[index] = best;
       }
-      const cost = layout.reduce((sum, node, index) => sum + preference(node, index)
-        + layout.slice(index + 1).reduce((overlap, other) => overlap + (nodeContact(node.node, other.node, gap)?.depth ?? 0) * 1000, 0), 0);
+      const cost = layout.reduce((sum, node, index) => sum + preferences[index][node]
+        + layout.slice(index + 1).reduce((overlap, other) => overlap + depth(other, node) * 1000, 0), 0);
       if (cost < bestLayoutCost) { chosen = layout; bestLayoutCost = cost; }
     }
   }
-  return chosen.map(({ x, y, angle, label }) => ({ x, y, angle, label }));
+  return chosen.map(index => {
+    const { x, y, angle, label } = candidates[index];
+    return { x, y, angle, label };
+  });
 }

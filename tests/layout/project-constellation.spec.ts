@@ -109,3 +109,58 @@ test('moving and rotating the constellation keeps the selected project readable'
   await stage.getByRole('button', { name: 'Reset view', exact: true }).click();
   await expectReadableLabels(page, stage, 'Reset overview');
 });
+
+test('linked chapters skip graphics until the constellation is actually visited', async ({ page }) => {
+  await page.goto('/projects#reader-isolarcloud-data-access');
+  await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
+  await expect(page.locator('.three-stage canvas')).toHaveCount(0);
+  await page.locator('.three-stage').scrollIntoViewIfNeeded();
+  await expect(page.locator('.three-stage canvas')).toBeVisible();
+});
+
+test.describe('touch chart', () => {
+  test.use({ hasTouch: true, isMobile: true, reducedMotion: 'no-preference' });
+
+  test('planets and their cases work before WebGL, then 3D takes over and sleeps when idle', async ({ page }) => {
+    await page.addInitScript(() => {
+      const meter = { calls: 0 };
+      Object.assign(window, { meter });
+      const draw = WebGL2RenderingContext.prototype.drawElements;
+      WebGL2RenderingContext.prototype.drawElements = function (...args) { meter.calls++; return draw.apply(this, args); };
+    });
+    const html = await (await page.goto('/projects'))!.text();
+    const stage = page.locator('.universe-orbit');
+    const draws = () => page.evaluate(() => (window as Window & { meter?: { calls: number } }).meter!.calls);
+    const planet = stage.locator('[data-planet=wordweave]');
+    expect(html).toContain('data-planet="wordweave"');
+    await expect(stage.locator('[data-planet]')).toHaveCount(projects.length);
+    await planet.tap();
+    await stage.locator('.orbit-moon').first().tap();
+    const technology = page.locator('.orbit-technologies button').first();
+    await expect(technology).toHaveAttribute('aria-pressed', 'true');
+    const origin = await page.evaluate(() => scrollY);
+    await stage.locator('.orbit-title').tap();
+    await expect(page.locator('#reader-wordweave')).toBeFocused();
+    await page.locator('.reader-close').tap();
+    await expect(stage.locator('.orbit-title')).toBeFocused();
+    await expect(planet).toHaveAttribute('aria-pressed', 'true');
+    await expect(technology).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => scrollY)).toBe(origin);
+    await expect(stage.locator('canvas')).toHaveCount(0);
+    expect(await draws()).toBe(0);
+
+    await stage.getByRole('button', { name: '3D project constellation' }).tap();
+    await expect(stage).toHaveAttribute('data-renderer', 'three');
+    await expect(stage.locator('[data-node-id="wordweave-tech-0"]')).toBeVisible();
+    await expect.poll(draws).toBeGreaterThan(0);
+    await page.waitForTimeout(2100);
+    await expect.poll(async () => {
+      const start = await draws();
+      await page.waitForTimeout(400);
+      return await draws() - start;
+    }).toBe(0);
+    const before = await draws();
+    await stage.getByRole('button', { name: 'Zoom in' }).tap();
+    await expect.poll(draws).toBeGreaterThan(before);
+  });
+});

@@ -1,35 +1,54 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { Project } from '@/lib/projects';
 
 const ProjectReader = dynamic(() => import('./project-reader').then(module => module.ProjectReader));
 
 export type ReaderReveal = { focus: boolean; animate: boolean };
 
+// A card can move when the constellation summary changes height, or the grid
+// reflows. Save its viewport offset, not its absolute position in the document.
+export type ReaderOrigin = { card: string; top: number } | { scrollY: number; source: 'planet' | 'summary' };
+
+export function originScroll(origin: ReaderOrigin, collapsing?: HTMLElement) {
+  if ('scrollY' in origin) return origin.scrollY;
+  const card = document.getElementById(origin.card);
+  if (!card) return window.scrollY;
+  // When switching to a later card, that card moves up with the folding case.
+  const removed = collapsing && (collapsing.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ? collapsing.getBoundingClientRect().height : 0;
+  return window.scrollY + card.getBoundingClientRect().top - removed - origin.top;
+}
+
 export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClose, onCollapsed }: {
-  project: Project; expanded: boolean; collapseTo: string; reveal: ReaderReveal; onClose: () => void; onCollapsed: () => void;
+  project: Project; expanded: boolean; collapseTo?: ReaderOrigin; reveal: ReaderReveal; onClose: () => void; onCollapsed: (autoScroll: boolean) => void;
 }) {
   const shell = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const readerReady = useCallback(() => setReady(true), []);
+  const finishClosing = useEffectEvent(onCollapsed);
 
   useLayoutEffect(() => {
     const element = shell.current;
     const inner = content.current;
-    if (!ready || !element || !inner) return;
+    if (!ready) {
+      if (!expanded) finishClosing(true);
+      return;
+    }
+    if (!element || !inner) return;
     const reader = document.getElementById(`reader-${project.slug}`);
     if (!reader) return;
-    const card = document.getElementById(`open-${collapseTo}`) ?? document.getElementById(`open-${project.slug}`);
     const chapter = window.location.hash.startsWith(`#reader-${project.slug}-`) ? document.getElementById(window.location.hash.slice(1)) : null;
     const target = chapter ?? reader;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const startHeight = element.getBoundingClientRect().height;
     const startScroll = window.scrollY;
-    const destination = expanded ? target : card;
-    const destinationTop = destination ? Math.max(0, destination.getBoundingClientRect().top + startScroll - 50) : startScroll;
+    const destinationTop = expanded
+      ? Math.max(0, target.getBoundingClientRect().top + startScroll - 50)
+      : originScroll(collapseTo ?? { card: `open-${project.slug}`, top: 50 }, element);
     let frame = 0;
     let autoScroll = true;
     const stopScroll = () => { autoScroll = false; };
@@ -39,7 +58,7 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
       inner.style.transform = '';
       element.dataset.state = expanded ? 'open' : 'closed';
       if (expanded && reveal.focus && autoScroll) target.focus({ preventScroll: true });
-      if (!expanded) onCollapsed();
+      if (!expanded) finishClosing(autoScroll);
     };
     const skipMotion = () => {
       cancelAnimationFrame(frame);
@@ -82,7 +101,7 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
       window.removeEventListener('keydown', stopScroll);
       motion.removeEventListener('change', skipMotion);
     };
-  }, [collapseTo, expanded, onCollapsed, project.slug, ready, reveal]);
+  }, [collapseTo, expanded, project.slug, ready, reveal]);
 
   return <div ref={shell} className="project-expansion" data-state="loading" aria-busy={!ready} inert={!expanded}>
     <div ref={content} className="project-expansion-content"><ProjectReader project={project} onClose={onClose} onReady={readerReady} /></div>

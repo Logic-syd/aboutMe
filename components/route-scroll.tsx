@@ -55,10 +55,13 @@ export function RouteScroll() {
     return () => { window.removeEventListener('popstate', onHistory); document.removeEventListener('click', onLink, true); };
   }, []);
   useLayoutEffect(() => {
+    const alreadyOnProjects = pathname === '/projects' && previousPath.current === pathname;
     previousPath.current = pathname;
     if (pathname !== '/') {
       window.dispatchEvent(new Event('portfolio:leave-home'));
-      if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      // The catalog can already be in use while the page hydrates. Only reset
+      // its scroll on a new route, never during an in-progress first tap.
+      if (!alreadyOnProjects && !window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       return;
     }
     const restored = returningHomeView();
