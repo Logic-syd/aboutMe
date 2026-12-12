@@ -20,7 +20,10 @@ export function Header({ detail = false, sidebar = false }: { detail?: boolean; 
   </>;
 }
 export function Footer({ pixel = false }: { pixel?: boolean } = {}) {
-  return <footer className="shell footer"><Link className="wordmark" href="/">ys<span>.</span></Link>{pixel ? <p>Yidan Shao</p> : <a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com</a>}<a href="#top"><Text>Back to top ↑</Text></a></footer>;
+  return <footer className="shell footer">
+    {pixel ? <p>Yidan Shao</p> : <a href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com</a>}
+    <a href="#top"><Text>Back to top ↑</Text></a>
+  </footer>;
 }
 export function Contact() {
   return <section id="contact" className="contact-section" aria-labelledby="contact-title">

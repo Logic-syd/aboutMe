@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('homepage footer only links back to the top', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).not.toContainText('ys.');
+  const backToTop = footer.getByRole('link');
+  await expect(backToTop).toHaveAttribute('href', '#top');
+  await backToTop.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('compact menu supports hover, click, keyboard and outside dismissal without shifting the hero', async ({ page }) => {
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Navigation menu', exact: true });

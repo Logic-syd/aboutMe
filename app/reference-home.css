@@ -283,6 +283,7 @@
 .reference-home .work-history { padding-top: 52px; margin-top: 28px; border-top: 1px solid var(--line); }
 .reference-home .life-chapter { border-top: 1px solid var(--line); }
 .reference-home .footer { border-color: var(--line); }
+.reference-home .footer a[href="#top"] { margin-inline-start: auto; }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
   .reference-home { --velvet-pile: none; }
 }
