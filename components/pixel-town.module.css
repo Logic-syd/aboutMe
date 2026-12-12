@@ -19,9 +19,9 @@
 /* The map owns the frame's aspect ratio so the landscape and building targets scale together. */
 .embedded .gameWindow { position: relative; display: block; height: auto; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; background: #dce8ce; }
 .embedded .map { width: 100%; }
-.embedded .windowBar { position: absolute; top: 6px; right: 6px; z-index: 5; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.embedded .windowBar { position: absolute; top: 1px; right: 1px; z-index: 5; min-height: 44px; padding: 0; border: 0; background: transparent; }
 .embedded .windowBar > span { display: none; }
-.embedded .windowBar button { min-height: 44px; background: #f6f9edcf; }
+.embedded .windowBar button { width: 44px; min-height: 44px; justify-content: center; cursor: pointer; border: 0; background: radial-gradient(circle, #fff8df 49%, #6f643f80 51%, transparent 54%); }
 .embedded .mapBadge { display: none; }
 .embedded .locationNav { display: none; }
 .connectionsLink { min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--primary); text-align: left; text-decoration: underline; font: inherit; cursor: pointer; }
@@ -94,48 +94,108 @@
 .windowBar button { display: inline-flex; align-items: center; gap: 5px; min-height: 31px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--glass-border); background: #e2eee652; color: var(--ink); font: 12px/1.4 var(--sans); white-space: nowrap; }
 .windowBar button svg { width: 13px; height: 13px; fill: currentColor; }
 .windowBar button:hover { background: var(--surface-soft); }
-.map { position: relative; isolation: isolate; aspect-ratio: 1000 / 620; overflow: hidden; background: #dbe6cf; }
-.landscape { width: 100%; height: 100%; position: absolute; inset: 0; image-rendering: pixelated; }
-.clouds { animation: cloudDrift 18s steps(12, end) infinite alternate; }
-.building { position: absolute; width: 16%; padding: 0; border: 0; background: transparent; transform: translate(-50%, -20%); cursor: pointer; z-index: 2; color: var(--ink); }
-.building svg { display: block; width: 100%; height: auto; image-rendering: pixelated; transition: transform .2s steps(3); }
-.building:hover svg, .building:focus-visible svg { transform: translateY(-4px); }
-.buildingLabel { display: inline-block; white-space: nowrap; font: 500 clamp(7px, .8vw, 11px)/1.35 var(--sans); padding: 4px 7px; border: 1px solid var(--glass-border); border-radius: 5px; background: #f7fae8e6; box-shadow: 0 2px 4px #3b614819; }
-.selected .buildingLabel { background: #dae8c3f2; border-color: #3d5e4333; color: var(--primary); }
-.building:focus-visible { outline: 2px solid var(--primary); outline-offset: 5px; border-radius: 8px; }
-.commercialBuilding { width: 30%; line-height: 0; }
-.commercialBuilding .buildingLabel { display: block; width: max-content; max-width: 100%; margin: 0 auto; font-weight: 600; color: #354f30; background: #e4edc5ee; }
-.avatar { position: absolute; width: 3.5%; transform: translate(-50%, -50%); transition: left 1s steps(14, end), top 1s steps(14, end); z-index: 4; pointer-events: none; }
-.avatar svg { display: block; width: 100%; height: auto; }
-.walking svg { animation: walkingStep .18s steps(2, end) infinite; }
-.walking .avatarBubble { visibility: hidden; }
+/* The valley and the six clickable facades share a 500 × 310 pixel grid. */
+.map {
+  position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 500 / 310;
+  background: #b6ca7b url('/images/town/valley.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  container-type: inline-size;
+}
+.train {
+  position: absolute; width: 26.4%; aspect-ratio: 132 / 22; bottom: 3.2%; left: 7%;
+  background: url('/images/town/train.png') center / contain no-repeat;
+  animation: localTrain 24s linear infinite;
+  pointer-events: none;
+}
+@keyframes localTrain {
+  0%, 19% { transform: none; }
+  49% { transform: translateX(360%); }
+  49.01% { transform: translateX(-130%); }
+  62%, 100% { transform: none; }
+}
+.gameWindow [data-place='studio']  { --sprite: 0% 0%; }
+.gameWindow [data-place='cafe']    { --sprite: 50% 0%; }
+.gameWindow [data-place='cabin']   { --sprite: 100% 0%; }
+.gameWindow [data-place='station'] { --sprite: 0% 100%; }
+.gameWindow [data-place='bottles'] { --sprite: 50% 100%; }
+.gameWindow [data-place='post']    { --sprite: 100% 100%; }
+.facade, .miniature {
+  display: block; aspect-ratio: 120 / 96;
+  background: url('/images/town/houses.png') var(--sprite) / 300% 200% no-repeat;
+  image-rendering: pixelated;
+}
+.building {
+  position: absolute; width: 24%; aspect-ratio: 120 / 72;
+  transform: translate(-50%, -100%); z-index: 2;
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.building[data-place='studio'] { aspect-ratio: 120 / 94; }
+.facade { position: absolute; width: 100%; bottom: -1cqw; pointer-events: none; transition: translate .18s steps(3); }
+.buildingLabel {
+  position: absolute; top: calc(100% + 1.15cqw); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; color: #233c2f; font: 600 clamp(11px,1.5cqw,13px)/1.3 var(--sans);
+  padding: 3px 8px; border: 1px solid #876944; border-radius: 3px;
+  background: #fff3d4; box-shadow: inset 0 -2px #e6d4ab, 0 2px #68523865;
+}
+.building:is(:hover, :focus-visible, [aria-pressed='true']) .buildingLabel, .map:not(:has([aria-pressed='true'])) .building[data-place='studio'] .buildingLabel {
+  background: #214638; box-shadow: 0 2px #56423575; border-color: #ffdfa3; color: #fff9e2;
+}
+.building:is(:hover, :focus-visible) .facade { translate: 0 -3px; }
+.building:focus-visible { outline: 2px solid #173b2a; outline-offset: 3px; box-shadow: 0 0 0 4px #fff3d4; }
+.avatar {
+  position: absolute; top: var(--to-y); width: 4.4%; aspect-ratio: 22 / 28;
+  transform: translate(-50%, -100%); pointer-events: none; z-index: 3;
+}
+.avatar::after {
+  content: ''; position: absolute; inset: 0;
+  background: url('/images/town/owner.png') center / contain no-repeat;
+}
+.avatarBubble {
+  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  margin-bottom: 4px; padding: 3px 6px; border: 1px solid #674938; border-radius: 4px;
+  color: #2b3c2b; background: #fffbed; font: 600 11px/1.3 var(--sans); white-space: nowrap;
+}
+.avatarBubble::after { content: ''; position: absolute; top: 100%; left: 42%; border: 4px solid transparent; border-top-color: #fffbed; }
+.walking { animation: alongRow 1s steps(30) both; }
+.walking[data-crossing='true'] { animation: acrossSquare 1s linear both; }
+.walking::after { animation: walkingStep .16s steps(2) infinite; }
 @keyframes walkingStep { to { transform: translateY(-2px); } }
-.avatarBubble { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 5px; padding: 3px 6px; border: 1px solid var(--glass-border); border-radius: 4px; background: #f9faedf2; color: #344b3e; font: 10px/1.3 var(--sans); animation: hello 4s steps(1) infinite; }
+@keyframes alongRow { from { left: var(--from-x); top: var(--from-y); } }
+@keyframes acrossSquare {
+  from { left: var(--from-x); top: var(--from-y); }
+  31% { left: var(--lane); top: var(--from-y); }
+  68% { left: var(--lane); top: var(--to-y); }
+}
+.paused .train { animation-play-state: paused; }
 .mapBadge { position: absolute; left: 12px; bottom: 10px; padding: 4px 8px; border: 1px solid var(--glass-border); border-radius: 6px; background: #f1f7e6c9; color: #425c45; font-size: 9px; line-height: 1.4; pointer-events: none; }
 .locationNav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px; border-top: 1px solid var(--glass-border); background: #dbe9dd24; }
 .locationNav :is(button, a) { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 39px; padding: 6px 3px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--ink); font: 13px/1.4 var(--sans); }
 .locationNav button[data-active=true] { background: linear-gradient(180deg, #d9e5c6ba, #c5d7af9e); border-color: var(--glass-border); box-shadow: 0 1px 5px #2f573508; font-weight: 600; }
 .locationNav button[data-active=true]::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #7e944b; }
 .locationNav :is(button, a):hover { background-color: #e5edd69e; }
-.paused .clouds, .paused .avatarBubble { animation: none; }
-.paused .avatar { transition: none; }
-@keyframes cloudDrift { to { transform: translateX(22px); } }
-@keyframes hello { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0; } }
-
 /* Personal-project introductions anchored to their buildings. */
-.preview { position: fixed; z-index: 90; visibility: hidden; width: min(330px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; padding: 5px 16px 15px; border: 1px solid var(--glass-border); border-radius: 22px; background: var(--glass-surface); color: var(--ink); box-shadow: var(--glass-shadow), 0 18px 55px #2549331c; -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); font-family: var(--sans); outline: none; isolation: isolate; }
+.preview {
+  position: fixed; z-index: 90; visibility: hidden;
+  width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  overflow: auto; overscroll-behavior: contain; padding: 6px 18px 17px;
+  border: 1px solid #735b41; border-radius: 6px;
+  background: #fff9eb; color: #203b32;
+  box-shadow: inset 0 0 0 3px #fff9eb, inset 0 0 0 4px #d5c6a9, 0 9px 24px #29221052;
+  font-family: var(--sans); outline: none; isolation: isolate;
+}
 .previewBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 4px; }
 .previewBar > p { font-size: 11px; line-height: 1.4; color: var(--muted); }
 .previewClose { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0; margin-right: -6px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 23px; line-height: 1; }
 .previewClose:hover { background: var(--surface-soft); color: var(--primary); }
-.preview h2 { margin: 0 0 9px; font-size: 20px; font-weight: 500; letter-spacing: -.5px; line-height: 1.25; }
+.preview h2 { margin: 0 0 9px; font: 500 24px/1.12 var(--display-serif), Georgia, serif; letter-spacing: -.025em; }
 .previewDescription { margin: 10px 0 14px; font-size: 14px; line-height: 1.65; color: var(--muted); }
 .previewStatus { margin-bottom: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .previewLinks { display: flex; flex-direction: column; gap: 4px; }
 .previewLinks a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 7px 0; color: var(--primary); font-size: 13px; line-height: 1.4; }
 .previewLinks a svg { width: 18px; height: 18px; flex-shrink: 0; }
 .previewLinks a:hover { color: var(--primary-hover); }
-.previewLinks .previewPrimary { margin-top: 8px; padding: 10px 15px; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(180deg, #486c56fa, #355641fa); color: #fff; box-shadow: inset 0 1px 0 #ffffff12; }
+.previewLinks .previewPrimary { margin-top: 8px; padding: 10px 15px; border: 1px solid transparent; border-radius: 4px; background: #284f3b; color: #fff; box-shadow: inset 0 1px 0 #ffffff12; }
 .previewLinks .previewPrimary:hover { background: var(--primary-hover); color: #fff; }
 .commercialPreview { width: min(380px, calc(100vw - 24px)); padding: 6px 20px 19px; }
 .commercialPreview h2 { font-size: 23px; margin-bottom: 10px; }
@@ -147,7 +207,7 @@
 /* The native modal keeps the background inert while the mobile sheet is open. */
 .previewSheet { position: fixed; inset: auto; width: min(520px, 100vw); max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; background: transparent; color: var(--ink); }
 .previewSheet::backdrop { background: #19392c61; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); touch-action: none; }
-.previewSheet .preview { position: relative; width: 100%; max-width: none; padding: 8px 22px max(22px, env(safe-area-inset-bottom)); border-bottom: 0; border-radius: 26px 26px 0 0; background: linear-gradient(145deg, #edf5e9ed, #dae8dbe8); box-shadow: 0 -12px 50px #19392c26; }
+.previewSheet .preview { position: relative; width: 100%; max-width: none; padding: 8px 22px max(22px, env(safe-area-inset-bottom)); border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 50px #19392c26; }
 .previewSheet .previewBar { min-height: 48px; }
 .previewSheet .previewClose { width: 44px; height: 44px; }
 .previewSheet .previewLinks a { min-height: 48px; font-size: 15px; }
@@ -200,12 +260,6 @@
   .windowBar { min-height: 44px; padding: 6px 10px; gap: 8px; }
   .windowBar > span { font-size: 12px; gap: 7px; }
   .windowBar button { min-height: 30px; padding: 4px 8px; font-size: 11px; }
-  .building { width: 19%; }
-  .commercialBuilding { width: 30%; }
-  .buildingLabel { font-size: 7px; padding: 3px 4px; border-radius: 4px; }
-  .commercialBuilding .buildingLabel { padding: 3px 4px; }
-  .avatar { width: 4%; }
-  .avatarBubble { font-size: 7px; padding: 1px 3px; margin-bottom: 2px; }
   .mapBadge { display: none; }
   .locationNav { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; gap: 2px 4px; }
   .locationNav :is(button, a) { min-height: 40px; font-size: 12px; }
@@ -226,17 +280,34 @@
   .role { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clouds, .avatarBubble, .walking svg { animation: none; }
-  .avatar, .building svg, .actions > a { transition: none; }
+  .train, .walking, .walking[data-crossing], .walking::after { animation: none; }
+  .facade, .actions > a { transition: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .gameWindow, .preview, .previewSheet .preview { background: #f1f6ed; }
+  .gameWindow { background: #f1f6ed; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .gameWindow, .preview, .previewSheet .preview { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f1f6ed; }
+  .gameWindow { -webkit-backdrop-filter: none; backdrop-filter: none; background: #f1f6ed; }
   .previewSheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .windowBar, .locationNav { background: #eef4e9; }
 }
 @media (max-width: 800px) {
- .embedded .locationNav { display: grid; width: 100%; background: #e7eedd; flex-shrink: 0; }
+  .map .buildingLabel { display: none; }
+  .map .building { min-height: 44px; }
+  .map .avatar { width: 5.3%; }
+  .map .avatarBubble { display: none; }
+  .embedded .locationNav {
+    display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 1px; border: 0; padding: 1px 0 0; background: #d3c8ad;
+  }
+  .embedded .locationNav button {
+    display: flex; padding: 5px 2px; min-height: 47px; gap: 4px;
+    background: #fff9e9; border-radius: 0; border: 0; color: #233d30;
+    font: 500 clamp(11px,3vw,14px)/1.35 var(--sans);
+  }
+  .embedded .miniature { width: min(28%, 42px); flex-shrink: 0; }
+  .embedded .locationNav button:is(:hover,[aria-pressed='true']) { background: #dee6cb; }
+  .embedded .locationNav button:focus-visible { outline: 2px solid #274830; outline-offset: -3px; }
+  .embedded .locationNav button::before { display: none; }
+  .embedded .locationNav button:lang(zh) { font-size: 13px; }
 }

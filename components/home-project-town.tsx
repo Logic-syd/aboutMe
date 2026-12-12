@@ -5,7 +5,6 @@ import { UniverseArrow } from '@/components/universe-arrow';
 
 export function HomeProjectTown({ children }: { children: React.ReactNode }) {
   return <div className="project-explorer three-explorer project-world" data-world-view="town">
-    <div className="world-toolbar"><p><Text>Explore my town</Text></p></div>
     <div id="work-projects" className="project-explorer-workspace">
       <div className="world-viewport"><div className="world-town"><span id="town" className="world-anchor" /><PixelTown townOnly embedded /></div></div>
       <aside className="town-guide" aria-labelledby="town-guide-title">

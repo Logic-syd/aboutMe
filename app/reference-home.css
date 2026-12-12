@@ -209,7 +209,15 @@
 .reference-home .world-list-toggle { display: flex; align-items: center; gap: 10px; text-decoration: underline; text-underline-offset: 4px; }
 .reference-home .world-list-toggle span { text-decoration: none; font-size: 12px; }
 .reference-home .project-world .project-explorer-workspace { --scene-height: clamp(390px, calc(100svh - 330px), 550px); grid-template-columns: minmax(0, 2.5fr) minmax(270px, 1fr); gap: 28px; }
-.reference-home .world-viewport { height: var(--scene-height); min-width: 0; position: relative; border-radius: 4px; overflow: hidden; background: #dce8cf; box-shadow: 0 0 0 7px #fffcf2, 0 0 0 8px #aa9b8299, 0 7px 17px 5px #55452b2e; }
+.reference-home .world-viewport {
+  --mat: 7px;
+  height: var(--scene-height); min-width: 0; position: relative; overflow: hidden;
+  border-radius: 2px; background: #dce8cf;
+  box-shadow: 0 0 0 1px #776146, 0 0 0 var(--mat) #fff9e9,
+    0 0 0 calc(var(--mat) + 1px) #6b523b, 0 0 0 calc(var(--mat) + 3px) #bd9e72,
+    0 0 0 calc(var(--mat) + 5px) #584432, 0 10px 20px 10px #49311c33;
+}
+.reference-home .project-world[data-world-view='town'] { padding-block: 10px 8px; }
 .reference-home .world-town { height: 100%; }
 .reference-home .world-anchor { position: absolute; top: 0; }
 .reference-home .project-world .three-stage { height: 100%; top: 0; position: relative; border-radius: 0; margin: 0; }
@@ -230,10 +238,18 @@
 .reference-home .town-projects-link p { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: #e2ebdf; }
 .reference-home .town-projects-link:hover { transform: translateY(-3px); box-shadow: 0 15px 30px #254b3b2a; }
 .reference-home .town-projects-link:focus-visible { outline: 3px solid #a6844d; outline-offset: 5px; }
+@media (min-width: 801px) and (max-width: 1200px) {
+ .reference-home .town-guide { gap: 18px; padding-block: 0; }
+ .reference-home .town-guide h3 { margin-bottom: 8px; }
+ .reference-home .town-projects-link { padding: 16px 18px; }
+ .reference-home .town-projects-link > span { gap: 8px; font-size: 27px; }
+ .reference-home .town-projects-link .universe-arrow { width: 28px; height: 28px; }
+ .reference-home .town-projects-link p { margin-top: 9px; }
+}
 @media (min-width: 801px) {
  /* Preserve the 2.5:1 column balance while fitting the complete 1000×620 town. */
  .reference-home .project-world[data-world-view='town'] .project-explorer-workspace {
-   --town-gap: 28px;
+   --town-gap: 42px;
    --town-guide-min: 270px;
    grid-template-columns: minmax(0, min(calc((100% - var(--town-gap)) * .7142857), calc(100% - var(--town-gap) - var(--town-guide-min)), calc(var(--scene-height) / .62))) minmax(var(--town-guide-min), 1fr);
    gap: var(--town-gap);
@@ -492,7 +508,6 @@
  .reference-home .work-subheading { margin-bottom: 14px; }
  .reference-home .work-skills { padding-top: 18px; }
  .reference-home .work-skills .skills-overview { margin-top: 12px; padding-top: 12px; padding-bottom: 12px; gap: 16px 28px; }
- .reference-home.pixel-portfolio main > #work { padding-top: 12px; }
  .reference-home .world-heading { margin-bottom: 12px; gap: 32px; }
  .reference-home .world-toolbar { margin-bottom: 8px; font-size: 14px; }
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
@@ -516,7 +531,7 @@
  .reference-home .life-cities .place-memory-photo { width: 140px; margin-left: 18px; }
  .reference-home .header-connect { display: none; }
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 2.5fr) 240px; }
- .reference-home .project-world[data-world-view='town'] .project-explorer-workspace { --town-gap: 20px; --town-guide-min: 240px; }
+ .reference-home .project-world[data-world-view='town'] .project-explorer-workspace { --town-gap: 32px; --town-guide-min: 240px; }
 }
 @media (max-width: 800px) {
  .reference-home.pixel-portfolio main > .life-chapter { --chapter-end-space: 34px; }
@@ -530,7 +545,7 @@
  .reference-home .world-heading h2, .reference-home .life-introduction h2 { font-size: 64px; }
  .reference-home .world-heading > p { margin-top: 18px; font-size: 15px; }
  .reference-home .project-world .project-explorer-workspace { --scene-height: clamp(350px, 50svh, 460px); display: block; }
- .reference-home .world-viewport { margin-bottom: 24px; box-shadow: 0 0 0 4px #fffcf2, 0 0 0 5px #aa9b8299, 0 7px 14px #55452b2e; }
+ .reference-home .world-viewport { --mat: 4px; margin-bottom: 38px; }
  .reference-home .world-project-notes { height: auto; max-height: none; overflow: visible; padding: 0; }
  .reference-home .world-featured-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
  .reference-home .world-featured-list button { min-height: 44px; }
@@ -582,10 +597,18 @@
 
 .reference-home .site-header.craft-header { position: sticky; top: 0; z-index: 60; }
 .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 80px; }
+/* Keep the fixed navigation above the town on its own paper when arriving via #work. */
+.reference-home.pixel-portfolio main > #work { padding-top: 76px; scroll-margin-top: 0; }
 .reference-home .world-featured-list li { padding-block: 14px; }
 .reference-home .world-featured-list button { padding-top: 0; min-height: 32px; }
 @media (max-width: 800px) {
  .reference-home main section[id], .reference-home #project-explorer { scroll-margin-top: 76px; }
+ /* Offset the 30px document scroll padding on phones. */
+ .reference-home.pixel-portfolio main > #work { scroll-margin-top: -30px; }
+ .reference-home .world-heading > p { margin-top: 10px; }
+ .reference-home .town-guide { gap: 18px; }
+ .reference-home .town-guide h3 { margin-bottom: 8px; }
+ .reference-home .town-projects-link { padding: 18px 20px; }
  .reference-home .project-world[data-world-view='town'] .world-viewport { height: auto; }
  .reference-home .project-world[data-world-view='town'] [data-town-frame] { height: auto; }
  .reference-home .world-featured-list button { min-height: 44px; }

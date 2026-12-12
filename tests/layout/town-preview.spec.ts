@@ -1,5 +1,26 @@
 import { expect, test } from '@playwright/test';
 
+test('the town has one visible set of labels and keeps all six entrances on the map', async ({ page }) => {
+  await page.goto('/#work');
+  await page.evaluate(() => document.fonts.ready);
+  const town = page.locator('[data-town-frame]');
+  const buildings = town.locator('[data-map-building]');
+  const phone = page.viewportSize()!.width <= 800;
+  const guide = town.getByRole('group', { name: 'Choose a place' });
+  await expect(guide.getByRole('button')).toHaveCount(phone ? 6 : 0);
+  await expect(buildings).toHaveCount(6);
+  for (const building of await buildings.all()) {
+    const label = building.locator('span:not([aria-hidden])');
+    await expect(label).toBeVisible({ visible: !phone });
+    expect(await building.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
+  }
+  const header = (await page.locator('header.site-header').boundingBox())!;
+  expect((await page.locator('#work-title').boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+});
+
 test('buildings introduce the playground and personal projects before offering destination links', async ({ page, context }) => {
   await page.goto('/#work');
   const buildings = page.locator('[data-map-building="true"]');
