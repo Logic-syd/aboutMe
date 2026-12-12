@@ -4,7 +4,7 @@ test('both Connect sections offer the same photo and contact links in every lang
   for (const path of ['/', '/projects']) {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
-    await expect(footer.getByText('Yidan Shao', { exact: true })).toBeVisible({ visible: page.viewportSize()!.width > 650 });
+    if (path === '/') await expect(footer.getByText('Yidan Shao', { exact: true })).toBeVisible({ visible: page.viewportSize()!.width > 650 });
     await expect(footer.locator('a[href="#top"]')).toBeVisible();
     const contact = page.locator('#contact');
     await expect(contact.locator('a')).toHaveText(['yidanshao622@gmail.com', 'LinkedIn', 'GitHub']);
@@ -30,9 +30,27 @@ test('both Connect sections offer the same photo and contact links in every lang
   }
 });
 
+test('the project footer links to the homepage in all three languages', async ({ page }) => {
+  await page.goto('/projects#contact');
+  const footer = page.getByRole('contentinfo');
+  const home = footer.locator('a[href="/"]');
+  await expect(footer).not.toContainText('Yidan Shao');
+  for (const [language, label] of [['Deutsch', 'Zur Startseite'], ['中文', '返回首页'], ['English', 'Back to home']]) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    await expect(home).toHaveAccessibleName(label);
+    await expect(home).toBeVisible();
+    const [left, right] = await Promise.all([home.boundingBox(), footer.locator('a[href="#top"]').boundingBox()]);
+    expect(left!.x + left!.width).toBeLessThan(right!.x);
+    expect(Math.abs(left!.y - right!.y)).toBeLessThan(1);
+  }
+  await home.click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: 'Yidan Shao', exact: true })).toBeInViewport();
+});
+
 test('Connect and Back to top stay in the collection and preserve the selected case', async ({ page }) => {
   await page.goto('/projects');
-  const personal = page.getByRole('button', { name: /^Personal/ });
+  const personal = page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ });
   await personal.click();
   await page.locator('#open-wordweave').click();
   const reader = page.locator('#reader-wordweave');

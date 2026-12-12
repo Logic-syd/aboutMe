@@ -210,7 +210,11 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
       </section>
       {contact}
     </main>
-    <footer className="universe-footer"><Link prefetch={false} href="/">Yidan Shao</Link><span>Munich · Earth</span><a href="#top">{t('Back to top ↑')}</a></footer>
+    <footer className="universe-footer">
+      <Link prefetch={false} href="/"><span aria-hidden="true">←</span> {t('Back to home')}</Link>
+      <span>Munich · Earth</span>
+      <a href="#top">{t('Back to top ↑')}</a>
+    </footer>
   </>;
 }
 
