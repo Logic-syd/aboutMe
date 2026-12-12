@@ -30,9 +30,7 @@
 .universe-arrow { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; margin-left: 4px; }
 .projects-universe :is(a, button):focus-visible { outline: 3px solid #e4b767; outline-offset: 5px; }
 .universe-header { max-width: 1520px; margin: auto; height: 80px; padding: 0 4.5%; display: flex; align-items: center; gap: 34px; color: #fcf9ff; border-bottom: 1px solid #fff3; }
-.universe-wordmark { font: 500 42px/.9 var(--serif); margin-right: auto; letter-spacing: -.035em; font-variation-settings: "opsz" 36; }
-.universe-wordmark span { color: #f1d5a4; }
-.universe-header nav { display: flex; align-items: center; gap: 30px; font-size: 14px; }
+.universe-header nav { display: flex; align-items: center; margin-left: auto; gap: 30px; font-size: 14px; }
 .universe-header nav a { min-height: 44px; display: inline-flex; align-items: center; border-bottom: 1px solid transparent; }
 .universe-header nav a[aria-current] { border-color: #f4d8aa; }
 .universe-header .language-switcher { display: flex; gap: 2px; padding: 4px; border-radius: 30px; border: 1px solid #fff5; background: #ffffff12; }
@@ -301,7 +299,7 @@
   .reader-overview { gap: 28px; }
 }
 @media (max-width: 700px) {
-  .universe-header { height: 72px; padding-inline: 5%; gap: 16px; }.universe-wordmark { font-size: 34px; }
+  .universe-header { height: 72px; padding-inline: 5%; gap: 16px; }
   .universe-header nav { gap: 15px; font-size: 12px; }.universe-header nav a:last-child { display: none; }
   .universe-header .language-switcher { gap: 0; padding: 2px; }.universe-header .language-switcher button { padding: 5px 7px; font-size: 10px; }
   .universe-hero, .universe-catalog, .universe-connect, .universe-footer { width: 90%; }

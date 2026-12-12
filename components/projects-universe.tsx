@@ -155,7 +155,6 @@ export function ProjectsUniverse() {
   };
   return <>
     <header className="universe-header">
-      <Link prefetch={false} href="/" className="universe-wordmark" aria-label="Yidan Shao home">ys<span>.</span></Link>
       <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><Link prefetch={false} href="/#contact">{t('Connect')} <UniverseArrow /></Link></nav>
       <LanguageSwitcher />
     </header>
