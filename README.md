@@ -214,7 +214,7 @@ On desktop, Experience reserves the space required by the longest company entry 
 
 The Technologies section presents the existing four skill groups around large, overlapping orbital lines spanning the whole section. Web and 3D sit at different heights, AI occupies the right arc, and the backend group sits lower and further left to balance the composition. Varied type sizes, tilted labels and pale pink and green accents retain the collage style. Every keyword remains visible HTML sourced from `technologyGroups`, with the established grouping and structured profile unchanged. Narrow screens reflow the groups while keeping the varied typography.
 
-Warm ivory canvas under Projects, Technologies and Cities alternates with pale sage under Experience, About and Tanzania. The deep green of the velvet ribbon returns behind the Life photographs and continues from Connect into the footer.
+One forest-green velvet background runs from behind the bronze portrait frame through the homepage footer. A vertically repeating WebP places soft folds near the edges, leaving the center quiet for warm ivory text. Run `node scripts/paint-velvet.mjs` to regenerate the folds. The ribbon’s fine pile texture is omitted when visitors prefer reduced motion or transparency.
 
 The cat photograph, `with-my-cat.jpg` (960 × 1280), closes the strip with the owner and her cat in China. Its visible caption shares her hope to bring her cat to Germany once she is settled there, in English, German and Chinese. The full portrait is preserved, with a lazy-loaded WebP display copy and an unchanged original available in the photo dialog. No name, sex or travel date is added for the cat.
 

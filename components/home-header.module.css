@@ -27,8 +27,8 @@
 .header .sideNavigation { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); width: 44px; display: block; }
 .sideNavigation :global(.nav-sections) { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; }
 .sideNavigation :global(.nav-sections a) { position: relative; display: grid; place-items: center; width: 44px; min-height: 36px; padding: 0; border: 0; background: transparent; }
-.sideNavigation :global(.nav-sections a)::before { content: ''; width: 7px; height: 7px; border: 1px solid #65846b; border-radius: 50%; background: #f1f3efc9; }
-.sideNavigation :global(.nav-sections a[aria-current='location'])::before { background: #315a42; box-shadow: 0 0 0 4px #315a421a; }
+.sideNavigation :global(.nav-sections a)::before { content: ''; width: 7px; height: 7px; border: 1px solid #f5ebd6b3; border-radius: 50%; background: #1b392d99; }
+.sideNavigation :global(.nav-sections a[aria-current='location'])::before { background: #fff2d6; box-shadow: 0 0 0 4px #fff2d61f; }
 .sideNavigation :global(.nav-sections a)::after { display: none; }
 .sideNavigation :global(.nav-full-label) { position: absolute; left: 100%; padding: 5px 10px; white-space: nowrap; border-radius: 12px; background: #f3f5ef; color: #315a42; font-size: 12px; opacity: 0; visibility: hidden; pointer-events: none; }
 .sideNavigation :global(.nav-short-label) { display: none; }
@@ -36,7 +36,8 @@
 @media (max-width: 800px) {
   :global(.reference-home) .header:global(.site-header) { height: 64px; padding: 10px 18px; }
   :global(.reference-home) .header:global(.site-header)[data-reading] {
-    background: #f3f5ef;
+    background: var(--paper) var(--velvet-pile) 0 0 / 144px 144px;
+    background-blend-mode: soft-light;
     pointer-events: auto;
   }
   .header[data-reading="down"][data-menu-open="false"]:not(:has(:focus-visible)) { transform: translateY(-100%); }
