@@ -48,7 +48,7 @@ export default function Home() {
     <main id="main">
       <PortraitCover />
       <section id="work" className="shell work-section unified-work" aria-labelledby="work-title">
-        <div className="world-heading"><div><h2 id="work-title"><Text>Projects</Text></h2></div><p><Text>Choose a building, meet the project and try it for yourself.</Text></p></div>
+        <div className="world-heading"><h2 id="work-title"><Text>Projects</Text></h2></div>
         <div id="project-explorer">
         <HomeProjectTown>
         {[

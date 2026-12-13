@@ -144,7 +144,8 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('#home-section-menu a[href="#about"]')).toHaveAttribute('href', '#about');
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
-  await expect(page.locator('.town-guide')).toContainText('Chess, catching trains, sorting bottles, learning languages');
+  await expect(page.locator('.town-guide h3')).toHaveText('Come play.');
+  await expect(page.locator('.town-guide p')).toHaveCount(1);
   await page.locator('.town-projects-link').click();
   await expect(page).toHaveURL('/projects');
   await expect(page.locator('#catalog-title')).toBeVisible();

@@ -100,28 +100,6 @@
  pointer-events: none;
 }
 .photograph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1737257a, transparent 65%); opacity: calc(1 - var(--portrait-progress)); pointer-events: none; }
-.exhibitLabel {
- position: absolute;
- top: calc(var(--scene-height) * .76 - 64px - var(--frame-y));
- left: calc(100% + var(--frame-outset) + 16px);
- transform: translateY(-100%);
- display: flex;
- flex-direction: column;
- width: max-content;
- max-width: calc((100vw - 100%) / 2 - var(--frame-outset) - 32px);
- padding: 10px 14px;
- border: 1px solid #68705a55;
- background: #e4ddce;
- color: #354b36;
- font-size: 13px;
- line-height: 1.4;
- overflow-wrap: anywhere;
- opacity: clamp(0, (var(--p) - .8) * 5, 1);
- visibility: hidden;
- pointer-events: none;
-}
-.exhibitLabel strong { font-weight: 700; }
-.frame[data-label-visible='true'] .exhibitLabel { visibility: visible; }
 .roleCard {
  position: absolute; top: 22%; left: 7%; display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 16px; rotate: -6deg; background: #29553e; color: #fff; font: 500 26px/1.2 var(--display-serif), Georgia, serif; font-variation-settings: "opsz" 36;
  box-shadow: inset 0 0 0 1px rgb(235 228 191 / calc(.4 * var(--portrait-progress)));
@@ -140,7 +118,7 @@
 .ribbonRegion {
  position: absolute;
  z-index: 4;
- /* Leave the lower rail gradually, even when the exhibit label is below the picture. */
+ /* Unfold the ribbon from the lower rail. */
  --folded-y: calc(100% + (var(--frame-outset) - var(--ribbon-height)) / 2);
  --open-y: calc(var(--ribbon-top) - var(--frame-y));
  top: calc(var(--folded-y) + (var(--open-y) - var(--folded-y)) * var(--ribbon-progress));
@@ -215,15 +193,6 @@
   gap: 3px clamp(10px, 3vw, 22px);
  }
  .ribbon li:nth-child(n) { transform: none; }
- .exhibitLabel {
-  top: calc(var(--scene-height) - 57px - var(--frame-y));
-  bottom: auto;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - 20px);
-  padding: 3px 12px;
-  line-height: 14px;
- }
 }
 @media (max-width: 760px) {
  .cover { --frame-border: 19px; --frame-lip: 2px; --frame-mat: 6px; }

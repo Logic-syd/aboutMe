@@ -13,7 +13,6 @@ export function PortraitCover() {
   const { t } = usePortfolioLanguage();
   const cover = useRef<HTMLElement>(null);
   const portraitFrame = useRef<HTMLDivElement>(null);
-  const exhibitLabel = useRef<HTMLDivElement>(null);
   const ribbon = useRef<HTMLElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -49,8 +48,6 @@ export function PortraitCover() {
       portraitFrame.current?.setAttribute('data-ribbon-open', String(ribbonProgress > 0));
       portraitFrame.current?.setAttribute('data-ribbon-readable', String(ribbonProgress > .96));
       ribbon.current?.setAttribute('aria-hidden', String(ribbonProgress <= .96));
-      portraitFrame.current?.setAttribute('data-label-visible', String(frameProgress > .8));
-      exhibitLabel.current?.setAttribute('aria-hidden', String(frameProgress <= .8));
       element.style.setProperty('--portrait-progress', String(progress));
       element.style.setProperty('--name-opacity', String(Math.max(0, Math.min(1, (progress - .1) / .2))));
       element.dataset.framed = String(progress > .55);
@@ -79,11 +76,6 @@ export function PortraitCover() {
       <div ref={portraitFrame} className={styles.frame} data-portrait-frame>
         <div className={styles.frameWood} aria-hidden="true"><div className={styles.frameLip}><div className={styles.frameMat} /></div></div>
         <div className={styles.photograph} data-hero-portrait><Image src={displayImage(heroPhoto.src)} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} sizes="(max-width: 800px) 1300px, 1600px" preload /></div>
-        <div ref={exhibitLabel} className={styles.exhibitLabel} data-portrait-label aria-hidden="true">
-          <strong>Yidan Shao</strong>
-          <span>{t('Senior Frontend Engineer')} · {t('Munich')}</span>
-          <span>{t('Open to relocate')}</span>
-        </div>
         <aside ref={ribbon} className={styles.ribbonRegion} data-portrait-ribbon aria-label={t('Portrait keywords')} aria-hidden="true">
           <div className={styles.ribbonFrame}><ul className={styles.ribbon}>{keywords.map(keyword => <li key={keyword}>{t(keyword)}</li>)}</ul></div>
         </aside>

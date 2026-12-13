@@ -8,7 +8,7 @@ export function HomeProjectTown({ children }: { children: React.ReactNode }) {
     <div id="work-projects" className="project-explorer-workspace">
       <div className="world-viewport"><div className="world-town"><span id="town" className="world-anchor" /><PixelTown townOnly embedded /></div></div>
       <aside className="town-guide" aria-labelledby="town-guide-title">
-        <div><h3 id="town-guide-title"><Text>Come play.</Text></h3><p><Text>Chess, catching trains, sorting bottles, learning languages — and a coffee map in the making.</Text></p></div>
+        <h3 id="town-guide-title"><Text>Come play.</Text></h3>
         <Link className="town-projects-link" href="/projects"><span><Text>All projects</Text><UniverseArrow /></span><p><Text>Explore my work in energy, payments and real-time systems, alongside personal builds.</Text></p></Link>
       </aside>
     </div>

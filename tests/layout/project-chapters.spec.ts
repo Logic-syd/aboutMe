@@ -261,7 +261,7 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
   await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps']);
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.locator('[data-hero-actions]')).toBeHidden();
-  await expect(page.getByText('Choose a building, meet the project and try it for yourself.', { exact: true })).toBeVisible();
+  await expect(page.locator('.world-heading')).toHaveText('Projects');
   const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('button', { name: 'Explore All projects', exact: true }));
   await expect(workBuilding).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.world-featured-list')).toHaveCount(0);
