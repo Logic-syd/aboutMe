@@ -65,7 +65,7 @@ export default function Home() {
         </HomeProjectTown>
         </div>
         <section id="career-history" className="experience-section professional-work-section work-history" aria-labelledby="career-history-title">
-          <div className="work-subheading"><h3 id="career-history-title"><Text>Experience</Text></h3><p><Text>The teams and products behind the projects.</Text></p></div>
+          <div className="work-subheading"><h3 id="career-history-title"><Text>Experience</Text></h3></div>
           <CareerExperience />
         </section>
         <section id="skills" className="skills-section work-skills" aria-labelledby="skills-title">

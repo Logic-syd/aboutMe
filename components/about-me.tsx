@@ -30,11 +30,10 @@ export function AboutMe() {
     </div>
     <LifePhotos />
     <section id="tanzania" className="about-outside-work life-tanzania" aria-labelledby="kilimanjaro-title">
-      <div className="outside-work-story"><p className="eyebrow">{t('Outside work in Tanzania')}</p><h3 id="kilimanjaro-title">{t('Kilimanjaro, and the days after.')}</h3>
-        <p>{t('The climb to Kilimanjaro’s summit was exhausting. It left me with deep respect for the porters and guides who take on such demanding work for so little in return. I came home wanting to find ways to support them.')}</p>
-        <p>{t('A local guide told me it was difficult to get accurate answers from AI in their native language; asking in English gave more precise results. That conversation stayed with me. I still wonder whether the AI era could leave Africa further behind if access to useful tools depends on English.')}</p>
-        <p>{t('Before travelling, I learned that sanitary pads were expensive locally and that many girls were leaving school. I brought sanitary pads and school supplies to donate, hoping to support their education and future.')}</p>
-        <p>{t('I’d like to take part in more charitable and community work. If you have ideas, I’d love to connect and explore what we can do together for a kinder world, where people can thrive alongside one another.')}</p>
+      <div className="outside-work-story">
+        <h3 id="kilimanjaro-title">{t('Kilimanjaro')}</h3>
+        <p>{t('On Kilimanjaro, I saw how hard the porters and guides work for so little pay. One guide told me AI gave more accurate answers in English than in their own language. I still think about who that leaves out.')}</p>
+        <p>{t('After the climb, I visited a school in Tanzania. I’d heard how expensive sanitary pads were locally, so I brought some to donate along with school supplies.')}</p>
       </div>
       <div className="outside-work-photos">{kilimanjaroPhotos.map(photo => <PhotoViewer key={photo.src} photo={photo} sequence={kilimanjaroPhotos} className="outside-work-photo" sizes="(max-width: 800px) calc((100vw - 62px) / 2), (max-width: 1440px) 18vw, 260px" />)}</div>
     </section>

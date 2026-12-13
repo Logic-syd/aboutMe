@@ -172,7 +172,10 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     </header>
     <main id="main">
       <section className="universe-hero" aria-labelledby="universe-title">
-        <div className="universe-heading"><div><p className="universe-kicker">{t('A little universe of things I build')}</p><h1 id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></h1></div><p>{t('Useful tools, playful experiments, and the systems behind everyday work.')}<a href="#project-list">{t('Browse projects')} ↓</a></p></div>
+        <div className="universe-heading">
+          <h1 id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></h1>
+          <a href="#project-list">{t('Browse projects')} ↓</a>
+        </div>
         <ProjectOrbit selection={selection} onOpenProject={openPlanet} onProject={selectProject} onTechnology={selectTechnology} onReset={resetSelection} />
         <div className="orbit-selection" aria-live="polite">
           {selectedProject ? <><div><span>{t(selectedProject.kind === 'independent' ? 'Personal' : 'Work')}</span><strong>{t(selectedProject.graphTitle ?? selectedProject.title)}</strong></div>
@@ -188,7 +191,8 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
       {reveal.belowOrbit && expansion}
 
       <section id="project-list" className="universe-catalog" aria-labelledby="catalog-title">
-        <div className="catalog-heading"><div><p className="universe-kicker">{t('Made with curiosity')}</p><h2 id="catalog-title">{t('Explore the collection')}<sup>{projects.length}</sup></h2></div>
+        <div className="catalog-heading">
+          <h2 id="catalog-title">{t('Explore the collection')}<sup>{projects.length}</sup></h2>
           <div className="catalog-filters" role="group" aria-label={t('Filter projects')}>{filters.map(item => <button key={item.value} aria-pressed={filter === item.value} onClick={() => chooseFilter(item.value)}><span className="filter-label">{t(item.label)}</span><span className="filter-count">{item.value === 'all' ? projects.length : projects.filter(project => project.kind === item.value).length}</span></button>)}</div>
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
@@ -212,7 +216,6 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     </main>
     <footer className="universe-footer">
       <Link prefetch={false} href="/"><span aria-hidden="true">←</span> {t('Back to home')}</Link>
-      <span>Munich · Earth</span>
       <a href="#top">{t('Back to top ↑')}</a>
     </footer>
   </>;

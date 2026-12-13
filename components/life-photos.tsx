@@ -42,7 +42,7 @@ export function LifePhotos() {
 
   return <section id="life-outside-work" className="life-outside-work" aria-labelledby="life-outside-work-title">
     <div className="life-photo-heading">
-      <div><h3 id="life-outside-work-title">{t('Life')}</h3><p>{t('Coding, bookshops, AI meetups, time outdoors, art — and my cat.')}</p></div>
+      <h3 id="life-outside-work-title">{t('Life')}</h3>
       <div className="life-photo-controls">
         <button type="button" aria-label={t('Previous photos')} aria-controls="life-photo-track" disabled={edges.start} onClick={() => move(-1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m14 6-6 6 6 6" /></svg></button>
         <button type="button" aria-label={t('Next photos')} aria-controls="life-photo-track" disabled={edges.end} onClick={() => move(1)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m10 6 6 6-6 6" /></svg></button>

@@ -107,6 +107,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('#home-section-menu nav')).toContainText('Projekte');
   await expect(page.locator('#about h2')).toHaveText('Über mich');
+  await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/Muttersprache/, /Schulmaterial/]);
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
   await expect(germanKeywords).toContainText('KI-Anwendungen');
   await expect(germanKeywords).toContainText('Browser-Erweiterungen');
@@ -116,6 +117,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await language.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
   await expect(page.locator('#about h2')).toHaveText('关于我');
+  await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/母语/, /文具/]);
   await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
   await expect(chineseKeywords).toContainText('AI 应用');
@@ -144,7 +146,7 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('#home-section-menu a[href="#about"]')).toHaveAttribute('href', '#about');
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
-  await expect(page.locator('.town-guide h3')).toHaveText('Come play.');
+  await expect(page.locator('.town-guide a')).toHaveAccessibleName(/^All projects/);
   await expect(page.locator('.town-guide p')).toHaveCount(1);
   await page.locator('.town-projects-link').click();
   await expect(page).toHaveURL('/projects');
