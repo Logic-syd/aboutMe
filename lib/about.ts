@@ -11,6 +11,14 @@ export type GalleryImage = {
 };
 export type PersonalPhoto = GalleryImage & { position?: string; fit?: 'cover' | 'contain'; shortCaption?: string };
 
+export const theGeographer: GalleryImage = {
+  src: '/images/vermeer-the-geographer.jpg', width: 915, height: 1024,
+  alt: 'A geographer leans over a map, dividers in hand, and looks toward a sunlit window.',
+  caption: 'The Geographer',
+  detail: 'Johannes Vermeer, 1669',
+  collection: { name: 'Städel Museum, Frankfurt', url: 'https://sammlung.staedelmuseum.de/en/work/the-geographer' },
+};
+
 export const springBreeze: GalleryImage = {
   src: '/images/yun-shouping-spring-breeze.jpg', width: 1500, height: 1189,
   alt: 'Pink peach blossoms and willow leaves on paper, with an inscription and red seals',

@@ -74,6 +74,31 @@ test('Experience links follow the story while desktop company tabs stay in place
   await expect(photo).toBeFocused();
 });
 
+test('Technologies keeps each group readable and returns focus after viewing the painting', async ({ page }) => {
+  await page.goto('/#skills');
+  const skills = page.locator('#skills');
+  await page.evaluate(() => document.fonts.ready);
+  const groups = skills.locator('.skills-group');
+  await expect(groups).toHaveCount(4);
+  expect(await groups.evaluateAll(items => items.flatMap(group => {
+    const bounds = group.getBoundingClientRect();
+    return [...group.querySelectorAll('h4, ul, li')].filter(item => {
+      const { left, right, width, top, bottom } = item.getBoundingClientRect();
+      return !width || left < Math.max(0, bounds.left) - 1 || right > Math.min(innerWidth, bounds.right) + 1
+        || top < bounds.top - 1 || bottom > bounds.bottom + 1
+        || item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1;
+    }).map(item => item.textContent);
+  }))).toEqual([]);
+  const painting = skills.getByRole('button', { name: 'View painting: The Geographer' });
+  await painting.click();
+  const viewer = skills.getByRole('dialog');
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole('link')).toHaveAttribute('href', 'https://sammlung.staedelmuseum.de/en/work/the-geographer');
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(painting).toBeFocused();
+});
+
 test('English, German and Chinese change the homepage and persist after reload', async ({ page }) => {
   await page.goto('/');
   await expandPortraitRibbon(page);

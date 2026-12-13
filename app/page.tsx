@@ -13,6 +13,8 @@ import { AboutMe } from '@/components/about-me';
 import { Contact, Footer, Header } from '@/components/site';
 import { PortfolioLanguageProvider, Text } from '@/components/portfolio-language';
 import { PortraitCover } from '@/components/portrait-cover';
+import { GalleryViewer } from '@/components/photo-viewer';
+import { theGeographer } from '@/lib/about';
 
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
 const handwritten = Allura({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
@@ -68,7 +70,19 @@ export default function Home() {
         </section>
         <section id="skills" className="skills-section work-skills" aria-labelledby="skills-title">
           <h3 id="skills-title"><Text>Technologies</Text></h3>
-          <div className="skills-overview">{technologyGroups.map(group => <div className="skills-group" key={group.label}><h4>{<Text>{group.label}</Text>}</h4><ul>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul></div>)}</div>
+          <div className="skills-overview">
+            {technologyGroups.map(group => <div className="skills-group" key={group.label}>
+              <h4><Text>{group.label}</Text></h4>
+              <ul>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+            </div>)}
+          </div>
+          <figure className="skills-plate">
+            <GalleryViewer photo={theGeographer} className="skills-painting">
+              <Image src={theGeographer.src} alt="" width={theGeographer.width} height={theGeographer.height}
+                sizes="auto, (max-width: 930px) 106px, (max-width: 1455px) 22vw, 320px" />
+            </GalleryViewer>
+            <figcaption><Text>{theGeographer.caption}</Text> · 1669</figcaption>
+          </figure>
         </section>
       </section>
       <AboutMe />
