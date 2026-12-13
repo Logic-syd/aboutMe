@@ -312,7 +312,7 @@ for (const project of projects) translations[project.description] = projectCopy[
 Object.assign(translations, {
   'Web & mobile': { de: 'Web & Mobile', zh: '网页与移动端' },
   '3D & real-time': { de: '3D & Echtzeit', zh: '3D 与实时交互' },
-  'Personal product backend': { de: 'Backend eigener Produkte', zh: '个人项目后端' },
+  'Backend': { de: 'Backend', zh: '后端' },
   'AI & browser tools': { de: 'KI & Browserwerkzeuge', zh: 'AI 与浏览器工具' },
   'Personal project': { de: 'Eigenes Projekt', zh: '个人项目' },
   'Independent project': { de: 'Eigenes Projekt', zh: '独立项目' },
