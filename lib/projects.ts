@@ -282,7 +282,7 @@ export const projects: Project[] = [
     decisions: [
       {"title": "Retain the shared base across regional versions", "text": "The implementations for Wuxi, Hainan and Taiyuan drew on the same foundation. Regional customization had to fit that common structure while accommodating each location’s requirements."},
       {"title": "Work within the iframe boundary", "text": "One dashboard was embedded in an existing system through an iframe. I resolved local cross-origin issues within browser same-origin policy constraints so development and integration could work with the host system."},
-      {"title": "Support Chrome 54 in 2021", "text": "The required environment included Chrome 54. I adapted frontend behavior and added compatibility fallbacks for that deployment target, rather than assuming current-browser support."},
+      {"title": "A targeted rewrite for Chrome 54", "text": "In 2021, one of our on-site dashboards still had to run in Chrome 54. Part of the frontend relied on functionality that browser didn’t support. I rewrote just that part using features available in Chrome 54, keeping the rest of the code shared across the Wuxi, Hainan and Taiyuan dashboards.\n\nA blank chart can look like a day with no activity. To tell the difference, I’d first check whether the browser sent the data request. If it never went out, I’d look for a module loading or initialization error in the console. If the response contained records, I’d trace them through the data transformation and into the first ECharts setOption call."},
     ],
     flow: ['ECharts visualisations', 'Maps + route tracking', 'Shared operational view']
   },

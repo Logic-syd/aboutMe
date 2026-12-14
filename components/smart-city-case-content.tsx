@@ -94,7 +94,11 @@ export function SmartCityCaseChapters({ project, prefix }: { project: Project; p
 
     <CaseChapter id={`${prefix}approach`} title={t(project.caseHeadings!.approach)} className={styles.chapter}>
       <p className={styles.integrationLead}>{t(project.responsibilities[3])}</p>
-      <CaseNotes label={t('Technical decisions')} notes={project.decisions.map(decision => ({ label: t(decision.title), title: t(decision.title), body: <p>{t(decision.text)}</p> }))} />
+      <CaseNotes label={t('Technical decisions')} notes={project.decisions.map(decision => ({
+        label: t(decision.title),
+        title: t(decision.title),
+        body: t(decision.text).split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>),
+      }))} />
     </CaseChapter>
   </>;
 }

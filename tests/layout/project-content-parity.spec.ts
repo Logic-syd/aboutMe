@@ -76,9 +76,23 @@ test('smart-city detail connects charts and maps to the shared display and prese
   await page.getByRole('button', { name: 'English', exact: true }).click();
   const technical = reader.locator('#reader-smart-city-dashboards-approach');
   for (const decision of project.decisions) {
-    expect(originalCases['smart-city-dashboards'].approach).toContain(decision.text);
+    // The historical fixture predates the owner's account of the Chrome 54 rewrite.
+    if (!decision.title.includes('Chrome 54')) expect(originalCases['smart-city-dashboards'].approach).toContain(decision.text);
     await technical.getByRole('tab', { name: decision.title, exact: true }).click();
-    await expect(technical.getByRole('tabpanel')).toContainText(decision.text);
+    await expect(technical.getByRole('tabpanel').locator('p')).toHaveText(decision.text.split('\n\n'));
+  }
+  await technical.getByRole('tab', { name: /Chrome 54/ }).click();
+  for (const [language, rewrite, example] of [
+    ['Deutsch', /schrieb nur diesen Teil/, /würde ich in der Konsole/],
+    ['中文', /旧版浏览器支持的方式重新实现/, /我会先看浏览器/],
+    ['English', /I rewrote just that part/, /I’d first check/],
+  ] as const) {
+    await page.getByRole('button', { name: language, exact: true }).click();
+    const paragraphs = technical.getByRole('tabpanel').locator('p');
+    await expect(paragraphs).toHaveText([rewrite, example]);
+    await expect(paragraphs.first()).toContainText('2021');
+    await expect(paragraphs.last()).toContainText('setOption');
+    await completeChapter(page, technical);
   }
   await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Charts, maps & my role/ }).click();
   await expect(reader.locator('#reader-smart-city-dashboards-contribution')).toBeFocused();

@@ -93,20 +93,59 @@
 .reference-home .outside-work-story { border-left: 0; padding-left: 0; }
 .reference-home .outside-work-story h3 { font-family: var(--display-serif), Georgia, serif; font-size: clamp(35px, 4vw, 54px); font-weight: 500; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
 .reference-home .outside-work-photo .personal-photo-trigger { border-radius: 3px; box-shadow: none; border: 0; }
-.reference-home .career-history-browser { background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; }
-.reference-home .career-history-picker { border-bottom: 1px solid var(--line); }
-.reference-home .career-history-picker button { border: 0; border-bottom: 1px solid var(--line); background: transparent; border-radius: 0; }
-.reference-home .career-history-picker button[aria-pressed='true'] { --muted: #d5decb; background: #ffffff19; color: var(--ink); box-shadow: inset 3px 0 #e7c89a; border-radius: 4px; }
-.reference-home .career-history-picker button[aria-pressed='true'] :is(strong, span) { color: inherit; }
-.reference-home .career-history-detail { padding-inline: 0; }
-.reference-home .career-history-detail h3 { font-family: var(--display-serif), Georgia, serif; font-weight: 500; font-size: 38px; font-variation-settings: "opsz" 36; letter-spacing: -.015em; }
+.reference-home .career-history-browser {
+  grid-template-columns: clamp(270px, 26vw, 330px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.reference-home .career-history-picker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 0;
+  align-self: start;
+  border-left: 1px solid var(--line);
+}
+.reference-home .career-history-picker button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px 8px 18px;
+  border: 0;
+  border-radius: 0;
+}
+.reference-home .career-history-picker strong { font-size: 14px; }
+.reference-home .career-history-picker span { margin: 0; font-size: 12px; }
+.reference-home .career-history-picker button[aria-pressed='true'] {
+  background: #ffffff10;
+  box-shadow: -2px 0 #e7c89a;
+  color: var(--ink);
+}
+.reference-home .career-history-picker button[aria-pressed='true'] strong { font-weight: 600; }
 .reference-home .career-history-panels { display: grid; min-width: 0; }
-.reference-home .career-history-panels .career-history-detail { grid-area: 1 / 1; align-self: stretch; display: flex; flex-direction: column; }
+.reference-home .career-history-panels .career-history-detail { grid-area: 1 / 1; align-self: start; padding: 5px 0 0; }
 .reference-home .career-history-detail[aria-hidden='true'] { visibility: hidden; pointer-events: none; }
 .reference-home .career-history-story.has-photo { align-items: start; }
+.reference-home .career-team-photo .personal-photo-trigger { height: auto; aspect-ratio: 4 / 3; }
 .reference-home .career-history-copy { min-width: 0; }
-.reference-home .career-history-panels .experience-case-links { margin-top: 18px; padding-top: 0; }
-.reference-home .career-history-panels .experience-case-link { margin-top: 0; }
+.reference-home .career-history-copy h4 {
+  margin: 0 0 14px;
+  font: 500 clamp(26px, 2.4vw, 34px)/1.2 var(--display-serif), Georgia, serif;
+  font-variation-settings: "opsz" 36;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.reference-home .career-history-copy .experience-description { max-width: 72ch; font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+.reference-home .career-history-panels .experience-case-links { margin-top: 16px; padding-top: 0; gap: 8px 22px; }
+.reference-home .career-history-panels .experience-case-link { margin: 0; color: var(--primary); font-size: 13px; }
+.reference-home .career-history-panels .experience-case-link:hover { color: var(--ink); border-color: currentColor; }
 .reference-home .place-picker button, .reference-home .career-map-frame { background: #e5eae0; border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
 .reference-home :is(.contact-section, .footer) { --primary: #e8c9bc; }
 .reference-home .contact-section { position: relative; isolation: isolate; border-top: 0; }
@@ -517,6 +556,10 @@
  .reference-home .project-world .project-explorer-workspace { gap: 20px; grid-template-columns: minmax(0, 2.5fr) 240px; }
  .reference-home .project-world[data-world-view='town'] .project-explorer-workspace { --town-gap: 32px; --town-guide-min: 240px; }
 }
+@media (min-width: 801px) and (max-width: 980px) {
+ .reference-home .career-history-browser { gap: 24px; }
+ .reference-home .career-history-story.has-photo { grid-template-columns: minmax(0, 1fr) 126px; gap: 14px; }
+}
 @media (max-width: 800px) {
  .reference-home .site-header.craft-header { grid-template-columns: auto 1fr auto; gap: 10px 0; }
  .reference-home .header-connect { display: none; }
@@ -531,7 +574,15 @@
  .reference-home .world-project-notes { height: auto; max-height: none; overflow: visible; padding: 0; }
  .reference-home .world-featured-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
  .reference-home .world-featured-list button { min-height: 44px; }
+ .reference-home .work-history { padding-top: 32px; }
+ .reference-home .career-history-browser { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+ .reference-home .career-history-story.has-photo { gap: 16px; }
+ .reference-home .career-team-photo { width: min(212px, 100%); }
+ .reference-home .career-history-picker button { min-height: 44px; padding-inline: 14px 8px; }
+ .reference-home .career-history-panels .career-history-detail { padding: 0; }
  .reference-home .career-history-detail[aria-hidden='true'] { display: none; }
+ .reference-home .career-history-copy h4 { margin-bottom: 12px; }
+ .reference-home .career-history-panels .experience-case-links { gap: 8px 16px; }
  .reference-home .life-introduction { display: block; padding-bottom: 40px; }
  .reference-home .life-graduation { max-width: 520px; margin: 30px auto 0; }
  .reference-home .life-background { margin-top: 28px; }

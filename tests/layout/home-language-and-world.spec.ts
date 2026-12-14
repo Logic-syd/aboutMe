@@ -38,9 +38,19 @@ test('Experience links follow the story while desktop company tabs stay in place
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const initial = await measure();
     for (const id of ['fingard', 'longshine', 'glp', 'danzhu', 'sungrow']) {
-      await picker.locator(`[aria-controls="career-experience-${id}"]`).click();
+      const company = picker.locator(`[aria-controls="career-experience-${id}"]`);
+      await company.click();
+      await expect(company).toHaveAttribute('aria-pressed', 'true');
+      const [name, city] = await company.locator('strong, span').evaluateAll(items => items.map(item => {
+        const { left, right, top, height } = item.getBoundingClientRect();
+        return { left, right, centerY: top + height / 2, text: item.textContent! };
+      }));
+      expect(name.right).toBeLessThan(city.left);
+      expect(Math.abs(name.centerY - city.centerY)).toBeLessThan(1);
       const selected = experience.locator(`#career-experience-${id}`);
       await expect(selected).toHaveAttribute('aria-hidden', 'false');
+      await expect(selected).toHaveAccessibleName(`${name.text} ${city.text}`);
+      await expect(selected.getByRole('heading')).not.toContainText(name.text);
       await expect(selected.locator('.experience-description')).toBeVisible();
       await expect(experience.locator('.career-history-detail[aria-hidden="false"]')).toHaveCount(1);
       for (const inactive of await experience.locator('.career-history-detail[aria-hidden="true"]').all()) {

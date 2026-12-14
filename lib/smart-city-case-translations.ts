@@ -52,7 +52,13 @@ project.responsibilities.forEach((text, index) => { smartCityCaseTranslations[te
 const decisions = [
   { title: { de: 'Die gemeinsame Basis regional weiterverwenden', zh: '在区域版本中保留共用基础' }, text: { de: 'Die Implementierungen für Wuxi, Hainan und Taiyuan bauten auf derselben Grundlage auf. Regionale Anpassungen mussten diese gemeinsame Struktur beibehalten und zugleich die Anforderungen des jeweiligen Standorts berücksichtigen.', zh: '无锡、海南和太原的实现基于同一套基础。区域定制需要沿用共用结构，同时满足各地的具体需求。' } },
   { title: { de: 'Innerhalb der iframe-Grenzen arbeiten', zh: '处理 iframe 嵌入边界' }, text: { de: 'Ein Dashboard wurde per iframe in ein vorhandenes System eingebettet. Ich löste lokale Cross-Origin-Probleme innerhalb der Grenzen der Same-Origin-Policy des Browsers, damit Entwicklung und Integration mit dem Hostsystem funktionierten.', zh: '其中一个大屏通过 iframe 嵌入已有系统。我在浏览器同源策略的约束下解决本地跨域调试问题，使开发和集成能够配合宿主系统运行。' } },
-  { title: { de: 'Chrome 54 im Jahr 2021 unterstützen', zh: '在 2021 年适配 Chrome 54' }, text: { de: 'Die vorgeschriebene Umgebung umfasste Chrome 54. Ich passte das Frontend-Verhalten an und ergänzte Kompatibilitätslösungen für diese Zielumgebung, statt die Unterstützung aktueller Browser vorauszusetzen.', zh: '目标运行环境包含 Chrome 54。我针对这一部署环境调整前端行为并补充兼容处理，确保功能适应现场实际使用的浏览器。' } },
+  {
+    title: { de: 'Gezielte Anpassung für Chrome 54', zh: 'Chrome 54 兼容性改造' },
+    text: {
+      de: '2021 musste eines unserer Dashboards vor Ort noch unter Chrome 54 laufen. Ein Teil des Frontends nutzte Funktionen, die der Browser nicht unterstützte. Ich schrieb nur diesen Teil mit den verfügbaren Browserfunktionen neu. Die Dashboards für Wuxi, Hainan und Taiyuan behielten so ihre gemeinsame Codebasis.\n\nEin leeres Diagramm kann den Eindruck erwecken, es sei nichts passiert. Ich würde zuerst prüfen, ob der Browser die Datenanfrage gesendet hat. Falls nicht, würde ich in der Konsole nach Fehlern beim Laden oder Initialisieren des Moduls suchen. Enthält die Antwort Datensätze, würde ich deren Verarbeitung bis zum ersten Aufruf von setOption in ECharts verfolgen.',
+      zh: '2021 年交付智慧城市大屏时，现场仍要求支持 Chrome 54。原来的部分前端逻辑依赖这个版本不支持的功能。我把这部分改用旧版浏览器支持的方式重新实现，保留了无锡、海南和太原三个版本共用的其余代码。\n\n大屏上的图表一片空白，现场人员很容易以为当天没有业务发生。遇到这种情况，我会先看浏览器有没有发出数据请求。如果没有，就从控制台排查模块加载和初始化时的错误。如果响应里已经有数据，我会沿着数据转换过程，检查第一次调用 ECharts 的 setOption 时传入了什么。',
+    },
+  },
 ];
 project.decisions.forEach((decision, index) => {
   smartCityCaseTranslations[decision.title] = decisions[index].title;
