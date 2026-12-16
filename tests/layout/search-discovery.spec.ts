@@ -23,7 +23,7 @@ test('initial HTML exposes the public profile without running page scripts', asy
   expect(profile.robots).toMatch(/\bindex\b/);
   expect(profile.robots).not.toMatch(/noindex/);
   expect(profile.description).toContain('insurance payments');
-  expect(profile.portraitKeywords).toEqual(['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps']);
+  expect(profile.portraitKeywords).toEqual(['Renewable Energy', 'FinTech', 'Smart Cities', 'AI & Education']);
   expect(profile.skills).toEqual(expect.arrayContaining(coreTechnologies));
   expect(profile.skills).toEqual(technologyGroups.flatMap(group => group.skills));
   expect(profile.profile['@type']).toBe('ProfilePage');

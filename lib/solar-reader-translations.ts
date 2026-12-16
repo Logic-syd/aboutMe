@@ -5,6 +5,11 @@ const solar = projects.find(project => project.slug === 'isolarcloud')!;
 const intro = caseIntroductions.isolarcloud;
 
 export const solarReaderTranslations: Record<string, { de: string; zh: string }> = {
+  'AI-assisted checks': { de: 'KI-gestützte Prüfungen', zh: 'AI 辅助检查' },
+  'Testing layouts before translations arrive': { de: 'Layouts vor der finalen Übersetzung prüfen', zh: '在正式译文到位前检查界面' },
+  'A late German translation broke a layout in iSolarCloud. I built a tool that generates draft translations from existing i18n keys using AI. It opens selected pages in each language to catch clipped labels, layout shifts and rendering errors. I reused it across projects to check right-to-left Arabic layouts and Vietnamese diacritics.': { de: 'Eine spät eingetroffene deutsche Übersetzung brachte das Layout in iSolarCloud durcheinander. Ich entwickelte eine Prüfung, die aus den vorhandenen i18n-Schlüsseln per KI vorläufige Übersetzungen erzeugt und ausgewählte Seiten in jeder Sprache auf abgeschnittene Texte, Verschiebungen und Darstellungsfehler prüft. In weiteren Projekten prüfte ich damit auch arabische Rechts-nach-links-Layouts und vietnamesische diakritische Zeichen.', zh: '一次临近发布的德语译文把 iSolarCloud 的布局撑开了。我用已有的 i18n 键生成 AI 临时译文，让工具切换语言、运行指定页面，提前查找截断、布局偏移和渲染异常。后来我把这套检查复用到其他项目，也覆盖了阿拉伯语从右向左的布局和越南语变音符号。' },
+  'Checking team conventions before code review': { de: 'Teamregeln vor dem Code-Review prüfen', zh: '提交前检查团队编码规范' },
+  'I turned our coding conventions into an AI-assisted check that developers could run on their own changes before committing. I helped colleagues set it up so they could catch common issues before opening a merge request.': { de: 'Ich überführte unsere Programmierrichtlinien in eine KI-gestützte Prüfung, die Entwickler vor dem Commit auf ihre eigenen Änderungen anwenden konnten. Ich half dem Team bei der Einrichtung, damit typische Probleme schon vor dem Merge Request auffielen.', zh: '我把团队的编码规范整理成一套 AI 辅助检查，开发者在提交前就能检查自己的改动。我也帮助同事配置这套工具，让常见问题在发起合并请求前就能被发现。' },
   [intro.title]: { de: 'Von China nach Europa.', zh: '从中国到欧洲。' },
   [intro.description]: { de: 'Sungrows Plattform für Photovoltaik und Energiespeicher vereint Anlagenüberwachung, Energieanalyse und Gerätesteuerung in einer Webanwendung.', zh: '阳光电源的光伏与储能平台将电站监控、能耗分析和设备操作整合在同一个网页应用中。' },
   [intro.role]: { de: 'Frontend-Entwicklung', zh: '前端开发' },

@@ -2,6 +2,7 @@
 
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import Link from 'next/link';
+import type { Project } from '@/lib/projects';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
 import styles from './sports-case-study.module.css';
@@ -20,11 +21,16 @@ export function SportsPipelineChapter({ id = "sports-pipeline" }: { id?: string 
     </CaseChapter>;
 }
 
-export function SportsScalingChapter({ id = "sports-scaling" }: { id?: string }) {
+export function SportsScalingChapter({ id, decisions }: { id: string; decisions: Project['decisions'] }) {
   const { t } = usePortfolioLanguage();
-  return <CaseChapter id={id} title={t('Stream stalls with eight cameras')} description={t('Increasing the number of cameras brought richer assessment data—and a persistent stream-stalling issue.')}>
+  const [cameras, , , rendering] = decisions;
+  return <CaseChapter id={id} title={t('Stream stalls with eight cameras')}>
       <CaseNotes label={t('Camera scaling and investigation')} notes={[
-        {label: t('From 2 to 8 cameras'), title: t('The two-to-eight-camera change'), body: <><div className={styles.cameraCount} aria-label={t('Camera inputs increased from 2 to 8')}><span>2 <i aria-hidden="true">→</i> 8</span><p>{t('Camera inputs')}</p></div><p>{t('When we expanded from two cameras to eight, the system could capture more data. But in certain operating states, the data stream would stall. This became a difficult, long-running issue for the team.')}</p><p className="case-takeaway">{t('The team eventually resolved the stream-stalling issue after a sustained period of investigation and debugging.')}</p></>},
+        {
+          label: t('From 2 to 8 cameras'), title: t(cameras.title),
+          body: <><div className={styles.cameraCount} aria-label={t('Camera inputs increased from 2 to 8')}><span>2 <i aria-hidden="true">→</i> 8</span><p>{t('Camera inputs')}</p></div><p>{t(cameras.text)}</p></>,
+        },
+        { label: t('Canvas updates'), title: t(rendering.title), body: <p>{t(rendering.text)}</p> },
         {label: t('Investigation today'), title: t('How I would investigate this today.'), summary: t('A diagnostic approach to this class of multi-stream problem:'), body: <ol><li><strong>{t('Trace each input through the pipeline.')}</strong> {t('Correlate camera and session IDs with timestamps at capture, AI response and rendering to locate where progress stops.')}</li><li><strong>{t('Inspect queue growth and processing cost.')}</strong> {t('Check whether decoding, analysis or rendering falls behind incoming data. Bound preview-frame queues while preserving scored results.')}</li><li><strong>{t('Reproduce state transitions.')}</strong> {t('Exercise start, pause, end and restart paths, checking that subscriptions and camera resources are released and one stalled source cannot block the others.')}</li></ol>},
       ]} />
     </CaseChapter>;

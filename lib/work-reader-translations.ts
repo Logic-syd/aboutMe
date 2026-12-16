@@ -7,6 +7,9 @@ const financing = projects.find(project => project.slug === 'glp-sme-financing')
 const curriculum = projects.find(project => project.slug === 'medical-curriculum')!;
 
 export const workReaderTranslations: Record<string, { de: string; zh: string }> = {
+  'Mobile payments at Fingard': { de: 'Mobiles Bezahlen bei Fingard', zh: '保融移动收款' },
+  'A running total for cash and POS payments': { de: 'Tageseinnahmen aus Bar- und POS-Zahlungen', zh: '现金和 POS 收款合计' },
+  'I built a mobile web page showing a running total of the day’s payments. It combined transactions synced automatically from POS terminals with cash payments entered by staff. Staff could also issue refunds and generate reconciliation reports.': { de: 'Ich habe eine mobile Webansicht entwickelt, in der Mitarbeitende die Tageseinnahmen sehen. Zahlungen vom Kassenterminal werden automatisch übernommen. In derselben Ansicht können sie Barzahlungen eintragen, Erstattungen veranlassen und Berichte für den Zahlungsabgleich erstellen.', zh: '我开发的移动收款页会实时汇总当日收款。POS 机交易自动计入，现金收款由店员手动录入。店员还能在同一页发起退款、生成对账单。' },
   'Low-code tools': { de: 'Low-Code-Werkzeuge', zh: '低代码工具' },
   'Configurable interfaces': { de: 'Konfigurierbare Oberflächen', zh: '可配置界面' },
   [builder.shortTitle]: { de: 'Komponenten, Drag-and-drop und Themes', zh: '组件、拖拽编辑与主题' },

@@ -29,6 +29,14 @@ function autoStart3D() {
     && !['slow-2g', '2g', '3g'].includes(network?.effectiveType ?? '');
 }
 
+// Positions, diameters and phases are fixed so hydration and selection never reshuffle the sky.
+const glints = [
+  [4, 38, 17, 7, 1], [10, 12, 9, 5, 3], [16, 68, 11, 6, 2], [23, 42, 19, 8, 6],
+  [30, 82, 12, 7, 4], [36, 20, 15, 6, 0], [42, 59, 9, 5, 1], [47, 7, 20, 9, 5],
+  [55, 81, 16, 6, 3], [61, 30, 10, 8, 1], [68, 55, 16, 7, 6], [75, 12, 13, 6, 4],
+  [81, 75, 10, 5, 0], [87, 39, 20, 8, 3], [93, 19, 9, 6, 2], [97, 63, 14, 7, 3],
+];
+
 export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOpenProject }: {
   onOpenProject: (index: number) => void; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void;
 }) {
@@ -90,7 +98,8 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
     };
   }, []);
   const enabled = ready && !failure && !chartFocused;
-  const active = enabled && visible && motion && !reducedMotion;
+  const playing = visible && motion && !reducedMotion;
+  const active = enabled && playing;
   useEffect(() => {
     if (!active) return;
     const frame = requestAnimationFrame(wake);
@@ -103,12 +112,18 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
   };
   const motionLabel = t(motion && !reducedMotion ? 'Pause motion' : 'Motion paused');
   return <div ref={region} className="three-stage universe-orbit" aria-label={t('3D project constellation')}
-    data-expanded={selection.project !== null} data-renderer={enabled ? 'three' : 'chart'}
+    data-playing={playing} data-expanded={selection.project !== null} data-renderer={enabled ? 'three' : 'chart'}
     onFocusCapture={event => setChartFocused(!!event.target.closest('.orbit-preview'))}
     onBlurCapture={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setChartFocused(false);
     }}
     onPointerDownCapture={active ? wake : undefined} onPointerUpCapture={active ? wake : undefined}>
+    <div className="orbit-glints" aria-hidden="true">
+      {glints.map(([x, y, size, period, delay]) => <i key={x} style={{
+        left: x + '%', top: y + '%', width: size, height: size,
+        animationDuration: period + 's', animationDelay: -delay + 's',
+      }} />)}
+    </div>
     {!enabled && <OrbitPaths />}
     {!enabled && selection.project !== null && selection.technology !== null && <span className="orbit-tag">
       {projects[selection.project].tags[selection.technology]}
@@ -117,6 +132,7 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
     {requested && !failure && (visible || ready) && <SceneBoundary onFailure={setFailure}>
       <Scene onOpenProject={onOpenProject} selection={selection} onProject={selectProject} onTechnology={selectTechnology} onReset={reset}
         onUnavailable={setFailure} onReady={sceneReady}
+        idleDrift={active && !awake && selection.project === null && autoStart3D()}
         interaction={interaction} animate={active && awake} visible={visible && !chartFocused} reducedMotion={reducedMotion} view={view} />
     </SceneBoundary>}
     <div className="three-controls" aria-label={t('3D view controls')}>
@@ -129,9 +145,10 @@ export function ProjectOrbit({ selection, onProject, onTechnology, onReset, onOp
         <button aria-label={t('Reset view')} title={t('Reset view')} onClick={reset}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .9 7" /></svg>
         </button>
-        {enabled ? <button disabled={reducedMotion} title={motionLabel} aria-label={motionLabel} aria-pressed={!motion || reducedMotion} onClick={() => setMotion(current => !current)}>
+        {!enabled && <button aria-label={t('3D project constellation')} aria-busy={requested} onClick={() => setRequested(true)}>{requested ? '…' : '3D'}</button>}
+        <button disabled={reducedMotion} title={motionLabel} aria-label={motionLabel} aria-pressed={!motion || reducedMotion} onClick={() => setMotion(current => !current)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{motion && !reducedMotion ? <path d="M8 5v14M16 5v14" /> : <path d="M7 4v16l12-8z" />}</svg>
-        </button> : <button aria-label={t('3D project constellation')} aria-busy={requested} onClick={() => setRequested(true)}>{requested ? '…' : '3D'}</button>}
+        </button>
       </>}
     </div>
     {!failure && <p className="three-stage-hint">{t(selection.project !== null ? 'Select a moon to see my contribution' : enabled ? 'Drag to explore · Select a project' : 'Select a planet to explore')}</p>}

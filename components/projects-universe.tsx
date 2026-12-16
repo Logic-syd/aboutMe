@@ -22,7 +22,7 @@ type CatalogView = { filter: Filter; selection: GraphSelection; hash: string; or
 
 // Keep placement with the open reader. Its return target can already belong
 // to the next project while the current one is folding away.
-function revealAt(origin?: ReaderOrigin, animate = true): ReaderReveal & { belowOrbit: boolean } {
+function revealAt(origin?: ReaderOrigin, animate = true): ReaderReveal {
   return { focus: !!origin, animate, belowOrbit: !!origin && 'source' in origin };
 }
 
@@ -132,13 +132,24 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
   const openPlanet = useCallback((index: number) => {
     openProject(projects[index].slug, { source: 'planet', scrollY: window.scrollY });
   }, [openProject]);
-  const selectProject = useCallback((index: number) => {
-    setSelection(current => ({ project: current.project === index ? null : index, technology: null }));
-  }, []);
+  const selectProject = useCallback((index: number | null) => {
+    const next = { project: selection.project === index ? null : index, technology: null };
+    setSelection(next);
+    if (!opened || !reveal.belowOrbit) return;
+
+    // The user is already back at the sky. Fold the old case in place
+    // without restoring the previous planet, focus or scroll position.
+    const view = { filter: catalog?.filter ?? filter, selection: next, hash: catalog?.hash ?? '' };
+    setFilter(view.filter);
+    setCatalog(null);
+    setPending(null);
+    setClosing(true);
+    rememberCatalog(view, view.hash);
+  }, [catalog, filter, opened, reveal.belowOrbit, selection.project]);
   const selectTechnology = useCallback((index: number) => {
     setSelection(current => ({ ...current, technology: current.technology === index ? null : index }));
   }, []);
-  const resetSelection = useCallback(() => setSelection({ project: null, technology: null }), []);
+  const resetSelection = useCallback(() => selectProject(null), [selectProject]);
   const onProjectLink = (event: MouseEvent<HTMLAnchorElement>, slug: string) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

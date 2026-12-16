@@ -40,7 +40,7 @@ export function SportsProjectReader({ project, onClose }: { project: Project; on
     <CaseChapter id={`${prefix}-demo`} title={t(demo.title)} description={t(demo.description)} layout="demo"><div className="reader-demo"><SportsDemo /></div></CaseChapter>
     <SportsPipelineChapter id={`${prefix}-pipeline`} />
     <CaseChapter id={`${prefix}-scope`} title={t('My frontend work')}><p className="sports-reader-problem">{t(project.problem)}</p><ul className="sports-reader-contributions">{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></CaseChapter>
-    <SportsScalingChapter id={`${prefix}-scaling`} />
+    <SportsScalingChapter decisions={project.decisions} id={`${prefix}-scaling`} />
     <SportsMigrationChapter id={`${prefix}-migration`} />
     <SportsRelatedProject inline />
     <div className="reader-actions sports-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>

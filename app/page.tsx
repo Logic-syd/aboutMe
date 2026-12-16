@@ -4,6 +4,7 @@ import { Allura, Instrument_Sans } from 'next/font/google';
 import './reference-home.css';
 import { displayImage } from '@/lib/image-assets';
 import { displaySerif } from '@/lib/display-font';
+import { UniverseArrow } from '@/components/universe-arrow';
 import { HomeProjectTown } from '@/components/home-project-town';
 import { ProjectLinks } from '@/components/project-links';
 import { projects } from '@/lib/projects';
@@ -14,7 +15,8 @@ import { Contact, Footer, Header } from '@/components/site';
 import { PortfolioLanguageProvider, Text } from '@/components/portfolio-language';
 import { PortraitCover } from '@/components/portrait-cover';
 import { GalleryViewer } from '@/components/photo-viewer';
-import { theGeographer } from '@/lib/about';
+import { weaver } from '@/lib/about';
+import { SpinningJennyNote } from '@/components/spinning-jenny-note';
 
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
 const handwritten = Allura({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
@@ -48,7 +50,10 @@ export default function Home() {
     <main id="main">
       <PortraitCover />
       <section id="work" className="shell work-section unified-work" aria-labelledby="work-title">
-        <div className="world-heading"><h2 id="work-title"><Text>Projects</Text></h2></div>
+        <div className="world-heading">
+          <h2 id="work-title"><Text>Projects</Text></h2>
+          <Link className="town-projects-link" href="/projects"><Text>All projects</Text><UniverseArrow /></Link>
+        </div>
         <div id="project-explorer">
         <HomeProjectTown>
         {[
@@ -74,15 +79,19 @@ export default function Home() {
             {technologyGroups.map(group => <div className="skills-group" key={group.label}>
               <h4><Text>{group.label}</Text></h4>
               <ul>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+              {group.note && <p><Text>{group.note}</Text></p>}
             </div>)}
           </div>
-          <figure className="skills-plate">
-            <GalleryViewer photo={theGeographer} className="skills-painting">
-              <Image src={theGeographer.src} alt="" width={theGeographer.width} height={theGeographer.height}
-                sizes="auto, (max-width: 930px) 106px, (max-width: 1455px) 22vw, 320px" />
-            </GalleryViewer>
-            <figcaption><Text>{theGeographer.caption}</Text> · 1669</figcaption>
-          </figure>
+          <div className="skills-plate">
+            <figure>
+              <GalleryViewer photo={weaver} className="skills-painting">
+                <Image src={weaver.src} alt="" width={weaver.width} height={weaver.height}
+                  sizes="(max-width: 430px) 86vw, (max-width: 930px) 370px, (max-width: 1550px) 30vw, 455px" />
+              </GalleryViewer>
+              <figcaption><cite><Text>{weaver.caption}</Text></cite><Text>{weaver.detail}</Text></figcaption>
+            </figure>
+            <SpinningJennyNote buildYear={new Date().getUTCFullYear()} />
+          </div>
         </section>
       </section>
       <AboutMe />

@@ -89,7 +89,9 @@ test('Technologies keeps each group readable and returns focus after viewing the
   const skills = page.locator('#skills');
   await page.evaluate(() => document.fonts.ready);
   const groups = skills.locator('.skills-group');
-  await expect(groups).toHaveCount(4);
+  await expect(groups.locator('h4')).toHaveText(['Frontend', 'AI & automation', 'Backend', '3D & real-time', 'Mobile & extensions', 'Design & testing']);
+  await expect(groups.nth(1)).toContainText('n8n');
+  await expect(skills).toContainText('Figma');
   expect(await groups.evaluateAll(items => items.flatMap(group => {
     const bounds = group.getBoundingClientRect();
     return [...group.querySelectorAll('h4, ul, li')].filter(item => {
@@ -99,46 +101,57 @@ test('Technologies keeps each group readable and returns focus after viewing the
         || item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1;
     }).map(item => item.textContent);
   }))).toEqual([]);
-  const painting = skills.getByRole('button', { name: 'View painting: The Geographer' });
+  const painting = skills.getByRole('button', { name: 'View painting: Weaver' });
   await painting.click();
   const viewer = skills.getByRole('dialog');
   await expect(viewer).toBeVisible();
-  await expect(viewer.getByRole('link')).toHaveAttribute('href', 'https://sammlung.staedelmuseum.de/en/work/the-geographer');
+  await expect(viewer.getByRole('img', { name: /wooden loom/ })).toHaveAttribute('data-ready', 'true');
+  await expect(viewer).toContainText('Vincent van Gogh, 1884');
+  await expect(viewer.getByRole('link')).toHaveAttribute('href', 'https://collections.mfa.org/objects/33610');
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(painting).toBeFocused();
 });
 
 test('English, German and Chinese change the homepage and persist after reload', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-02T00:00:00Z'));
+  const historicalNote = page.locator('#skills .skills-note');
   await page.goto('/');
   await expandPortraitRibbon(page);
+  await expect(historicalNote).toContainText('About 263 years after the invention of the spinning jenny');
   const language = page.getByRole('group', { name: 'Website language' });
   await language.getByRole('button', { name: 'Deutsch', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('#home-section-menu nav')).toContainText('Projekte');
+  await expect(historicalNote).toContainText('Rund 263 Jahre nach der Erfindung der Spinning Jenny');
   await expect(page.locator('#about h2')).toHaveText('Über mich');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/Muttersprache/, /Schulmaterial/]);
+  await expect(page.locator('[data-feature-track]').last()).toContainText('KI-Engineering');
+  await expect(page.locator('.town-case p')).toHaveText([/API-Debugger/, /1.000 Beteiligten/, /WebSocket/, /KI-Aufrufe/]);
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
-  await expect(germanKeywords).toContainText('KI-Anwendungen');
-  await expect(germanKeywords).toContainText('Browser-Erweiterungen');
+  await expect(germanKeywords).toContainText('Erneuerbare Energien');
+  await expect(germanKeywords).toContainText('KI & Bildung');
   await page.reload();
   await expandPortraitRibbon(page);
   await expect(language.getByRole('button', { name: 'Deutsch', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await language.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  await expect(historicalNote).toHaveText('珍妮机问世已有约 263 年，\n但服装制造业仍然是劳动密集型产业。');
   await expect(page.locator('#about h2')).toHaveText('关于我');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/母语/, /文具/]);
   await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
+  await expect(page.locator('[data-feature-track]').last()).toContainText('AI 工程');
+  await expect(page.locator('.town-case p')).toHaveText([/在线 API 调试器/, /营业员和现场工人/, /重绘/, /三次 AI 模型/]);
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
-  await expect(chineseKeywords).toContainText('AI 应用');
-  await expect(chineseKeywords).toContainText('浏览器扩展');
+  await expect(chineseKeywords).toContainText('可再生能源');
+  await expect(chineseKeywords).toContainText('AI 与教育');
   const cities = page.locator('.life-cities');
   await cities.getByRole('button', { name: /柏林/ }).click();
   await expect(cities.locator('.place-memory')).toContainText('我买了首映票');
   await revealPhoneNav(page);
   await language.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI applications');
+  await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI & Education');
   await expect(cities.locator('.place-life-description')).toContainText('Berlin was my first home');
   await expect(cities.locator('.career-location-picker').getByRole('button', { name: /Berlin/ })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -156,14 +169,18 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('#home-section-menu a[href="#about"]')).toHaveAttribute('href', '#about');
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
-  await expect(page.locator('.town-guide a')).toHaveAccessibleName(/^All projects/);
-  await expect(page.locator('.town-guide p')).toHaveCount(1);
+  await expect(page.locator('.world-heading .town-projects-link')).toHaveAccessibleName('All projects');
+  await expect(page.locator('.town-case p')).toHaveText([/React and TypeScript/, /1,000 people/, /jQuery.*Canvas.*WebSocket/, /GitHub Actions.*three more AI calls/]);
+  const links = page.locator('.town-case');
+  expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual([
+    '/projects#renewable-energy-api', '/projects#operations-monitoring', '/projects#sports-education', '/projects#wordweave',
+  ]);
   await page.locator('.town-projects-link').click();
   await expect(page).toHaveURL('/projects');
   await expect(page.locator('#catalog-title')).toBeVisible();
 });
 
-test('portrait shrinks, name rows scroll in opposite directions and reduced motion stays static', async ({ page }) => {
+test('portrait shrinks, project features scroll in opposite directions and reduced motion stays static', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
@@ -191,8 +208,14 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   await expect(hero.locator('[data-hero-actions]')).toHaveAttribute('inert', '');
   await expect(hero.locator('[data-portrait-ribbon]')).toBeInViewport();
   await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
-  // Names must keep moving while the visitor is not scrolling the page.
-  const tracks = hero.locator('[data-name-track]');
+  const tracks = hero.locator('[aria-hidden="true"] [data-feature-track]');
+  await expect(tracks).toHaveText([
+    /React & TypeScript.*Component Architecture.*Rendering Performance.*API Integration/,
+    /AI Engineering.*Workflow Automation.*Real-Time Systems.*UI\/UX Design/,
+  ]);
+  await expect(tracks.first()).not.toContainText('Yidan');
+  await expect(tracks.last()).not.toContainText('Shao');
+  // Both phrases drift while the page itself stays still.
   const positions = () => tracks.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().x));
   const start = await positions();
   const scroll = await page.evaluate(() => window.scrollY);
@@ -209,7 +232,7 @@ test('portrait shrinks, name rows scroll in opposite directions and reduced moti
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('the skills ribbon has one static copy and every keyword remains readable', async ({ page }) => {
+test('the industry ribbon has one static copy and every keyword remains readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
@@ -219,7 +242,7 @@ test('the skills ribbon has one static copy and every keyword remains readable',
   await expect(hero).toHaveAttribute('data-framed', 'false');
   await expandPortraitRibbon(page);
   await expect(ribbon.getByRole('button', { name: /Pause motion|Resume motion/ })).toHaveCount(0);
-  const expectedKeywords = ['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps'];
+  const expectedKeywords = ['Renewable Energy', 'FinTech', 'Smart Cities', 'AI & Education'];
   const keywords = ribbon.getByRole('listitem');
   await expect(keywords).toHaveText(expectedKeywords);
   for (const preference of ['no-preference', 'reduce'] as const) {

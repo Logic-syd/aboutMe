@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fingardPayments, solarChecks, wordweaveNotes } from '../../lib/project-practice';
 import { projects } from '../../lib/projects';
 import { caseDemos, caseIntroductions } from '../../lib/project-case-introductions';
 import { translations } from '../../lib/portfolio-translations';
@@ -23,6 +24,12 @@ test('both reader languages cover every project narrative and screenshot', () =>
       for (const lang of ['de', 'zh'] as const) {
         if (!copy[text]?.[lang]?.trim() || (text.length > 50 && copy[text][lang] === text)) missing.push(`${project.slug} (${lang}): ${text}`);
       }
+    }
+  }
+  const examples = [fingardPayments, ...solarChecks, ...wordweaveNotes];
+  for (const text of [...examples.flatMap(note => [note.title, note.text]), ...wordweaveNotes.map(note => note.label)]) {
+    for (const lang of ['de', 'zh'] as const) {
+      if (!copy[text]?.[lang]?.trim() || copy[text][lang] === text) missing.push(`Example (${lang}): ${text}`);
     }
   }
   expect(missing).toEqual([]);
@@ -90,5 +97,27 @@ test('the builder translates its options but preserves visitor input', async ({ 
     await page.getByRole('group', { name: 'Website language' }).getByRole('button', { name }).click();
     await expect(receipt).toContainText(value);
     await expect(receipt).toContainText('Reading');
+  }
+});
+
+test('project examples show the implementation and preserve the selected Wordweave test across languages', async ({ page }) => {
+  await page.goto('/projects#ronghe-pay');
+  await expect(page.locator('#reader-ronghe-pay-payments')).toContainText(fingardPayments.text);
+  await page.goto('/projects#isolarcloud');
+  for (const note of solarChecks) await expect(page.locator('#reader-isolarcloud-checks')).toContainText(note.text);
+  await page.goto('/projects#wordweave');
+  const reader = page.locator('#reader-wordweave');
+  await reader.getByRole('tab', { name: 'Testing & reliability' }).click();
+  const chapter = reader.locator('#reader-wordweave-testing');
+  for (const note of wordweaveNotes) {
+    await chapter.getByRole('tab', { name: note.label }).click();
+    const panel = chapter.getByRole('tabpanel');
+    await expect(panel).toContainText(note.text);
+    expect(await panel.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  const last = wordweaveNotes[wordweaveNotes.length - 1];
+  for (const [name, lang] of [['Deutsch', 'de'], ['中文', 'zh']] as const) {
+    await page.getByRole('group', { name: 'Website language' }).getByRole('button', { name }).click();
+    await expect(chapter.getByRole('tabpanel')).toContainText(readerTranslations[last.text][lang]);
   }
 });

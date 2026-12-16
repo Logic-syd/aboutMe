@@ -258,10 +258,10 @@ test('homepage keeps compact navigation, side dots and the complete portrait and
   await expect(page.locator('[data-portrait-ribbon]')).toHaveAttribute('aria-hidden', 'false');
   const portraitKeywords = page.getByRole('complementary', { name: 'Portrait keywords', exact: true });
   await expect(portraitKeywords.getByRole('list')).toBeVisible();
-  await expect(portraitKeywords.getByRole('listitem')).toHaveText(['React & TypeScript', 'Full-stack projects', 'AI applications', 'Browser extensions', 'Three.js & maps']);
+  await expect(portraitKeywords.getByRole('listitem')).toHaveText(['Renewable Energy', 'FinTech', 'Smart Cities', 'AI & Education']);
   for (const technology of coreTechnologies) await expect(page.locator('#skills').getByText(technology, { exact: true })).toBeVisible();
   await expect(hero.locator('[data-hero-actions]')).toBeHidden();
-  await expect(page.locator('.world-heading')).toHaveText('Projects');
+  await expect(page.locator('#work-title')).toHaveText('Projects');
   const workBuilding = page.locator('[data-map-building="true"]').and(page.getByRole('button', { name: 'Explore All projects', exact: true }));
   await expect(workBuilding).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.world-featured-list')).toHaveCount(0);

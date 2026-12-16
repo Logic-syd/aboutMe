@@ -17,7 +17,7 @@ import { graphTitles, projectFocusSide, type FocusSide, type GraphSelection } fr
 type Point = [number, number, number];
 type Item = { id: string; kind: 'root' | 'project' | 'technology'; label: string; position: Point; labelOffset?: Point; kickDirection?: Point; spawn?: Point; spawnFrom?: string; delay?: number; quiet?: boolean; muted?: boolean; radius: number; active: boolean; index: number; onSelect?: () => void };
 type LabelPortal = React.RefObject<HTMLDivElement>;
-type Props = { onOpenProject?: (index: number) => void; initialView?: CameraView; onViewChange?: (view: CameraView) => void; projectDirections?: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
+type Props = { idleDrift?: boolean; onOpenProject?: (index: number) => void; initialView?: CameraView; onViewChange?: (view: CameraView) => void; projectDirections?: React.RefObject<Map<number, FocusSide>>; onUnavailable: (reason: SceneFailure) => void; onReady: () => void; interaction: { nodeId: string; revision: number }; selection: GraphSelection; onProject: (index: number) => void; onTechnology: (index: number) => void; onReset: () => void; animate: boolean; reducedMotion: boolean; visible: boolean; view: { reset: number; zoom: number } };
 // A shared baked material replaces per-sphere physical lighting, fog and
 // clearcoat passes. Sample in view space to keep the light fixed as we orbit.
 const planetVertex = `
@@ -44,13 +44,14 @@ const planetFragment = `
 const overview = projects.map((_, index) => orbitPoint(index));
 const fov = 18;
 
-const SphereNode = memo(function SphereNode({ atlas, item, bodies, onOpenProject, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { atlas: THREE.Texture; bodies: ConstellationBodies; onOpenProject?: (index: number) => void; anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
+const SphereNode = memo(function SphereNode({ atlas, item, bodies, onOpenProject, idleDrift, animate, reducedMotion, visible, restorePosition, dragPointerRef, onDrag, onPosition, labelPortal, positions, anchors, pixelScale, pulse, pulseStrength }: { atlas: THREE.Texture; idleDrift?: boolean; bodies: ConstellationBodies; onOpenProject?: (index: number) => void; anchors: Item[]; pixelScale: number; pulse: number; pulseStrength: number; positions: React.RefObject<Map<string, THREE.Vector3>>; labelPortal: LabelPortal; item: Item; animate: boolean; reducedMotion: boolean; visible: boolean; restorePosition: boolean; dragPointerRef: React.RefObject<number | null>; onDrag: (dragging: boolean, cancel?: () => void) => void; onPosition: (id: string, position: THREE.Vector3) => void }) {
   const { t } = usePortfolioLanguage();
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>>(null);
   const label = useRef<HTMLDivElement>(null);
   const ripple = useRef(0);
+  const driftTime = useRef(0);
   const motionTime = useRef(0);
   const [hovered, setHovered] = useState(false);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -136,6 +137,14 @@ const SphereNode = memo(function SphereNode({ atlas, item, bodies, onOpenProject
     // leaving and re-entering the viewport resumes the same gentle drift.
     const time = motionTime.current;
     const target = scratch.target.copy(body.current?.target ?? scratch.anchor.set(...item.position)).add(offset.current);
+    if (idleDrift && item.kind === 'project' && !dragging.current) {
+      // Ease away from the last settled position and freeze under the pointer.
+      if (!hovered) driftTime.current += Math.min(delta, .12);
+      const phase = driftTime.current * (.91 + item.index % 4 * .08) + item.index * 1.37;
+      const amplitude = pixelScale * THREE.MathUtils.smoothstep(driftTime.current, 0, 1.2);
+      target.x += Math.cos(phase * .73) * amplitude * 1.3;
+      target.y += Math.sin(phase) * amplitude * 3;
+    } else driftTime.current = 0;
     if (animate && !dragging.current && item.kind !== 'root' && !item.muted) {
       const phase = item.index * 1.37 + (item.kind === 'technology' ? 2 : 0);
       const drift = item.kind === 'project' && !item.active ? 7 : 2;
@@ -202,7 +211,7 @@ const SphereNode = memo(function SphereNode({ atlas, item, bodies, onOpenProject
     }
     onPosition(item.id, group.current.position);
     // HTML labels need the next frame's updated world matrices after an immediate move.
-    if (ripple.current > 0 || (staticMotion && positionChanged) || group.current.position.distanceToSquared(target) > .000004 || velocity.current.lengthSq() > .0001 || entrance.current || Math.abs(scaleValue.current - scaleTarget) > .002 || Math.abs(scaleVelocity.current) > .01) invalidate();
+    if (ripple.current > 0 || (staticMotion && positionChanged && !idleDrift) || group.current.position.distanceToSquared(target) > .000004 || velocity.current.lengthSq() > .0001 || entrance.current || Math.abs(scaleValue.current - scaleTarget) > .002 || Math.abs(scaleVelocity.current) > .01) invalidate();
   }, -2);
   function down(event: ThreeEvent<PointerEvent>) {
     if (event.button !== 0) return;
@@ -367,6 +376,12 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
   const dragCancelRef = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
   const { camera, size, invalidate, gl, setDpr, viewport } = useThree();
+  // Desktop overview only. Keep the physics asleep between interactions.
+  useEffect(() => {
+    if (!props.idleDrift) return;
+    const timer = window.setInterval(() => invalidate(), 1000 / 12);
+    return () => window.clearInterval(timer);
+  }, [props.idleDrift, invalidate]);
   const resolutionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const viewSaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const setInteractionQuality = useCallback((active: boolean) => {
@@ -558,7 +573,7 @@ function Scene(props: Props & { labelPortal: LabelPortal }) {
     {expanded && items.filter(item => item.kind === 'technology').map(item => <Connection key={`tech-${item.id}`} start={items.find(node => node.id === projects[props.selection.project!].slug)!} end={item} active={props.selection.technology === null || item.active} positions={positions} animate={props.animate} visible={props.visible} />)}
     {items.map(item => {
       const pulseStrength = props.interaction.nodeId === item.id ? 1 : 0;
-      return <SphereNode atlas={atlas} bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
+      return <SphereNode idleDrift={props.idleDrift} atlas={atlas} bodies={bodies} onOpenProject={props.onOpenProject} pixelScale={worldPerPixel} anchors={anchors.get(item.id)!} pulse={pulseStrength > 0 ? props.interaction.revision : 0} pulseStrength={pulseStrength} positions={positions} labelPortal={props.labelPortal} key={item.id} item={item} animate={props.animate} reducedMotion={props.reducedMotion} onDrag={handleDrag} dragPointerRef={dragPointerRef} onPosition={onPosition} visible={props.visible} restorePosition={restoredIds.has(item.id)} />;
     })}
     <ConstellationPhysics bodies={bodies} positions={positions} visible={props.visible} animate={props.animate && !props.reducedMotion} />
     <OrbitControls ref={controls} makeDefault enabled={!dragging} enablePan={false} enableZoom={false} enableDamping={!props.reducedMotion} minAzimuthAngle={-orbitLimit} maxAzimuthAngle={orbitLimit} minPolarAngle={Math.PI * .4} maxPolarAngle={Math.PI * .6} onChange={scheduleCameraSave} onStart={() => { destination.current = null; setInteractionQuality(true); }} onEnd={() => { setInteractionQuality(false); saveCamera(); }} />

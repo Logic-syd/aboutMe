@@ -11,6 +11,7 @@ import { WorkProjectReader } from '@/components/work-project-reader';
 import { MobileGallery, PortraitGallery } from '@/components/project-gallery';
 import { Diagram } from '@/components/diagram';
 import { TranslationScope, usePortfolioLanguage } from '@/components/portfolio-language';
+import { wordweaveNotes } from '@/lib/project-practice';
 import { readerTranslations } from '@/lib/reader-translations';
 import { displayImage } from '@/lib/image-assets';
 import type { Project } from '@/lib/projects';
@@ -39,6 +40,7 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
     ...(project.mobileScreenshots?.length ? [{ id: 'mobile', label: 'Mobile interface' }] : []),
     { id: 'workflow', label: 'Workflow' },
     { id: 'engineering', label: 'Engineering notes' },
+    ...(project.slug === 'wordweave' ? [{ id: 'testing', label: 'Testing & reliability' }] : []),
     ...(project.delivery ? [{ id: 'delivery', label: 'Project outcome' }] : []),
   ];
   const screen = screens[image];
@@ -74,6 +76,11 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
       {tab === 'engineering' && (<CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
         <CaseNotes label={t('Engineering notes')} notes={project.decisions.map(item => ({ label: t(item.title), title: t(item.title), body: <p>{t(item.text)}</p> }))} />
       </CaseChapter>)}
+      {tab === 'testing' && <CaseChapter id={`${prefix}-testing`} title={t('Publishing, testing and accessibility')}>
+        <CaseNotes label={t('Testing & reliability')} notes={wordweaveNotes.map(note => ({
+          label: t(note.label), title: t(note.title), body: <p>{t(note.text)}</p>,
+        }))} />
+      </CaseChapter>}
       {tab === 'delivery' && <CaseChapter id={`${prefix}-delivery`} title={t(project.caseHeadings?.delivery ?? 'Current status')}><div className="reader-outcome"><p>{t(project.delivery!)}</p>{project.lesson && <><h3>{t('What I learned')}</h3><p>{t(project.lesson)}</p></>}</div></CaseChapter>}
     </div>
   </section>;

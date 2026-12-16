@@ -30,6 +30,23 @@ async function hoverWithoutReflow(page: Page, slug: string) {
   }
 }
 
+test('returning to My work closes the reader opened from the 3D constellation', async ({ page }) => {
+  await page.goto('/projects');
+  const stage = page.locator('.universe-orbit');
+  await stage.scrollIntoViewIfNeeded();
+  await locateRenderer(page);
+  const city = (await spherePositions(page))['project-smart-city-dashboards'];
+  await page.mouse.click(city.x, city.y);
+  await stage.locator('[data-node-id="smart-city-dashboards"] .space-case-link').click();
+  await expect(page.locator('#reader-smart-city-dashboards')).toBeFocused();
+  await stage.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await stage.locator('[data-node-id="root"] button').click();
+  await expect(stage).toHaveAttribute('data-expanded', 'false');
+  await expect(page.locator('.project-expansion')).toHaveCount(0);
+  await expect(page).toHaveURL('/projects');
+  await expect(stage).toBeInViewport();
+});
+
 test('real sphere clicks expand locally on either side and hover never rearranges the branch', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -37,7 +54,15 @@ test('real sphere clicks expand locally on either side and hover never rearrange
   const stage = page.locator('.universe-orbit');
   await stage.scrollIntoViewIfNeeded();
   await locateRenderer(page);
-  await page.waitForTimeout(1200);
+  // The initial spring simulation stops after 1.7s. The overview should
+  // still drift a few pixels, without moving the central sun.
+  await page.waitForTimeout(3100);
+  const idle = await spherePositions(page);
+  await expect.poll(async () => {
+    const now = await spherePositions(page);
+    return Math.max(...Object.keys(idle).filter(id => id.startsWith('project-')).map(id => Math.abs(now[id].y - idle[id].y)));
+  }).toBeGreaterThan(1);
+  expect((await spherePositions(page))['root-root']).toEqual(idle['root-root']);
 
   for (const slug of ['ronghe-pay', 'renewable-energy-api']) {
     await hoverWithoutReflow(page, slug);

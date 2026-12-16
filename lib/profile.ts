@@ -14,8 +14,11 @@ export const languages = [
 
 // Public skills shared by the visible skills section and the search profile.
 export const technologyGroups = [
-  { label: 'Web & mobile', skills: ['React', 'TypeScript', 'JavaScript', 'Vue', 'Next.js', 'React Native', 'uni-app', 'HTML', 'CSS'] },
+  { label: 'Frontend', skills: ['React', 'TypeScript', 'Next.js', 'Vue', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS'] },
+  { label: 'AI & automation', skills: ['LLM API integration', 'Agent development', 'n8n', 'Workflow automation', 'Codex', 'Claude', 'DeepSeek'] },
+  { label: 'Backend', skills: ['Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Supabase', 'Zod', 'Kotlin', 'Ktor'] },
   { label: '3D & real-time', skills: ['Three.js', 'Canvas', 'WebSocket', 'Map APIs'] },
-  { label: 'Backend', skills: ['Node.js', 'Express', 'Supabase', 'PostgreSQL', 'Prisma', 'Kotlin', 'Ktor'] },
-  { label: 'AI & browser tools', skills: ['LLM API integration', 'Codex', 'Claude', 'Agent development', 'DeepSeek', 'Zod', 'n8n', 'Workflow automation', 'Chrome Extensions', 'Manifest V3'] },
+  { label: 'Mobile & extensions', skills: ['React Native', 'uni-app', 'Chrome Extensions', 'Manifest V3'] },
+  { label: 'Design & testing', skills: ['UI/UX', 'Accessibility', 'Vitest', 'Playwright', 'GitHub Actions'],
+    note: 'I use Figma to turn design specifications into interactive web interfaces.' },
 ];

@@ -81,11 +81,18 @@ test('the coffee preview explains its unreleased status and the main building li
   await page.goto('/#work');
   await expect(page.locator('.world-featured-list')).toHaveCount(0);
   await expect(page.locator('.town-projects-link')).toHaveAttribute('href', '/projects');
-  await expect(page.locator('.town-projects-link')).toContainText('energy, payments and real-time systems');
+  await expect(page.locator('.town-projects-link')).toHaveText('All projects');
   await page.getByRole('button', { name: 'Explore All projects', exact: true }).click();
   await preview.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL('/projects');
   await expect(page.locator('#catalog-title')).toBeVisible();
+});
+
+test('the highlighted personal case opens its reader directly from the town', async ({ page }) => {
+  await page.goto('/#work');
+  await page.locator('.town-guide').getByRole('link', { name: 'Wordweave', exact: true }).click();
+  await expect(page).toHaveURL('/projects#wordweave');
+  await expect(page.locator('#reader-wordweave')).toBeInViewport();
 });
 
 test('the avatar walks before the preview opens, and pending visits can be cancelled or paused', async ({ page }) => {

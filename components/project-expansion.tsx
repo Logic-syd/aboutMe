@@ -6,7 +6,7 @@ import type { Project } from '@/lib/projects';
 
 const ProjectReader = dynamic(() => import('./project-reader').then(module => module.ProjectReader));
 
-export type ReaderReveal = { focus: boolean; animate: boolean };
+export type ReaderReveal = { focus: boolean; animate: boolean; belowOrbit: boolean };
 
 // A card can move when the constellation summary changes height, or the grid
 // reflows. Save its viewport offset, not its absolute position in the document.
@@ -46,11 +46,12 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const startHeight = element.getBoundingClientRect().height;
     const startScroll = window.scrollY;
+    const returnTarget = collapseTo ?? (reveal.belowOrbit ? undefined : { card: `open-${project.slug}`, top: 50 });
     const destinationTop = expanded
       ? Math.max(0, target.getBoundingClientRect().top + startScroll - 50)
-      : originScroll(collapseTo ?? { card: `open-${project.slug}`, top: 50 }, element);
+      : returnTarget ? originScroll(returnTarget, element) : startScroll;
     let frame = 0;
-    let autoScroll = true;
+    let autoScroll = expanded || !!returnTarget;
     const stopScroll = () => { autoScroll = false; };
     const finish = () => {
       element.style.height = expanded ? 'auto' : '0px';

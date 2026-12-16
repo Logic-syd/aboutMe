@@ -1,7 +1,8 @@
 'use client';
 
 import type { MouseEvent } from 'react';
-import { CaseIntro } from '@/components/case-chapter';
+import { fingardPayments, solarChecks } from '@/lib/project-practice';
+import { CaseChapter, CaseIntro } from '@/components/case-chapter';
 import { ProjectCaseChapters } from '@/components/project-case-chapters';
 import { SolarCaseFacts, SolarFeaturesChapter, SolarMigrationChapter, SolarProductChapter } from '@/components/isolarcloud-case-content';
 import { DataAccessChapter } from '@/components/data-access-chapter';
@@ -20,6 +21,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
     { id: 'product', label: 'Product screens' },
     { id: 'migration', label: 'China-to-Europe migration' },
     { id: 'features', label: 'Plants & devices' },
+    { id: 'checks', label: 'AI-assisted checks' },
     { id: 'data-access', label: 'Interactive demo' },
   ] : project.slug === 'operations-monitoring' ? [
     { id: 'problem', label: 'People & coordination' },
@@ -38,6 +40,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
     { id: 'problem', label: 'The problem' },
     { id: 'contribution', label: 'My contribution' },
     { id: 'approach', label: 'Technical approach' },
+    ...(project.slug === 'ronghe-pay' ? [{ id: 'payments', label: 'Mobile payments at Fingard' }] : []),
     ...(project.delivery ? [{ id: 'delivery', label: 'Project outcome' }] : []),
   ];
   const visitChapter = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -66,8 +69,16 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
       <SolarProductChapter id={`${prefix}-product`} project={project} />
       <SolarMigrationChapter id={`${prefix}-migration`} />
       <SolarFeaturesChapter id={`${prefix}-features`} />
+      <CaseChapter id={`${prefix}-checks`} title={t('AI-assisted checks')}>
+        <div className="reader-overview">{solarChecks.map(note =>
+          <article key={note.title}><h3>{t(note.title)}</h3><p>{t(note.text)}</p></article>)}</div>
+      </CaseChapter>
       <DataAccessChapter id={`${prefix}-data-access`} inline />
     </> : <ProjectCaseChapters project={project} prefix={`${prefix}-`} />}
+
+    {project.slug === 'ronghe-pay' && <CaseChapter id={`${prefix}-payments`} kicker={t('Mobile payments at Fingard')} title={t(fingardPayments.title)}>
+      <p className="reader-outcome">{t(fingardPayments.text)}</p>
+    </CaseChapter>}
 
     <div className="reader-actions work-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>
   </section>;

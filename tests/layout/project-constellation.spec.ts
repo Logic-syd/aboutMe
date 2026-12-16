@@ -121,6 +121,67 @@ test('linked chapters skip graphics until the constellation is actually visited'
 test.describe('touch chart', () => {
   test.use({ hasTouch: true, isMobile: true, reducedMotion: 'no-preference' });
 
+  test('star shimmer and planet motion pause together without loading WebGL', async ({ page }) => {
+    await page.goto('/projects');
+    const stage = page.locator('.universe-orbit');
+    const star = stage.locator('.orbit-glints i').first();
+    const planet = stage.locator('.orbit-planet > span:first-child').first();
+    for (const item of [star, planet]) await expect(item).toHaveCSS('animation-play-state', 'running');
+    await stage.getByRole('button', { name: 'Pause motion' }).tap();
+    for (const item of [star, planet]) await expect(item).toHaveCSS('animation-play-state', 'paused');
+    await stage.getByRole('button', { name: 'Motion paused' }).tap();
+    await expect(star).toHaveCSS('animation-play-state', 'running');
+    await page.locator('.universe-footer').scrollIntoViewIfNeeded();
+    await expect(star).toHaveCSS('animation-play-state', 'paused');
+    await stage.scrollIntoViewIfNeeded();
+    await expect(star).toHaveCSS('animation-play-state', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const item of [star, planet]) await expect(item).toHaveCSS('animation-name', 'none');
+    await expect(stage.locator('canvas')).toHaveCount(0);
+  });
+
+  test('collapsing or switching a planet folds its reader without leaving the sky', async ({ page }) => {
+    await page.goto('/projects');
+    const stage = page.locator('.universe-orbit');
+    const city = stage.locator('[data-planet=smart-city-dashboards]');
+    const other = stage.locator('[data-planet=wordweave]');
+    const expansion = page.locator('.universe-hero + .project-expansion');
+    const explore = page.locator('.orbit-selection > a');
+    const work = page.locator('.catalog-filters').getByRole('button', { name: /^Work/ });
+    const returnToSky = async () => {
+      await expect(expansion).toHaveAttribute('data-state', 'open');
+      await stage.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      return page.evaluate(() => scrollY);
+    };
+    await city.tap();
+    await stage.locator('.orbit-title').tap();
+    const top = await returnToSky();
+    await city.tap();
+    await expect(stage).toHaveAttribute('data-expanded', 'false');
+    await expect(expansion).toHaveCount(0);
+    await expect(page).toHaveURL('/projects');
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+
+    await other.tap();
+    await explore.tap();
+    await returnToSky();
+    await city.tap();
+    await expect(expansion).toHaveCount(0);
+    await expect(city).toHaveAttribute('aria-pressed', 'true');
+    await expect(explore).toHaveAttribute('aria-expanded', 'false');
+    await expect(work).toHaveAttribute('aria-pressed', 'true');
+
+    await explore.tap();
+    await returnToSky();
+    await stage.getByRole('button', { name: 'Reset view' }).tap();
+    await expect(expansion).toHaveCount(0);
+    await expect(stage).toHaveAttribute('data-expanded', 'false');
+    await page.reload();
+    await expect(page).toHaveURL('/projects');
+    await expect(stage).toHaveAttribute('data-expanded', 'false');
+    await expect(page.locator('.project-reader')).toHaveCount(0);
+  });
+
   test('planets and their cases work before WebGL, then 3D takes over and sleeps when idle', async ({ page }) => {
     await page.addInitScript(() => {
       const meter = { calls: 0 };

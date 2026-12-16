@@ -66,7 +66,7 @@ export function OrbitPreview({ selection, onProject, onTechnology, onReset, onOp
       return <button key={project.slug} className="orbit-planet" data-planet={project.slug}
         aria-label={t(graphTitles[index])} aria-pressed={selected === index} onClick={() => onProject(index)}
         style={{ left: position?.x ?? percent(x), top: position?.y ?? percent(y),
-          '--diameter': radius * 2 + 'px', '--small': small * 2 + 'px', '--tilt': tilt + 'deg' } as CSSProperties}>
+          '--phase': -index * 1.37 + 's', '--diameter': radius * 2 + 'px', '--small': small * 2 + 'px', '--tilt': tilt + 'deg' } as CSSProperties}>
         <span className={tilt ? 'ringed' : undefined} style={{ backgroundPosition: planetTile(index % sunTile) }} />
         {selected !== index && <span className="orbit-tooltip" aria-hidden="true" style={{ left: x < .24 ? '100%' : x > .76 ? '0%' : '50%' }}>{t(graphTitles[index])}</span>}
       </button>;
