@@ -24,11 +24,11 @@ export function PortraitCover() {
     const element = cover.current;
     if (!element) return;
     let frame = 0;
-    const inView = new Set<Element>();
+    let inView = false;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const updateAnimation = () => {
       const allowed = !document.hidden && !motion.matches;
-      element.dataset.featuresRunning = String(inView.has(element) && allowed);
+      element.dataset.featuresRunning = String(inView && allowed);
     };
     const measure = () => {
       frame = 0;
@@ -54,22 +54,15 @@ export function PortraitCover() {
       portraitFrame.current?.setAttribute('data-ribbon-readable', String(ribbonProgress > .96));
       ribbon.current?.setAttribute('aria-hidden', String(ribbonProgress <= .96));
       element.style.setProperty('--portrait-progress', String(progress));
-      // Leave space for a complete phrase before starting the first pass.
-      const featureOpacity = Math.max(0, Math.min(1, (progress - .75) / .25));
-      element.style.setProperty('--feature-opacity', String(featureOpacity));
       element.dataset.framed = String(progress > .55);
-      element.dataset.featuresExposed = String(featureOpacity > 0);
       updateAnimation();
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) inView.add(entry.target);
-        else inView.delete(entry.target);
-      }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
       updateAnimation();
-    }, { threshold: [0, 1] });
+    });
     observer.observe(element);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -82,8 +75,9 @@ export function PortraitCover() {
       <div className={styles.featureBackdrop} aria-hidden="true">
         {projectFeatures.map(features => <div className={styles.featureLane} key={features[0]}>
           <div className={styles.featureTrack} data-feature-track>
-            {[...features, features[0]].map((feature, index) =>
-              <span className={styles.feature} key={index}><span>{t(feature)}</span></span>)}
+            {[0, 1].map(copy => <div key={copy} className={styles.featureSequence}>
+              {features.map(feature => <span className={styles.feature} key={feature}>{t(feature)}</span>)}
+            </div>)}
           </div>
         </div>)}
       </div>

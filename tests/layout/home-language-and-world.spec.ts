@@ -184,6 +184,8 @@ test('portrait shrinks, project features scroll in opposite directions and reduc
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="town-title"]');
+  await expect(hero).toHaveAttribute('data-features-running', 'true');
+  const tracks = hero.locator('[aria-hidden="true"] [data-feature-track]');
   const portrait = hero.locator('[data-hero-portrait]');
   const initial = (await portrait.boundingBox())!;
   expect(initial.width).toBeGreaterThan(page.viewportSize()!.width * .95);
@@ -196,6 +198,20 @@ test('portrait shrinks, project features scroll in opposite directions and reduc
     const scene = hero.querySelector<HTMLElement>('[data-portrait-scene]')!;
     window.scrollTo({ top: (hero.offsetHeight - scene.offsetHeight) * .3, behavior: 'instant' });
   });
+  // The text should already be moving during a short initial scroll.
+  await expect.poll(() => tracks.first().evaluate(track =>
+    Number(getComputedStyle(track.parentElement!.parentElement!).opacity)
+  )).toBeGreaterThan(.4);
+  for (const track of await tracks.all()) {
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await expect(track).toHaveCSS('animation-timing-function', 'linear');
+    const [first, repeat] = await track.evaluate(element => Array.from(element.children, run => ({
+      text: run.textContent, width: run.getBoundingClientRect().width,
+    })));
+    expect(first.text).toEqual(repeat.text);
+    expect(first.width).toBeCloseTo(repeat.width, 2);
+    expect(Math.round(first.width)).toBeGreaterThanOrEqual(page.viewportSize()!.width);
+  }
   await expect(hero.getByRole('button', { name: /Pause motion|Resume motion/ })).toHaveCount(0);
   await page.evaluate(() => {
     const hero = document.querySelector<HTMLElement>('section[aria-labelledby="town-title"]')!;
@@ -208,20 +224,19 @@ test('portrait shrinks, project features scroll in opposite directions and reduc
   await expect(hero.locator('[data-hero-actions]')).toHaveAttribute('inert', '');
   await expect(hero.locator('[data-portrait-ribbon]')).toBeInViewport();
   await expect(page.getByRole('group', { name: 'Website language' })).toBeInViewport();
-  const tracks = hero.locator('[aria-hidden="true"] [data-feature-track]');
   await expect(tracks).toHaveText([
     /React & TypeScript.*Component Architecture.*Rendering Performance.*API Integration/,
     /AI Engineering.*Workflow Automation.*Real-Time Systems.*UI\/UX Design/,
   ]);
   await expect(tracks.first()).not.toContainText('Yidan');
   await expect(tracks.last()).not.toContainText('Shao');
-  // Both phrases drift while the page itself stays still.
+  // Both rows keep moving while the page itself stays still.
   const positions = () => tracks.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().x));
   const start = await positions();
   const scroll = await page.evaluate(() => window.scrollY);
   await expect.poll(async () => {
     const current = await positions();
-    return current[0] < start[0] - 4 && current[1] > start[1] + 4;
+    return current[0] < start[0] - 24 && current[1] > start[1] + 24;
   }).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
   await page.emulateMedia({ reducedMotion: 'reduce' });
