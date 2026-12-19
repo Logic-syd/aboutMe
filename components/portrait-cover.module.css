@@ -73,12 +73,13 @@
 /* Nine-slice the gilt carving at 200 source pixels per unit of depth.
    Keep the corners in proportion and seat the inner bead just under the photo. */
 .frameWood {
+ --aged-gilt: saturate(.6) sepia(.17) brightness(.74) contrast(1.09);
  position: absolute;
  inset: calc(-1 * var(--frame-top) * var(--p)) calc(-1 * var(--frame-outset)) calc(-1 * var(--frame-bottom) * var(--p)) calc(-.98 * var(--frame-outset));
  border-image-source: url('/textures/gilt-portrait-frame.webp');
  border-image-slice: 300 230;
  border-image-width: calc(1.5 * var(--frame-outset)) calc(1.15 * var(--frame-outset));
- filter: drop-shadow(0 2px 2px #100b07a6) drop-shadow(3px 9px 9px #060e0980);
+ filter: var(--aged-gilt) drop-shadow(0 2px 2px #100b07a6) drop-shadow(3px 9px 9px #060e0980);
  opacity: calc(var(--p) * var(--p));
  pointer-events: none;
 }
@@ -180,7 +181,7 @@
  .cover {
   --scene-height: max(620px, 100svh);
   --frame-depth: min(10vw, 7svh);
-  --frame-offset: calc(104px + var(--frame-top));
+  --frame-offset: calc(120px + var(--frame-top));
   --portrait-width: min(65vw, 420px);
   --ribbon-height: 88px;
   --ribbon-footer: 69px;
@@ -205,7 +206,7 @@
  .ribbon li:nth-child(n) { transform: none; }
 }
 @media (max-width: 520px) {
- .cover { --portrait-width: 76vw; --ribbon-height: 96px; }
+ .cover { --portrait-width: 76vw; --ribbon-height: 96px; --frame-offset: calc(104px + var(--frame-top)); }
  .photograph img { object-position: 80% calc(45% * var(--portrait-progress)); }
  .cover { --identity-top: 61%; }
  .cover { --signature-size: clamp(68px, 23vw, 96px); }
@@ -229,7 +230,7 @@
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
  .scene::before, .frame::after { display: none; }
  .ribbonFrame::before { filter: none; }
- .frameWood { filter: none; }
+ .frameWood { filter: var(--aged-gilt); }
 }
 @media (prefers-reduced-transparency: reduce) {
  .photograph::before { display: none; }
@@ -256,8 +257,14 @@
  .languageCard { right: 14px; bottom: max(23%, var(--sticker-clearance)); padding: 7px 12px; font-size: 12px; }
 }
 @media (min-width: 801px) {
- /* Follow the top of the canvas as the shell rises above it. */
- .availability { top: calc(14% + (var(--frame-offset) + 12px - 14%) * var(--portrait-progress)); white-space: nowrap; }
+ /* Lift the sticker above the crest, clearing the navigation first on narrow screens. */
+ .availability {
+  --lift: clamp(0, (var(--portrait-progress) - .12) * 2, 1);
+  top: calc(14% + (14px - 14%) * var(--lift));
+  left: calc(50% - max(0px, 590px - 50%) * min(1, var(--portrait-progress) * 4));
+  white-space: nowrap;
+ }
+ :global(.site-header[data-menu-open="true"] + main) .cover[data-framed="true"] .availability { visibility: hidden; }
  .roleCard { top: 34%; rotate: -8deg; font-size: calc(26px - clamp(0px, 26px - 2.2vw, 9px) * var(--portrait-progress)); }
  .languageCard { bottom: 24%; rotate: -8deg; }
  .actions { bottom: 8%; }

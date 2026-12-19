@@ -93,6 +93,11 @@ test('the portrait stickers and floating ribbon stay clear in all three language
     const availability = hero.locator('[class*="availability"]');
     await expect(availability).toContainText(place);
     await expect(availability).toContainText(relocation);
+    const tag = (await availability.boundingBox())!;
+    const carving = (await hero.locator('[data-portrait-frame] > :first-child').boundingBox())!;
+    expect(tag.y + tag.height).toBeLessThan(carving.y);
+    const navigation = (await page.locator('.site-header button[aria-controls="home-section-menu"]').boundingBox())!;
+    expect(tag.y > navigation.y + navigation.height || tag.x + tag.width < navigation.x).toBe(true);
     const fits = await hero.locator('[data-portrait-ribbon]').evaluate(ribbon => {
       const banner = ribbon.getBoundingClientRect();
       const sticker = document.querySelector('section[aria-labelledby="town-title"] [class*="languageCard"]')!.getBoundingClientRect();
