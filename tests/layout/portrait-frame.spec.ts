@@ -17,10 +17,12 @@ test('the ribbon unfolds below the frame, hides the buttons and reverses when sc
   await page.goto('/');
   const hero = page.locator(heroSelector);
   const frame = page.locator('[data-portrait-frame]');
+  const carving = frame.locator(':scope > [aria-hidden="true"]:first-child');
   const portrait = page.locator('[data-hero-portrait]');
   const ribbon = page.locator('[data-portrait-ribbon]');
   const actions = page.locator('[data-hero-actions]');
   await expect(hero).toHaveAttribute('data-framed', 'false');
+  await expect(carving).toHaveCSS('opacity', '0');
   const initial = (await portrait.boundingBox())!;
   const followingTop = await page.locator('#work').evaluate(element => element.getBoundingClientRect().top + scrollY);
   await expect(ribbon).toBeHidden();
@@ -39,6 +41,8 @@ test('the ribbon unfolds below the frame, hides the buttons and reverses when sc
   expect(spreading).toBeLessThan(1);
 
   await scrollPortrait(page, 1);
+  await expect(carving).toHaveCSS('opacity', '1');
+  await expect(carving).toHaveCSS('border-image-source', /gilt-portrait-frame\.webp/);
   await expect(hero.locator('[data-portrait-label]')).toHaveCount(0);
   expect(await frame.evaluate(element => element.style.getPropertyValue('--p'))).toBe('1');
   const geometry = await frame.evaluate(element => {
@@ -47,6 +51,10 @@ test('the ribbon unfolds below the frame, hides the buttons and reverses when sc
     return { photo: photo.toJSON(), wood: wood.toJSON() };
   });
   expect(geometry.wood.left).toBeLessThan(geometry.photo.left);
+  const menu = (await page.getByRole('button', { name: 'Navigation menu' }).boundingBox())!;
+  expect(geometry.wood.top).toBeGreaterThan(menu.y + menu.height);
+  expect(geometry.wood.top).toBeLessThan(geometry.photo.top);
+  expect(geometry.wood.bottom).toBeGreaterThan(geometry.photo.bottom);
   expect(geometry.wood.right).toBeGreaterThan(geometry.photo.right);
   expect(geometry.wood.left).toBeGreaterThanOrEqual(0);
   expect(geometry.wood.right).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -60,6 +68,7 @@ test('the ribbon unfolds below the frame, hides the buttons and reverses when sc
   await expect(actions).toBeHidden();
 
   await scrollPortrait(page, 0);
+  await expect(carving).toHaveCSS('opacity', '0');
   expect(await frame.evaluate(element => element.style.getPropertyValue('--p'))).toBe('0');
   expect((await portrait.boundingBox())!.width).toBe(initial.width);
   await expect(ribbon).toBeHidden();

@@ -82,7 +82,7 @@ export function PortraitCover() {
         </div>)}
       </div>
       <div ref={portraitFrame} className={styles.frame} data-portrait-frame>
-        <div className={styles.frameWood} aria-hidden="true"><div className={styles.frameLip}><div className={styles.frameMat} /></div></div>
+        <div className={styles.frameWood} aria-hidden="true" />
         <div className={styles.photograph} data-hero-portrait><Image src={displayImage(heroPhoto.src)} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} sizes="(max-width: 800px) 1300px, 1600px" preload /></div>
         <aside ref={ribbon} className={styles.ribbonRegion} data-portrait-ribbon aria-label={t('Portrait keywords')} aria-hidden="true">
           <div className={styles.ribbonFrame}><ul className={styles.ribbon}>{industries.map(industry => <li key={industry}>{t(industry)}</li>)}</ul></div>

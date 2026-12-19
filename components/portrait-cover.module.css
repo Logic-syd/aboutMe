@@ -1,29 +1,20 @@
 .cover {
- --frame-base: #725439;
- --frame-top: #9b7950;
- --frame-right: #725134;
- --frame-bottom: #38281b;
- --frame-left: #59422b;
- --frame-lip-light: #ae9a77;
- --frame-lip-shade: #58412d;
- --frame-paper: #d5ccbd;
- --frame-image: url('/textures/antique-bronze-frame.svg');
  --portrait-progress: 0;
  --identity-top: 60%;
  --signature-size: clamp(96px, 12vw, 172px);
  --header-height: 0px;
  --scene-height: max(540px, 100svh);
- --frame-border: 32px;
- --frame-lip: 3px;
- --frame-mat: 9px;
- --frame-depth: calc(var(--frame-border) + var(--frame-lip) + var(--frame-mat));
- --frame-offset: 85px;
+ /* The crest and lower scrolls project beyond the side rails. */
+ --frame-depth: clamp(46px, 8.5svh, 98px);
+ --frame-top: calc(1.25 * var(--frame-depth));
+ --frame-bottom: calc(1.21 * var(--frame-depth));
+ --frame-offset: calc(var(--frame-top) + 66px);
  --ribbon-height: clamp(76px, 10svh, 96px);
  --ribbon-footer: clamp(18px, 3svh, 32px);
  --ribbon-gap: 5px;
  /* Only the final portrait reserves space for the velvet and its shadow. */
  --ribbon-top: calc(var(--scene-height) - var(--ribbon-footer) - var(--ribbon-height));
- --portrait-height: calc(var(--ribbon-top) - var(--ribbon-gap) - var(--frame-depth) - var(--frame-offset));
+ --portrait-height: calc(var(--ribbon-top) - var(--ribbon-gap) - var(--frame-bottom) - var(--frame-offset));
  --portrait-width: min(38vw, calc(var(--portrait-height) * .8));
  height: calc(var(--scene-height) + 44svh);
  position: relative;
@@ -79,24 +70,22 @@
  width: calc(100% - (100% - var(--portrait-width)) * var(--portrait-progress));
  height: calc(100% - (100% - var(--portrait-height)) * var(--portrait-progress));
 }
-/* Paint the growing frame outside the photo so border rounding cannot move it. */
+/* Nine-slice the gilt carving at 200 source pixels per unit of depth.
+   Keep the corners in proportion and seat the inner bead just under the photo. */
 .frameWood {
  position: absolute;
- inset: calc(-1 * var(--frame-outset));
- border: calc(var(--frame-border) * var(--p)) solid;
- border-color: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
- border-image-source: var(--frame-image);
- border-image-slice: 56;
- border-image-repeat: stretch;
- background-color: var(--frame-base);
- box-shadow: 0 calc(2px * var(--p)) calc(4px * var(--p)) rgba(17, 21, 15, calc(.32 * var(--p))), calc(4px * var(--p)) calc(16px * var(--p)) calc(26px * var(--p)) -8px rgba(23, 26, 18, calc(.45 * var(--p)));
+ inset: calc(-1 * var(--frame-top) * var(--p)) calc(-1 * var(--frame-outset)) calc(-1 * var(--frame-bottom) * var(--p)) calc(-.98 * var(--frame-outset));
+ border-image-source: url('/textures/gilt-portrait-frame.webp');
+ border-image-slice: 300 230;
+ border-image-width: calc(1.5 * var(--frame-outset)) calc(1.15 * var(--frame-outset));
+ filter: drop-shadow(0 2px 2px #100b07a6) drop-shadow(3px 9px 9px #060e0980);
+ opacity: calc(var(--p) * var(--p));
+ pointer-events: none;
 }
-.frameLip { width: 100%; height: 100%; border: calc(var(--frame-lip) * var(--p)) solid; border-color: var(--frame-lip-light) var(--frame-lip-shade) #4c3826 #92754e; }
-.frameMat { position: relative; width: 100%; height: 100%; padding: calc(var(--frame-mat) * var(--p)); background-color: var(--frame-paper); background-image: url('/textures/linen-liner.svg'); box-shadow: inset 0 0 0 1px rgba(86, 78, 57, calc(.2 * var(--p))), inset 0 2px 5px rgba(41, 39, 27, calc(.2 * var(--p))); }
-.frameMat::after {
+.frame::after {
  content: '';
  position: absolute;
- inset: calc(var(--frame-mat) * var(--p));
+ inset: 0;
  z-index: 2;
  border-radius: var(--picture-radius);
  background-image: url('/textures/brushed-canvas.svg');
@@ -138,7 +127,7 @@
  position: absolute;
  z-index: 4;
  /* Unfold the ribbon from the lower rail. */
- --folded-y: calc(100% + (var(--frame-outset) - var(--ribbon-height)) / 2);
+ --folded-y: calc(100% + (var(--frame-bottom) * var(--p) - var(--ribbon-height)) / 2);
  --open-y: calc(var(--ribbon-top) - var(--frame-y));
  top: calc(var(--folded-y) + (var(--open-y) - var(--folded-y)) * var(--ribbon-progress));
  left: 50%;
@@ -187,12 +176,11 @@
 .ribbon li:nth-child(3) { transform: translateY(calc(.16 * var(--ribbon-height))) rotate(-2deg); }
 .ribbon li:nth-child(4) { transform: translateY(calc(.01 * var(--ribbon-height))) rotate(-7deg); }
 .cover a:focus-visible { outline: 3px solid #c47f96; outline-offset: 5px; }
-@media (min-width: 761px) and (max-width: 1200px) {
- .cover { --frame-offset: 103px; }
-}
 @media (max-width: 800px) {
  .cover {
   --scene-height: max(620px, 100svh);
+  --frame-depth: min(10vw, 7svh);
+  --frame-offset: calc(104px + var(--frame-top));
   --portrait-width: min(65vw, 420px);
   --ribbon-height: 88px;
   --ribbon-footer: 69px;
@@ -216,9 +204,6 @@
  }
  .ribbon li:nth-child(n) { transform: none; }
 }
-@media (max-width: 760px) {
- .cover { --frame-border: 19px; --frame-lip: 2px; --frame-mat: 6px; }
-}
 @media (max-width: 520px) {
  .cover { --portrait-width: 76vw; --ribbon-height: 96px; }
  .photograph img { object-position: 80% calc(45% * var(--portrait-progress)); }
@@ -236,15 +221,15 @@
  .featureSequence + .featureSequence, .feature:not(:first-child), .feature::after { display: none; }
  .featureLane .featureTrack { width: calc((100% - var(--portrait-width)) / 2 - var(--frame-depth)); justify-content: center; }
  .featureLane .feature { white-space: normal; text-align: center; }
- .frame, .frame *, .frameMat::after, .photograph::before { transition: none; animation: none; }
+ .frame, .frame *, .frame::after, .photograph::before { transition: none; animation: none; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 800px) {
  .featureLane .featureTrack { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
- .scene::before, .frameMat::after { display: none; }
+ .scene::before, .frame::after { display: none; }
  .ribbonFrame::before { filter: none; }
- .frameMat { background-image: none; }
+ .frameWood { filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
  .photograph::before { display: none; }
@@ -271,7 +256,8 @@
  .languageCard { right: 14px; bottom: max(23%, var(--sticker-clearance)); padding: 7px 12px; font-size: 12px; }
 }
 @media (min-width: 801px) {
- .availability { top: 14%; white-space: nowrap; }
+ /* Follow the top of the canvas as the shell rises above it. */
+ .availability { top: calc(14% + (var(--frame-offset) + 12px - 14%) * var(--portrait-progress)); white-space: nowrap; }
  .roleCard { top: 34%; rotate: -8deg; font-size: calc(26px - clamp(0px, 26px - 2.2vw, 9px) * var(--portrait-progress)); }
  .languageCard { bottom: 24%; rotate: -8deg; }
  .actions { bottom: 8%; }
