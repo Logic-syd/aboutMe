@@ -2,6 +2,8 @@
 
 Public portfolio: https://yidan-builds.vercel.app/
 
+The homepage header and both Connect sections use the same [English CV](public/Yidan-Shao-CV.pdf). Replace that file with the approved two-page PDF when the CV changes. Keep the public URL stable.
+
 Portfolio built with Next.js App Router, TypeScript and Tailwind CSS, with English, German and Chinese interfaces. The homepage has a pixel playground, biography and Leaflet city map. `/projects` brings together the Three.js constellation and all seventeen project case studies, opening details within the collection.
 
 ## Local development
@@ -40,9 +42,15 @@ A system Chromium can be used by setting `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/p
 
 Run `npm run images:optimize` after adding or replacing a personal photo or large screenshot. It regenerates display copies and their manifest without overwriting originals. See [media and 3D performance notes](./docs/performance.md) for the loading, drag and history-return behavior.
 
+## Web Analytics
+
+Enable Web Analytics on the Vercel project serving yidan-builds.vercel.app and deploy. Open Analytics to see visitors and page views. The SDK tracks the homepage and the projects collection by pathname. Query strings and fragments are stripped from the reported URL.
+
+Only basic Web Analytics is enabled in the app. Project fragments, language changes, CV downloads and contact clicks do not send custom events. The analytics tests inspect the SDK queue locally without sending visits to Vercel.
+
 ## Deploy to Vercel
 
-The production site is published at https://about-me-henna-alpha.vercel.app/ and was verified in signed-out browser contexts on 8 October 2026. The Vercel project is connected to this GitHub repository, with `main` as the production branch. Future pushes to `main` update the same production domain.
+The production site is published at https://yidan-builds.vercel.app/. The Vercel project is connected to this GitHub repository, with `main` as the production branch. Future pushes to `main` update the same production domain.
 
 Import `Logic-syd/aboutMe` at https://vercel.com/new, keep the detected Next.js preset and repository root, then select Deploy. No environment variables or database are required. Alternatively run `npx vercel login` followed by `npx vercel --prod` from this directory. Keep deployment protection disabled for the production portfolio so recruiters can access it without signing in.
 
@@ -52,7 +60,7 @@ Project content is in `lib/projects.ts`; graph labels and contribution details a
 
 All seventeen projects include written case studies. Catch That Train presents three English phone captures together in a portrait gallery, with a dedicated case and a pixel-town station entry. Mountain Chess also includes two genuine product screenshots and verified Live Demo and Source Code links. Pfand Pause includes three desktop and two mobile screenshots of its verified 2.0 HTML5 release, a public source link and the owner's confirmed Game Jolt release link. The separate Danzhu sports mini-program case includes one user-provided screenshot of a Vue / uni-app running mini-program, with privacy redactions, and a verified link to the company website. Other commercial interfaces are not publicly shown. Original workflow illustrations are explicitly labeled and do not represent product screenshots. There are no proprietary code samples, fabricated employment dates, unverified outcome metrics, phone numbers, empty actions, or unverified demo/source links. The sports-education case distinguishes frontend camera and feedback integration from model training.
 
-Mountain Chess is an independently published game, documented as the eighth case with its own live and source links. The site uses system fonts, CSS diagrams, an original local SVG career map and a local SVG favicon, with no third-party tracking or external asset dependencies.
+Mountain Chess is an independently published game, documented as the eighth case with its own live and source links. The site uses system fonts, CSS diagrams, an original local SVG career map and a local SVG favicon.
 
 
 ## Homepage navigation
@@ -63,7 +71,7 @@ Refreshing the homepage starts at the introduction, including consecutive reload
 
 On `/projects`, selecting a card opens its details below the card row. The same reader opens directly below the constellation when a visitor follows a planet or its project link. Both entrances use the same slide animation. Each browser history entry remembers the active filter, constellation selection and where the reader opened. Closing a case from the list restores keyboard focus and the card’s previous offset within the viewport, including after a language change or a visit to a related case. Opening from a planet returns to the chart with the selected technology. Shared links without a saved position fall back to their project card. Wheel, touch and keyboard input can interrupt automatic scrolling; reduced motion and direct shared fragments reveal the content immediately. Only one reader stays mounted, and readers load on demand. The old per-project URLs are permanent redirects declared in `next.config.ts`, and the sitemap contains only the homepage and collection. No separate detail pages or project drawer are built. The homepage Projects navigation goes to `#work`, where the town’s All projects link and largest building lead to the collection.
 
-The homepage town is a playground for five personal projects: Mountain Chess, Catch That Train, Pfand Pause, Wordweave and the coffee map in development. Buildings and mobile location controls are buttons: the avatar walks to the chosen building, then opens its introduction and destination link. Reduced motion and the pause control skip the walk. Escape cancels a pending visit or dismisses the preview, restoring focus. Desktop previews anchor within the visible town; compact viewports use a modal sheet. Published products open from the preview in a new tab; the unreleased coffee map links to its inline case. The largest building introduces the playground and links to `/projects`. Four short engineering stories beside the town (below it on mobile) link directly to the renewable-energy API, State Grid, AI sports assessment and Wordweave readers. The All projects link sits beside the section heading.
+The homepage town is a playground for five personal projects: Mountain Chess, Catch That Train, Pfand Pause, Wordweave and the coffee map in development. Buildings and mobile location controls are buttons: the avatar walks to the chosen building, then opens its introduction and destination link. Reduced motion and the pause control skip the walk. Escape cancels a pending visit or dismisses the preview, restoring focus. Desktop previews anchor within the visible town; compact viewports use a modal sheet. Published products open from the preview in a new tab; the unreleased coffee map links to its inline case. The largest building introduces the playground and links to `/projects`. Four short engineering stories beside the town (below it on mobile) link directly to the renewable-energy API, AI sports assessment, public health curriculum and Wordweave readers. The All projects link sits beside the section heading.
 
 The town uses original pixel art in `public/images/town/`. Doorsteps in `components/pixel-town.tsx` use the 500 × 310 coordinates of `valley.png`. Each cell of `houses.png` is 120 × 96 pixels. The first row contains the gallery, café and mountain hut. The second row contains the station, bottle shop and Wordweave. Mobile controls use the same illustrations in the same order, with the names below the scene. The train stops animating offscreen, when paused and with reduced motion.
 

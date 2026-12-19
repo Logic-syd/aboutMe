@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
+import { CvLink } from '@/components/cv-link';
 import { SectionNavigation } from '@/components/section-navigation';
 import styles from './home-header.module.css';
 
@@ -73,6 +74,7 @@ export function HomeHeader() {
       <div className={styles.profiles}>
         <a href="https://linkedin.com/in/yidanshao/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4" /></svg><span>LinkedIn</span></a>
         <a href="https://github.com/Logic-syd" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.2-1.5 6.2-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.8 1.4a12.8 12.8 0 0 0-6.9 0C5.4.7 4.2 1.1 4.2 1.1a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.2 6.6 6.2 6.9a3.4 3.4 0 0 0-.8 2.7V22" /></svg><span>GitHub</span></a>
+        <CvLink compact />
       </div>
       <LanguageSwitcher />
       <div className={styles.menu} ref={menu} data-open={open} onPointerEnter={event => {

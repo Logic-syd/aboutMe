@@ -43,6 +43,8 @@
 .menuNavigation :global(.nav-full-label) { display: inline; }.menuNavigation :global(.nav-short-label) { display: none; }
 .profiles { display: flex; align-items: center; gap: 18px; padding: 0 16px; border: 1px solid #d5ddcf; border-radius: 28px; background: #f3f5ef; }
 .profiles a { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; font: 500 13px/1.4 var(--sans); color: #294733; white-space: nowrap; }
+.profiles a[download] { gap: 3px; }
+.profiles a[download] svg { display: block; width: 15px; height: 15px; }
 .profiles a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .profiles a:focus-visible { outline: 2px solid #315a42; outline-offset: 3px; border-radius: 4px; }
 .profiles svg { display: none; width: 19px; height: 19px; }
@@ -92,7 +94,11 @@
   .profiles svg { display: block; }
   .profiles a span { display: none; }
 }
-@media (max-width: 380px) { :global(.reference-home) .header:global(.site-header) { gap: 6px; } }
+@media (max-width: 380px) {
+  :global(.reference-home) .header:global(.site-header) { gap: 6px; padding-inline: 8px; }
+  .profiles a { width: 38px; }
+  .profiles a[download] svg { display: none; }
+}
 @media (max-width: 800px) and (max-height: 353px) {
   .panel { width: min(300px, calc(100vw - 36px)); }
   .menuNavigation :global(.nav-sections) { display: grid; grid-template-columns: 1fr 1fr; }

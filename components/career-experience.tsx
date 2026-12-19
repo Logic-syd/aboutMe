@@ -15,7 +15,7 @@ export function CareerExperience() {
     <div className="career-history-picker" role="group" aria-labelledby="career-history-title">
       {experiences.map(experience => <button key={experience.id} id={`company-${experience.id}`}
         onClick={() => setSelectedId(experience.id)} aria-pressed={selectedId === experience.id} aria-controls={`career-experience-${experience.id}`}>
-        <strong>{experience.company}</strong><span>{t(experience.city)}</span>
+        <strong>{experience.company}</strong><span>{experience.dates}</span>
       </button>)}
     </div>
     <div id="career-history-detail" className="career-history-panels" aria-live="polite">
@@ -23,6 +23,7 @@ export function CareerExperience() {
         className="career-history-detail" aria-hidden={selectedId !== experience.id} inert={selectedId !== experience.id}>
         <div className={`career-history-story ${workPhotos[experience.id] ? 'has-photo' : ''}`}>
           <div className="career-history-copy">
+            <p className="career-role">{t(experience.role)} · {t(experience.city)}</p>
             <h4>{t(experience.domain).replace(' · ', '\u00a0· ')}</h4>
             <p className="experience-description">{t(experience.description)}</p>
             <div className="experience-case-links">

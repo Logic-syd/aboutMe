@@ -5,6 +5,7 @@ import { SectionNavigation } from '@/components/section-navigation';
 import { LanguageSwitcher, Text } from '@/components/portfolio-language';
 import { GalleryViewer, PhotoViewer } from '@/components/photo-viewer';
 import { contactPhoto, springBreeze } from '@/lib/about';
+import { CvLink } from '@/components/cv-link';
 import { HomeHeader } from '@/components/home-header';
 
 export function Header({ detail = false, sidebar = false }: { detail?: boolean; sidebar?: boolean }) {
@@ -49,7 +50,7 @@ export function Contact({ variant = 'home' }: { variant?: 'home' | 'projects' })
       <PhotoViewer photo={contactPhoto} className="contact-photo" sizes="(max-width: 650px) 96px, (max-width: 800px) 180px, (max-width: 1280px) 20vw, 250px" />
       <div className="contact-copy">
         <a className="email-link" href="mailto:yidanshao622@gmail.com">yidanshao622@gmail.com <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
-        <div className="contact-profile-links">{[{ label: 'LinkedIn', href: 'https://linkedin.com/in/yidanshao/' }, { label: 'GitHub', href: 'https://github.com/Logic-syd' }].map(link => <a key={link.label} href={link.href}>{link.label}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a>)}</div>
+        <div className="contact-profile-links">{[{ label: 'LinkedIn', href: 'https://linkedin.com/in/yidanshao/' }, { label: 'GitHub', href: 'https://github.com/Logic-syd' }].map(link => <a key={link.label} href={link.href}>{link.label}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></a>)}<CvLink /></div>
       </div>
     </div>
   </section>;

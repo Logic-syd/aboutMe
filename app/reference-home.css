@@ -135,6 +135,8 @@
 .reference-home .career-history-story.has-photo { align-items: start; }
 .reference-home .career-team-photo .personal-photo-trigger { height: auto; aspect-ratio: 4 / 3; }
 .reference-home .career-history-copy { min-width: 0; }
+.reference-home .career-history-copy .career-role { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.reference-home .career-history-picker span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .reference-home .career-history-copy h4 {
   margin: 0 0 14px;
   font: 500 clamp(26px, 2.4vw, 34px)/1.2 var(--display-serif), Georgia, serif;

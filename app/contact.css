@@ -31,7 +31,7 @@
   padding-block: 8px 15px;
 }
 .contact-section .contact-copy svg { color: var(--primary); }
-.contact-section .contact-profile-links { display: flex; gap: 28px; margin-top: 22px; font-size: 15px; }
+.contact-section .contact-profile-links { display: flex; flex-wrap: wrap; gap: 14px clamp(14px, 3vw, 28px); margin-top: 22px; font-size: 15px; }
 .contact-section .contact-profile-links a { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 1px solid var(--contact-rule); }
 .contact-section .contact-profile-links svg { width: 14px; height: 14px; }
 .contact-section .contact-photo {

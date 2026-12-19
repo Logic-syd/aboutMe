@@ -28,6 +28,10 @@ test('Experience links follow the story while desktop company tabs stay in place
   }
   const experience = page.locator('#career-history');
   const picker = experience.locator('.career-history-picker');
+  await expect(picker.locator('button span')).toHaveText([
+    '04/2026 – 12/2026', '05/2023 – 04/2024', '07/2022 – 03/2023', '01/2021 – 07/2022', '03/2018 – 01/2021',
+  ]);
+  await expect(experience.locator('.career-role').first()).toHaveText('Senior Frontend Engineer · Munich');
   const measure = () => page.evaluate(() => ({
     height: document.querySelector('.career-history-browser')!.getBoundingClientRect().height,
     followingTop: document.querySelector('#skills')!.getBoundingClientRect().top + scrollY,
@@ -41,15 +45,15 @@ test('Experience links follow the story while desktop company tabs stay in place
       const company = picker.locator(`[aria-controls="career-experience-${id}"]`);
       await company.click();
       await expect(company).toHaveAttribute('aria-pressed', 'true');
-      const [name, city] = await company.locator('strong, span').evaluateAll(items => items.map(item => {
+      const [name, dates] = await company.locator('strong, span').evaluateAll(items => items.map(item => {
         const { left, right, top, height } = item.getBoundingClientRect();
         return { left, right, centerY: top + height / 2, text: item.textContent! };
       }));
-      expect(name.right).toBeLessThan(city.left);
-      expect(Math.abs(name.centerY - city.centerY)).toBeLessThan(1);
+      expect(name.right).toBeLessThan(dates.left);
+      expect(Math.abs(name.centerY - dates.centerY)).toBeLessThan(1);
       const selected = experience.locator(`#career-experience-${id}`);
       await expect(selected).toHaveAttribute('aria-hidden', 'false');
-      await expect(selected).toHaveAccessibleName(`${name.text} ${city.text}`);
+      await expect(selected).toHaveAccessibleName(`${name.text} ${dates.text}`);
       await expect(selected.getByRole('heading')).not.toContainText(name.text);
       await expect(selected.locator('.experience-description')).toBeVisible();
       await expect(experience.locator('.career-history-detail[aria-hidden="false"]')).toHaveCount(1);
@@ -127,7 +131,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#about h2')).toHaveText('Über mich');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/Muttersprache/, /Schulmaterial/]);
   await expect(page.locator('[data-feature-track]').last()).toContainText('KI-Engineering');
-  await expect(page.locator('.town-case p')).toHaveText([/API-Debugger/, /1.000 Beteiligten/, /WebSocket/, /KI-Aufrufe/]);
+  await expect(page.locator('.town-case p')).toHaveText([/API-Debugger.*HTTP 200/, /2 auf 8 Kameras/, /6 Wochen/, /3 weitere KI-Aufrufe/]);
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
   await expect(germanKeywords).toContainText('Erneuerbare Energien');
   await expect(germanKeywords).toContainText('KI & Bildung');
@@ -141,7 +145,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/母语/, /文具/]);
   await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
   await expect(page.locator('[data-feature-track]').last()).toContainText('AI 工程');
-  await expect(page.locator('.town-case p')).toHaveText([/在线 API 调试器/, /营业员和现场工人/, /重绘/, /三次 AI 模型/]);
+  await expect(page.locator('.town-case p')).toHaveText([/在线 API 调试器.*HTTP 200/, /2 路扩到 8 路/, /约 6 周/, /3 次模型调用/]);
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
   await expect(chineseKeywords).toContainText('可再生能源');
   await expect(chineseKeywords).toContainText('AI 与教育');
@@ -170,10 +174,10 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
   await expect(page.locator('.world-heading .town-projects-link')).toHaveAccessibleName('All projects');
-  await expect(page.locator('.town-case p')).toHaveText([/React and TypeScript/, /1,000 people/, /jQuery.*Canvas.*WebSocket/, /GitHub Actions.*three more AI calls/]);
+  await expect(page.locator('.town-case p')).toHaveText([/debugger.*HTTP 200/, /2 to 8 camera feeds/, /about 6 weeks/, /GitHub Actions.*3 more AI calls/]);
   const links = page.locator('.town-case');
   expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual([
-    '/projects#renewable-energy-api', '/projects#operations-monitoring', '/projects#sports-education', '/projects#wordweave',
+    '/projects#renewable-energy-api', '/projects#sports-education', '/projects#medical-curriculum', '/projects#wordweave',
   ]);
   await page.locator('.town-projects-link').click();
   await expect(page).toHaveURL('/projects');

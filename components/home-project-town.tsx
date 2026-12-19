@@ -5,19 +5,19 @@ import { Text } from '@/components/portfolio-language';
 const highlights = [
   {
     slug: 'renewable-energy-api', title: 'Energy API platform',
-    summary: 'I led European delivery of the React and TypeScript frontend and built the online API debugger.',
-  },
-  {
-    slug: 'operations-monitoring', title: 'State Grid',
-    summary: 'On a project of around 1,000 people, I designed components and work orders for service staff and field crews.',
+    summary: 'My debugger distinguishes network failures from business errors even when the API returns HTTP 200.',
   },
   {
     slug: 'sports-education', title: 'AI sports assessment',
-    summary: 'I moved the exam UI from jQuery to React and redrew only the Canvas elements changed by WebSocket updates.',
+    summary: 'When we scaled from 2 to 8 camera feeds, I helped fix freezes by reworking stream setup and cleanup.',
+  },
+  {
+    slug: 'medical-curriculum', title: '3D curriculum explorer',
+    summary: 'A backend engineer and I launched the new course system in about 6 weeks. I built the React and Three.js frontend.',
   },
   {
     slug: 'wordweave', title: 'Wordweave',
-    summary: 'I added checkpoints to GitHub Actions. After a failure, three more AI calls finished the missing article.',
+    summary: 'My GitHub Actions workflow resumed a failed run in 3 more AI calls without republishing the first article.',
   },
 ];
 
