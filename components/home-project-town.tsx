@@ -17,7 +17,7 @@ const highlights = [
   },
   {
     slug: 'wordweave', title: 'Wordweave',
-    summary: 'My GitHub Actions workflow resumed a failed run in 3 more AI calls without republishing the first article.',
+    summary: 'I resumed a failed AI publishing run with 7 more model calls. The first article stayed online unchanged.',
   },
 ];
 

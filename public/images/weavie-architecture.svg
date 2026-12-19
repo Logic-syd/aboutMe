@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1060" viewBox="0 0 1280 1060" role="img" aria-labelledby="title desc">
+  <title id="title">Weavie daily reading publishing architecture</title>
+  <desc id="desc">A GitHub Actions worker orchestrates source generation, shared translation, three learning variants, independent model review, local checks and bounded repairs. A private journal records checkpoints and request usage. Approved articles are appended separately to the public content branch, verified and cached by the reader.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L9 4.5 L0 9Z" fill="#334155"/></marker>
+    <marker id="bluearrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8Z" fill="#3566a0"/></marker>
+    <style>
+      text{font-family:Inter,"DejaVu Sans",Arial,sans-serif;fill:#16263b}
+      .kicker{font-size:15px;font-weight:700;letter-spacing:1.9px;fill:#536780}
+      .head{font-size:21px;font-weight:700}
+      .body{font-size:17px;fill:#42556d}
+      .small{font-size:15px;fill:#536780}
+      .edge{stroke:#334155;stroke-width:2.4;fill:none;marker-end:url(#arrow)}
+      .side{stroke:#3566a0;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#bluearrow);marker-start:url(#bluearrow)}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1280" height="1060" rx="22" fill="#f7f9fc"/>
+  <rect x="32" y="30" width="1216" height="88" rx="14" fill="#e4ecf7" stroke="#bfd1e6"/>
+  <text class="kicker" x="58" y="58">TRIGGER &amp; DATE</text>
+  <text class="head" x="58" y="86">GitHub Actions</text>
+  <text class="body" x="287" y="86">Berlin 23:00 / 23:30, 05:17 fallback · manual dispatch · serialized worker</text>
+  <path class="edge" d="M640 118 V153"/>
+  <rect x="32" y="155" width="1216" height="668" rx="18" fill="#fff" stroke="#cad6e5" stroke-width="2"/>
+  <text class="kicker" x="58" y="185">PRIVATE PUBLISHER · TYPESCRIPT / NODE.JS</text>
+  <text class="small" x="58" y="210">Preflight model access · skip complete dates · process missing article IDs</text>
+
+  <rect x="58" y="237" width="369" height="96" rx="12" fill="#edf3fb" stroke="#a9bfdb"/>
+  <text class="head" x="78" y="269">1  Draft English source</text>
+  <text class="body" x="78" y="295">Topic → original Markdown</text>
+  <text class="small" x="78" y="317">Length, structure, safe markup</text>
+  <path class="edge" d="M427 285 H463"/>
+  <rect x="465" y="237" width="369" height="96" rx="12" fill="#edf3fb" stroke="#a9bfdb"/>
+  <text class="head" x="485" y="269">2  Translate once</text>
+  <text class="body" x="485" y="295">Chunked, validated base</text>
+  <text class="small" x="485" y="317">Local sentence &amp; term IDs</text>
+  <path class="edge" d="M650 333 V350 H446 V370"/>
+
+  <rect x="58" y="372" width="776" height="116" rx="12" fill="#f2f6fc" stroke="#a9bfdb"/>
+  <text class="head" x="78" y="402">3  Edit and polish three learning levels</text>
+  <rect x="78" y="417" width="226" height="39" rx="7" fill="#e2ecf8"/>
+  <rect x="333" y="417" width="226" height="39" rx="7" fill="#d2e3f5"/>
+  <rect x="588" y="417" width="226" height="39" rx="7" fill="#bfd7ef"/>
+  <text class="body" text-anchor="middle" x="191" y="442">Low retention</text>
+  <text class="body" text-anchor="middle" x="446" y="442">Medium retention</text>
+  <text class="body" text-anchor="middle" x="701" y="442">High retention</text>
+  <text class="small" x="78" y="477">Shared base; preserve paragraph correspondence, citations and protected content</text>
+  <path class="edge" d="M446 488 V508 H243 V522"/>
+
+  <rect x="58" y="522" width="369" height="111" rx="12" fill="#ede9f7" stroke="#aa9aca"/>
+  <text class="head" x="78" y="552">4  Separate LLM review</text>
+  <text class="body" x="78" y="577">Source + three rendered versions</text>
+  <text class="small" x="78" y="601">Fidelity / naturalness / learning value</text>
+  <text class="small" x="78" y="621">Approval bound to exact text</text>
+  <path class="edge" d="M427 578 H463"/>
+  <rect x="465" y="522" width="369" height="111" rx="12" fill="#e7f2eb" stroke="#9abda7"/>
+  <text class="head" x="485" y="552">5  Local publication gate</text>
+  <text class="body" x="485" y="577">Zod + deterministic checks</text>
+  <text class="small" x="485" y="601">3 scores ≥4; no blocking issues</text>
+  <text class="small" x="485" y="621">Adjacent retention levels ≥30% apart</text>
+  <path class="edge" d="M650 633 V675"/>
+  <text class="small" x="664" y="657">pass</text>
+  <path class="edge" d="M465 606 H442 V655 H242 V675"/>
+  <text class="small" x="252" y="651">repairable failure</text>
+  <rect x="58" y="677" width="369" height="107" rx="12" fill="#fff1df" stroke="#e1b779"/>
+  <text class="head" x="78" y="707">Targeted repair · max 2 rounds</text>
+  <text class="body" x="78" y="732">Edit affected paragraphs / cards</text>
+  <text class="small" x="78" y="756">Revalidate and obtain fresh review</text>
+  <path class="edge" d="M58 734 H46 V575 H58"/>
+  <rect x="465" y="677" width="369" height="107" rx="12" fill="#dceee2" stroke="#8ab49a"/>
+  <text class="head" x="485" y="707">Approved article</text>
+  <text class="body" x="485" y="732">Stage JSON + manifest</text>
+  <text class="small" x="485" y="756">Append only; no unapproved content</text>
+
+  <rect x="880" y="237" width="342" height="182" rx="12" fill="#f1edf9" stroke="#b3a5cc"/>
+  <text class="kicker" x="902" y="266">MODEL API</text>
+  <text class="head" x="902" y="296">OpenAI Chat Completions</text>
+  <text class="body" x="902" y="324">gpt-4.1 · JSON object mode</text>
+  <text class="small" x="902" y="350">Separate requests per stage</text>
+  <text class="small" x="902" y="375">No model tool calling</text>
+  <text class="small" x="902" y="398">Owner key, server-side only</text>
+  <path class="side" d="M834 286 H880"/>
+  <rect x="880" y="442" width="342" height="342" rx="12" fill="#e5effb" stroke="#a9bfdb"/>
+  <text class="kicker" x="902" y="472">PRIVATE JOURNAL</text>
+  <text class="head" x="902" y="502">Date-scoped checkpoints</text>
+  <text class="body" x="902" y="531">Validated chunks, drafts, reviews</text>
+  <text class="small" x="902" y="558">Fingerprint-aware reuse</text>
+  <text class="small" x="902" y="582">Persist before each model attempt</text>
+  <path stroke="#b8cce4" d="M902 602 H1200"/>
+  <text class="head" x="902" y="632">Bounded usage</text>
+  <text class="body" x="902" y="660">50 attempts / 1.2M input chars</text>
+  <text class="small" x="902" y="686">Per-call caps and timeouts</text>
+  <text class="small" x="902" y="712">Restore counters across retries</text>
+  <text class="small" x="902" y="738">No automatic extra allowance</text>
+  <path class="side" d="M834 578 H880"/>
+  <path class="edge" d="M650 784 V858"/>
+
+  <rect x="32" y="859" width="1216" height="169" rx="16" fill="#eff5f0" stroke="#b7cdbd" stroke-width="2"/>
+  <text class="kicker" x="58" y="889">PUBLIC CONTENT &amp; READER · SEPARATE FROM MAIN / NETLIFY DEPLOYMENT</text>
+  <rect x="58" y="909" width="369" height="95" rx="12" fill="#fff" stroke="#abc3b1"/>
+  <text class="head" x="78" y="939">daily-content branch</text>
+  <text class="body" x="78" y="964">Edition JSON + SHA-256 index</text>
+  <text class="small" x="78" y="986">One or two immutable articles</text>
+  <path class="edge" d="M427 958 H463"/>
+  <rect x="465" y="909" width="369" height="95" rx="12" fill="#fff" stroke="#abc3b1"/>
+  <text class="head" x="485" y="939">Next.js reader</text>
+  <text class="body" x="485" y="964">Verify hash, cache in IndexedDB</text>
+  <text class="small" x="485" y="986">Refresh partial editions; key-free reading</text>
+  <path class="edge" d="M243 1004 V1016 H1051 V1004"/>
+  <rect x="880" y="909" width="342" height="95" rx="12" fill="#fff" stroke="#abc3b1"/>
+  <text class="head" x="902" y="939">Publication monitoring</text>
+  <text class="body" x="902" y="964">Dated feed / checksum / count</text>
+  <text class="small" x="902" y="986">Separate checks + issue tracking</text>
+</svg>

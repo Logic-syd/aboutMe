@@ -143,7 +143,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'My debugger distinguishes network failures from business errors even when the API returns HTTP 200.': { de: 'Mein API-Debugger zeigt Netzwerkfehler und fachliche Fehler trotz HTTP 200 getrennt an.', zh: '我开发的在线 API 调试器保留原始响应，让接入方能区分网络故障和 HTTP 200 下的业务错误。' },
   'When we scaled from 2 to 8 camera feeds, I helped fix freezes by reworking stream setup and cleanup.': { de: 'Beim Ausbau von 2 auf 8 Kameras half ich, die Bildaussetzer zu beheben.', zh: '摄像头从 2 路扩到 8 路后，画面偶尔卡住。我优化了初始化和资源释放，和团队一起解决了卡顿。' },
   'A backend engineer and I launched the new course system in about 6 weeks. I built the React and Three.js frontend.': { de: 'Zu zweit brachten wir die neue Kurswahl in rund 6 Wochen online. Ich baute das Frontend.', zh: '我独立负责 React 和 Three.js 前端，与一名后端工程师合作，约 6 周上线北大公共卫生学院的新版课程系统。' },
-  'My GitHub Actions workflow resumed a failed run in 3 more AI calls without republishing the first article.': { de: 'Dank meiner Checkpoints reichten 3 weitere KI-Aufrufe für den fehlenden Artikel.', zh: '我按篇保存发布进度。一次任务中断后，追加 3 次模型调用就补齐了缺失的文章，已发布的文章保持不变。' },
+  'I resumed a failed AI publishing run with 7 more model calls. The first article stayed online unchanged.': { de: 'Mit 7 weiteren Modellaufrufen veröffentlichte ich den zweiten Artikel. Der erste blieb unverändert online.', zh: '第二篇文章生成失败后，我从断点恢复，追加 7 次模型调用完成发布。已上线的第一篇保持不变。' },
   'A little town of personal projects.': { de: 'Eine kleine Stadt voller eigener Projekte.', zh: '欢迎来到我的项目游乐场。' },
   'Each building is a personal project. Pick a place, try a game or explore something I’ve built.': { de: 'Jedes Gebäude steht für ein persönliches Projekt. Such dir einen Ort aus, probiere ein Spiel oder entdecke etwas, das ich gebaut habe.', zh: '小镇里都是我的个人项目。点开一栋建筑，体验小游戏，或探索我做的小工具。' },
   'For the stories behind all my projects, visit Projects.': { de: 'Die Geschichten hinter all meinen Projekten findest du unter Projekte.', zh: '想看全部项目的详细介绍，请点击下方的「项目」。' },
@@ -319,7 +319,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'medical-curriculum': { de: 'Eine React-/Three.js-Neugestaltung eines bestehenden Public-Health-Curriculumsystems mit interaktivem 3D-Wissensexplorer und Kurswahloberflächen.', zh: '用 React 和 Three.js 重新设计现有公共卫生课程系统，将交互式 3D 知识探索与选课界面结合。' },
   'catch-that-train': { de: 'Ein hochformatiges Handy-Browserspiel über das Erreichen eines Zuges in China. Vier Reisende durchqueren sechs Bahnhöfe und müssen Zeit, Energie, Orientierung und alltägliche Unterbrechungen abwägen.', zh: '一个讲述在中国赶火车的竖屏手机网页游戏。四位旅客经过六个车站，在时间、体力、路线和日常突发状况之间作出选择。' },
   'love-story-theater': { de: 'Ich habe diese Gesprächs-App für einen Freund während einer Trennung gebaut. Gemeinsame Erinnerungen und Beziehungsdetails wurden zu hoffnungsvollen fiktiven Geschichten.', zh: '我为一个正在经历分手的朋友做了这个对话应用，将共同回忆与关系细节变成充满希望的虚构故事。' },
-  wordweave: { de: 'Ich begann Wordweave für mein eigenes Sprachenlernen und fand es so nützlich, dass ich weiter daran arbeite. Die KI-gestützte Web-App mit Browsererweiterung hilft chinesischsprachigen Menschen beim Englisch- und Deutschlernen: mit Vokabeln im Kontext sowie Hör- und Sprechübungen.', zh: 'Wordweave 最初是我为自己学习语言做的工具，用着觉得很有帮助，就继续做了下去。这是面向中文使用者学习英语和德语的 AI 辅助网页应用与浏览器扩展，包含语境词汇、听力和口语练习。' },
+  wordweave: { de: 'Ich habe Wordweave (Weavie) für mein eigenes Sprachenlernen entwickelt. In der Next.js-App und der Chrome-Erweiterung bleiben neue Wörter im Satzkontext. Für die tägliche Lektüre erstelle ich automatisch drei zweisprachige Fassungen pro englischem Artikel.', zh: '我为自己学外语做了 Wordweave（Weavie）。在 Next.js 网页和 Chrome 插件中，生词都能结合原句理解。我还开发了每日发布流程，把每篇英文文章做成三种英文保留量不同的双语读本。' },
 };
 for (const project of projects) translations[project.description] = projectCopy[project.slug];
 
@@ -591,7 +591,18 @@ Free translation and optional AI|Kostenlose Übersetzung und optionale KI|免费
 Session-only keys and bounded local caching|Sitzungsbezogene Schlüssel und begrenzter lokaler Cache|仅会话内密钥与有界本地缓存
 Browser-local articles and audio|Artikel und Audio lokal im Browser|浏览器本地文章与音频
 Shared web vocabulary and learning progress|Gemeinsamer Wortschatz und Lernfortschritt im Web|共享网页词汇与学习进度
-Local persistence without an account|Lokales Speichern ohne Konto|无需账户的本地持久化`;
+Local persistence without an account|Lokales Speichern ohne Konto|无需账户的本地持久化
+One translation for three reading levels|Eine Übersetzung für drei Lesestufen|一次翻译生成三档双语读本
+Separate editorial review|Gesonderte redaktionelle Prüfung|单独调用模型审校
+Zod and paragraph alignment checks|Zod-Prüfung und Absatzabgleich|Zod 结构校验与段落对齐
+Berlin scheduling with morning fallback|Berliner Ortszeit und morgendlicher Nachlauf|按柏林时间调度，清晨补跑
+Independent releases on daily-content|Einzelveröffentlichung auf daily-content|在 daily-content 分支按篇发布
+Deduplicated failure reports|Fehlermeldungen zusammenführen|同类故障合并到同一工单
+Checkpoints per article and date|Zwischenstände je Artikel und Datum|按日期和文章保存断点
+Local vocabulary IDs|Lokale Vergabe der Vokabel-IDs|本地分配词条 ID
+Cumulative request limits|Gemeinsames Anfragelimit für alle Versuche|跨重试累计请求额度
+SHA-256 verification before caching|SHA-256-Prüfung vor dem Speichern|缓存前核验 SHA-256
+Refresh incomplete editions|Unvollständige Ausgaben aktualisieren|更新未出齐的当日内容`;
 for (const row of technicalLabels.split('\n')) {
   const [en, de, zh] = row.split('|');
   translations[en] = { de, zh };

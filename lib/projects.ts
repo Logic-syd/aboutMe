@@ -470,23 +470,22 @@ export const projects: Project[] = [
     kind: 'independent', slug: 'wordweave', number: '17', title: 'Wordweave', shortTitle: 'English and German through everyday practice',
     graphTitle: 'Wordweave', category: 'Personal product · Full-stack AI language learning', organization: 'Independent project',
     status: 'In development',
-    description: 'I started Wordweave for my own language learning and found it useful enough to keep building. It’s an AI-assisted web app and browser extension for Chinese speakers learning English and German, with contextual vocabulary, listening and speaking practice.',
+    description: 'I built Wordweave (Weavie) to learn languages in context. My Next.js app and Chrome extension keep new words in their original sentences. For daily reading, I built a publisher that turns each English article into three bilingual versions.',
     caseHeadings: { problem: 'A tool for my own learning', approach: 'The engineering behind the practice' },
-    tags: ['Next.js / React', 'TypeScript / Zod', 'PostgreSQL / Prisma', 'LLM APIs / DeepSeek', 'Chrome Extension / MV3', 'IndexedDB'], role: 'Independent full-stack developer · Web app and browser extension',
+    tags: ['Next.js / React', 'OpenAI / Zod', 'GitHub Actions', 'TypeScript / Node.js', 'Chrome MV3', 'IndexedDB'], role: 'Independent full-stack developer · Web app and browser extension',
     contributions: [
       ['Reading, listening and speaking interfaces', 'Next.js pages and server API routes', 'Desktop word popovers and mobile word cards'],
-      ['Structured model-output validation', 'Stable paragraph alignment', 'Protected Markdown, code and links'],
-      ['Earlier private-workspace schema and migrations', 'Transactional article versions', 'Server-side quotas and idempotency'],
-      ['Learner-supplied model credentials', 'Bounded parallel generation and retries', 'Validated output before saving'],
+      ['One translation for three reading levels', 'Separate editorial review', 'Zod and paragraph alignment checks'],
+      ['Berlin scheduling with morning fallback', 'Independent releases on daily-content', 'Deduplicated failure reports'],
+      ['Checkpoints per article and date', 'Local vocabulary IDs', 'Cumulative request limits'],
       ['English webpage translation and source restoration', 'Free translation and optional AI', 'Session-only keys and bounded local caching'],
-      ['Browser-local articles and audio', 'Shared web vocabulary and learning progress', 'Local persistence without an account']
+      ['SHA-256 verification before caching', 'Refresh incomplete editions', 'Shared web vocabulary and learning progress']
     ],
     problem: 'The useful part for me is keeping vocabulary connected to what I’m reading. A full translation can hide the expression I want to learn; an isolated word loses its sentence. I wanted to keep both close at hand, with a way to save an expression and return to it later.',
     responsibilities: [
-      'Built the Next.js / React reading, listening and speaking interfaces, with daily material, source comparison, contextual word cards and vocabulary review.',
-      'Added browser-local articles, audio imports, vocabulary and progress with IndexedDB, plus optional AI requests using the learner’s own credentials.',
-      'Implemented generation validation, bounded retries and duplicate-request handling; retained the earlier Prisma / PostgreSQL backend and private API workflows.',
-      'Built a Manifest V3 extension with free translation, optional AI, progressive paragraph rendering, original-text restoration and bounded local caching.'
+      'Built the React reader, vocabulary review, listening and speaking exercises, plus a Manifest V3 extension for reading on other sites.',
+      'Wrote a TypeScript worker that reuses one translation across three levels, checks each version and publishes approved articles individually.',
+      'On 16 December, I recovered the second article with 7 more requests, bringing the total to 27 for both articles.',
     ],
     decisions: [
       { title: 'Preserve the source', text: 'Markdown is parsed into stable paragraph IDs. Code blocks bypass the model; inline code and links use protected placeholders. The result must preserve paragraph order, IDs and protected content, so readers can compare each learning paragraph with its original.' },
@@ -503,16 +502,16 @@ export const projects: Project[] = [
       { label: 'Source Code', href: 'https://github.com/Logic-syd/wordweave' }
     ],
     screenshots: [
-      { src: '/images/wordweave-reading-workspace.png', width: 1440, height: 900, label: 'Reading', alt: 'Wordweave’s bilingual reading workspace with a left import sidebar, contextual English vocabulary and the original article.', caption: 'Contextual reading · Current source build, captured locally with a bundled sample.' },
-      { src: '/images/wordweave-listening-workspace.png', width: 1440, height: 900, label: 'Listening', alt: 'Wordweave listening practice with a material inbox, playback controls, a comprehension question and optional transcript.', caption: 'Listening practice · Current source build, captured locally with a bundled sample.' },
-      { src: '/images/wordweave-speaking-workspace.png', width: 1440, height: 900, label: 'Speaking', alt: 'Wordweave Read Along with an article inbox and sentence-by-sentence English speaking practice.', caption: 'Read Along · Current source build, captured locally with a bundled passage.' }
+      { src: '/images/wordweave-live-read.png', width: 1440, height: 900, label: 'Reading', alt: 'Daily technical reading with two articles and highlighted English expressions.', caption: 'Daily reading · Two articles and three levels of English in the text.' },
+      { src: '/images/wordweave-live-listen.png', width: 1440, height: 900, label: 'Listening', alt: 'Wordweave listening practice with a material inbox, playback controls, a comprehension question and optional transcript.', caption: 'Listening · Import audio or practise with the daily passage.' },
+      { src: '/images/wordweave-live-speak.png', width: 1440, height: 900, label: 'Speaking', alt: 'Wordweave Read Along with an article inbox and sentence-by-sentence English speaking practice.', caption: 'Speaking · Listen and repeat one sentence at a time.' }
     ],
     mobileScreenshots: [
-      { src: '/images/wordweave-mobile-word-card.png', width: 390, height: 844, label: 'Word card', alt: 'Wordweave’s mobile reader with a contextual vocabulary card beside a bundled reading sample.', caption: 'Mobile word card · Current source build, captured locally.' },
-      { src: '/images/wordweave-mobile-speaking.png', width: 390, height: 844, label: 'Speaking practice', alt: 'The mobile Wordweave Read Along interface showing an English passage and sentence controls.', caption: 'Mobile Read Along · Current source build, captured locally.' }
+      { src: '/images/wordweave-live-card.png', width: 390, height: 844, label: 'Word card', alt: 'Mobile word card for “product catalog service” with its original sentence and usage notes.', caption: 'Vocabulary · Check a term against the sentence where it appeared.' },
+      { src: '/images/wordweave-live-speak-m.png', width: 390, height: 844, label: 'Speaking practice', alt: 'The mobile Wordweave Read Along interface showing an English passage and sentence controls.', caption: 'Mobile practice · Repeat the current sentence.' }
     ],
     mobileDescription: 'The reading sidebar folds away on phones. Word cards stay close to the passage, and the Listen, Speak and Read entries connect the web app’s learning modes.',
     mobileHighlights: ['Read with contextual word cards.', 'Practise short passages sentence by sentence.', 'Keep web vocabulary and progress in the current browser.'],
-    screenshotCredit: { label: 'Wordweave source used for these captures', href: 'https://github.com/Logic-syd/wordweave/tree/827f33a6669c18699e668e1a2d7e69fabcda6c6f' }
+    screenshotCredit: { label: 'Captured on the live site · 19 Dec 2026', href: 'https://weavie.netlify.app/read' }
   }
 ];

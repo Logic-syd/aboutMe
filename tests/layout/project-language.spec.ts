@@ -121,3 +121,32 @@ test('project examples show the implementation and preserve the selected Wordwea
     await expect(chapter.getByRole('tabpanel')).toContainText(readerTranslations[last.text][lang]);
   }
 });
+
+test('Wordweave publishing stages and recovery evidence are localized', async ({ page }) => {
+  await page.goto('/projects#wordweave');
+  const reader = page.locator('#reader-wordweave');
+  const language = page.getByRole('group', { name: 'Website language' });
+  await reader.locator('#reader-wordweave-workflow-tab').click();
+  const workflow = reader.locator('#reader-wordweave-workflow');
+  await expect(workflow.locator('a')).toHaveAttribute('href', '/images/weavie-architecture.svg');
+  await expect.poll(() => workflow.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1280);
+  for (const [locale, text] of [['Deutsch', 'Modellaufruf'], ['中文', '审校'], ['English', 'separate model call']]) {
+    await language.getByRole('button', { name: locale, exact: true }).click();
+    for (const button of await workflow.getByRole('button').all()) {
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      if (page.viewportSize()!.width > 800) expect((await workflow.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    }
+    await workflow.getByRole('button').nth(2).click();
+    await expect(reader.locator('#wordweave-stage > [aria-hidden=false]')).toContainText(text);
+  }
+  await reader.locator('#reader-wordweave-recovery-tab').click();
+  const recovery = reader.locator('#reader-wordweave-recovery');
+  await expect(recovery.locator('ol strong')).toHaveText(['18', '20', '20', '27', '27']);
+  await expect(recovery.locator('ol a').nth(3)).toHaveAttribute('href', /runs\/49809898828$/);
+  for (const [locale, phrase] of [['English', '2,185 English words'], ['中文', '2,185 词'], ['Deutsch', '2.185 englische Wörter']]) {
+    await language.getByRole('button', { name: locale, exact: true }).click();
+    await expect(recovery).toContainText(phrase);
+    expect(await recovery.evaluate(section => section.scrollWidth - section.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

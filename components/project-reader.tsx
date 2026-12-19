@@ -11,6 +11,7 @@ import { WorkProjectReader } from '@/components/work-project-reader';
 import { MobileGallery, PortraitGallery } from '@/components/project-gallery';
 import { Diagram } from '@/components/diagram';
 import { TranslationScope, usePortfolioLanguage } from '@/components/portfolio-language';
+import { WordweavePublishing, WordweaveRecovery } from './wordweave-publishing';
 import { wordweaveNotes } from '@/lib/project-practice';
 import { readerTranslations } from '@/lib/reader-translations';
 import { displayImage } from '@/lib/image-assets';
@@ -38,7 +39,9 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
     { id: 'overview', label: 'Overview' },
     ...(screens.length ? [{ id: 'screens', label: 'Screenshots' }] : []),
     ...(project.mobileScreenshots?.length ? [{ id: 'mobile', label: 'Mobile interface' }] : []),
-    { id: 'workflow', label: 'Workflow' },
+    ...(project.slug === 'wordweave'
+      ? [{ id: 'workflow', label: 'Publishing' }, { id: 'recovery', label: 'Recovery' }]
+      : [{ id: 'workflow', label: 'Workflow' }]),
     { id: 'engineering', label: 'Engineering notes' },
     ...(project.slug === 'wordweave' ? [{ id: 'testing', label: 'Testing & reliability' }] : []),
     ...(project.delivery ? [{ id: 'delivery', label: 'Project outcome' }] : []),
@@ -72,7 +75,8 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
         {project.screenshotCredit && <a className="reader-credit" href={project.screenshotCredit.href} target="_blank" rel="noopener noreferrer">{t(project.screenshotCredit.label)} <UniverseArrow /></a>}
       </CaseChapter>)}
       {tab === 'mobile' && project.mobileScreenshots && <MobileGallery id={`${prefix}-mobile`} screens={project.mobileScreenshots} description={project.mobileDescription} highlights={project.mobileHighlights} />}
-      {tab === 'workflow' && <CaseChapter id={`${prefix}-workflow`} title={t('Workflow')}><div className="reader-workflow"><Diagram project={project} compact /></div></CaseChapter>}
+      {tab === 'recovery' && <WordweaveRecovery />}
+      {tab === 'workflow' && (project.slug === 'wordweave' ? <WordweavePublishing /> : <CaseChapter id={`${prefix}-workflow`} title={t('Workflow')}><div className="reader-workflow"><Diagram project={project} compact /></div></CaseChapter>)}
       {tab === 'engineering' && (<CaseChapter id={`${prefix}-engineering`} title={t(project.caseHeadings?.approach ?? 'Behind the interface')}>
         <CaseNotes label={t('Engineering notes')} notes={project.decisions.map(item => ({ label: t(item.title), title: t(item.title), body: <p>{t(item.text)}</p> }))} />
       </CaseChapter>)}

@@ -18,8 +18,8 @@ export const solarChecks = [
 export const wordweaveNotes = [
   {
     label: 'Daily publishing',
-    title: 'Resuming a partially published edition',
-    text: 'I built a TypeScript publishing workflow in GitHub Actions that saves progress separately for each article. When one article passed review and the other stalled, I resumed the unfinished article from its checkpoint. Three more model calls completed that edition without changing the article already online.',
+    title: 'Keeping retries within the daily budget',
+    text: 'Before each model attempt I save the counters and checkpoints for that Berlin date. A retry inherits the same default limits of 50 attempts and 1.2 million input characters. After moving daily publishing from DeepSeek to OpenAI, I kept provider records separate. Failed runs open or update a GitHub issue by failure category.',
   },
   {
     label: 'Duplicate grading',
