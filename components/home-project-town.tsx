@@ -5,7 +5,11 @@ import { Text } from '@/components/portfolio-language';
 const highlights = [
   {
     slug: 'renewable-energy-api', title: 'Energy API platform',
-    summary: 'My debugger distinguishes network failures from business errors even when the API returns HTTP 200.',
+    summary: 'I led frontend delivery for the European launch of Sungrow’s portal, designed the API debugger and defined API contracts with backend engineers.',
+  },
+  {
+    slug: 'wordweave', title: 'Weavie',
+    summary: 'I built an AI language app. A checkpoint let me finish the second article with 7 more model calls, leaving the first intact.',
   },
   {
     slug: 'sports-education', title: 'AI sports assessment',
@@ -14,10 +18,6 @@ const highlights = [
   {
     slug: 'medical-curriculum', title: '3D curriculum explorer',
     summary: 'A backend engineer and I launched the new course system in about 6 weeks. I built the React and Three.js frontend.',
-  },
-  {
-    slug: 'wordweave', title: 'Wordweave',
-    summary: 'I resumed a failed AI publishing run with 7 more model calls. The first article stayed online unchanged.',
   },
 ];
 

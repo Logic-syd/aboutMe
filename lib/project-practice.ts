@@ -24,7 +24,7 @@ export const wordweaveNotes = [
   {
     label: 'Duplicate grading',
     title: 'Preventing duplicate model calls',
-    text: 'In the earlier server-backed version of Wordweave, I used Prisma transactions and PostgreSQL transaction-level advisory locks to prevent duplicate grading. My integration test verifies that a concurrent request returns HTTP 409 and a later retry reuses the saved grade. The mock model provider receives exactly one call.',
+    text: 'In the earlier server-backed version of Weavie, I used Prisma transactions and PostgreSQL transaction-level advisory locks to prevent duplicate grading. My integration test verifies that a concurrent request returns HTTP 409 and a later retry reuses the saved grade. The mock model provider receives exactly one call.',
   },
   {
     label: 'Translation gaps',

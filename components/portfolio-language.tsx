@@ -31,7 +31,7 @@ export function PortfolioLanguageProvider({ children }: { children: ReactNode })
 
 export const usePortfolioLanguage = () => useContext(LanguageContext);
 
-// Keep case-specific meanings (e.g. “Reading” in Wordweave) local to the reader.
+// Keep case-specific meanings (e.g. “Reading” in Weavie) local to the reader.
 export function TranslationScope({ dictionary, children }: {
   dictionary: Record<string, { de: string; zh: string }>; children: ReactNode;
 }) {

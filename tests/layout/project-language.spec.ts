@@ -54,19 +54,24 @@ test('the active API case and completed sample switch languages together', async
   }
 });
 
-test('Wordweave retains the selected screenshot and topic while translating the reader', async ({ page }) => {
+test('Weavie retains the selected screenshot and topic while translating the reader', async ({ page }) => {
   await page.goto('/projects#wordweave');
   const reader = page.locator('#reader-wordweave');
   const language = page.getByRole('group', { name: 'Website language' });
   const wordweave = projects.find(project => project.slug === 'wordweave')!;
+  const heading = reader.locator('#reader-wordweave-title');
+  await expect(heading).toHaveText('Weavie');
+  await expect(page.locator('#open-wordweave h3')).toHaveText('Weavie');
   await reader.getByRole('tab', { name: 'Screenshots' }).click();
   await reader.getByRole('button', { name: 'Listening', exact: true }).click();
   await language.getByRole('button', { name: '中文' }).click();
+  await expect(heading).toHaveText('Weavie');
   await expect(reader.locator('.reader-image-picker button[aria-pressed=true]')).toHaveText('听力');
   await expect(reader.locator('figcaption')).toHaveText(readerTranslations[wordweave.screenshots![1].caption].zh);
   await reader.locator('[id$="-engineering-tab"]').click();
   await reader.locator('.case-note-tabs button').nth(1).click();
   await language.getByRole('button', { name: 'Deutsch' }).click();
+  await expect(heading).toHaveText('Weavie');
   await expect(reader.locator('.case-note-panel[aria-hidden=false] p')).toHaveText(readerTranslations[wordweave.decisions[1].text].de);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
@@ -100,7 +105,7 @@ test('the builder translates its options but preserves visitor input', async ({ 
   }
 });
 
-test('project examples show the implementation and preserve the selected Wordweave test across languages', async ({ page }) => {
+test('project examples show the implementation and preserve the selected Weavie test across languages', async ({ page }) => {
   await page.goto('/projects#ronghe-pay');
   await expect(page.locator('#reader-ronghe-pay-payments')).toContainText(fingardPayments.text);
   await page.goto('/projects#isolarcloud');
@@ -122,7 +127,7 @@ test('project examples show the implementation and preserve the selected Wordwea
   }
 });
 
-test('Wordweave publishing stages and recovery evidence are localized', async ({ page }) => {
+test('Weavie publishing stages and recovery evidence are localized', async ({ page }) => {
   await page.goto('/projects#wordweave');
   const reader = page.locator('#reader-wordweave');
   const language = page.getByRole('group', { name: 'Website language' });

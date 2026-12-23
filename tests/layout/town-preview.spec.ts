@@ -29,7 +29,7 @@ test('buildings introduce the playground and personal projects before offering d
   const preview = page.locator('[data-town-preview]');
   const destinations = [
     ['All projects', 'A little town of personal projects.', '/projects'],
-    ['Wordweave', 'Wordweave.', 'https://weavie.netlify.app/'],
+    ['Weavie', 'Weavie.', 'https://weavie.netlify.app/'],
     ['Mountain hut', 'Mountain Chess.', 'https://logic-syd.github.io/chessOffline/dist/'],
     ['The station', 'Catch That Train!', 'https://logic-syd.github.io/catchThatTrain-/'],
     ['Bottle shop', 'Pfand Pause.', 'https://gamejolt.com/games/pfand-pause/1106213'],
@@ -90,7 +90,7 @@ test('the coffee preview explains its unreleased status and the main building li
 
 test('the highlighted personal case opens its reader directly from the town', async ({ page }) => {
   await page.goto('/#work');
-  await page.locator('.town-guide').getByRole('link', { name: 'Wordweave', exact: true }).click();
+  await page.locator('.town-guide').getByRole('link', { name: 'Weavie', exact: true }).click();
   await expect(page).toHaveURL('/projects#wordweave');
   await expect(page.locator('#reader-wordweave')).toBeInViewport();
 });
@@ -119,11 +119,11 @@ test('the avatar walks before the preview opens, and pending visits can be cance
   await page.clock.fastForward(1500);
   await expect(preview).toHaveCount(0);
   await expect(cabin).toBeFocused();
-  await page.getByRole('button', { name: 'Explore Wordweave', exact: true }).click();
+  await page.getByRole('button', { name: 'Explore Weavie', exact: true }).click();
   await expect(avatar).toHaveAttribute('data-walking', 'true');
   await town.getByRole('button', { name: 'Pause motion', exact: true }).click();
   await expect(avatar).toHaveAttribute('data-walking', 'false');
-  await expect(preview.getByRole('heading', { name: 'Wordweave.', exact: true })).toBeVisible();
+  await expect(preview.getByRole('heading', { name: 'Weavie.', exact: true })).toBeVisible();
 });
 
 test('the phone controls open a readable modal with keyboard focus and restore the page after closing', async ({ page }) => {

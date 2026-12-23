@@ -21,7 +21,7 @@ const places: { id: PlaceId; name: string; tab: string; x: number; y: number; ti
   { id: 'cabin', name: 'Mountain hut', tab: 'Chess', x: 376, y: 118, title: 'Mountain Chess.', description: 'A chess companion for hiking breaks, with a computer opponent, saved games and offline play after the first online setup.', slugs: ['mountain-chess'], action: 'Play chess' },
   { id: 'station', name: 'The station', tab: 'Train', x: 98, y: 243, title: 'Catch That Train!', description: 'A game about rushing for a train in China. Choose a traveller, find your way through the station and balance time, energy and unexpected interruptions.', slugs: ['catch-that-train'], action: 'Play the game' },
   { id: 'bottles', name: 'Bottle shop', tab: 'Pfand', x: 240, y: 245, title: 'Pfand Pause.', description: 'A bottle-return puzzle inspired by life in Germany. Sort bottles through twenty untimed rounds, then try glass sorting and a packaging quiz.', slugs: ['pfand-pause'], action: 'Play the game' },
-  { id: 'post', name: 'Wordweave', tab: 'Wordweave', x: 376, y: 241, title: 'Wordweave.', description: 'An AI-assisted language-learning app I started for myself, with contextual vocabulary, listening and speaking practice in English and German.', slugs: ['wordweave'], action: 'Try Wordweave' },
+  { id: 'post', name: 'Weavie', tab: 'Weavie', x: 376, y: 241, title: 'Weavie.', description: 'An AI-assisted language-learning app I started for myself, with contextual vocabulary, listening and speaking practice in English and German.', slugs: ['wordweave'], action: 'Try Weavie' },
 ];
 
 const mapX = (value: number) => `${100 * value / 500}%`;

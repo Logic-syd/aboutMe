@@ -71,7 +71,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Full-stack projects & AI': { de: 'Fullstack-Projekte & KI', zh: '全栈项目与 AI' },
   'API platform lead': { de: 'API-Plattformleitung', zh: 'API 平台负责人' },
   'Renewable energy': { de: 'Erneuerbare Energien', zh: '可再生能源' },
-  'Building Wordweave': { de: 'Ich entwickle Wordweave', zh: '正在开发 Wordweave' },
+  'Building Weavie': { de: 'Ich entwickle Weavie', zh: '正在开发 Weavie' },
   'AI language learning': { de: 'Sprachenlernen mit KI', zh: 'AI 语言学习' },
   'AI applications': { de: 'KI-Anwendungen', zh: 'AI 应用' },
   'Hiking & chess': { de: 'Wandern & Schach', zh: '徒步与国际象棋' },
@@ -140,10 +140,10 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Design & testing': { de: 'Design und Tests', zh: '设计与测试' },
   'I use Figma to turn design specifications into interactive web interfaces.': { de: 'Ich nutze Figma, um Designvorgaben nachzuvollziehen und als interaktive Weboberflächen umzusetzen.', zh: '我用 Figma 查看设计稿和界面细节，把设计落实为可交互的网页。' },
   '3D curriculum explorer': { de: '3D-Kursübersicht', zh: '三维课程图谱' },
-  'My debugger distinguishes network failures from business errors even when the API returns HTTP 200.': { de: 'Mein API-Debugger zeigt Netzwerkfehler und fachliche Fehler trotz HTTP 200 getrennt an.', zh: '我开发的在线 API 调试器保留原始响应，让接入方能区分网络故障和 HTTP 200 下的业务错误。' },
+  'I led frontend delivery for the European launch of Sungrow’s portal, designed the API debugger and defined API contracts with backend engineers.': { de: 'Ich leitete den Frontend-Rollout in Europa, entwarf den API-Debugger und plante die APIs mit dem Backend-Team.', zh: '我主导阳光电源 API 平台的前端开发和欧洲上线，设计在线调试流程，并与后端团队共同制定接口规范。' },
   'When we scaled from 2 to 8 camera feeds, I helped fix freezes by reworking stream setup and cleanup.': { de: 'Beim Ausbau von 2 auf 8 Kameras half ich, die Bildaussetzer zu beheben.', zh: '摄像头从 2 路扩到 8 路后，画面偶尔卡住。我优化了初始化和资源释放，和团队一起解决了卡顿。' },
   'A backend engineer and I launched the new course system in about 6 weeks. I built the React and Three.js frontend.': { de: 'Zu zweit brachten wir die neue Kurswahl in rund 6 Wochen online. Ich baute das Frontend.', zh: '我独立负责 React 和 Three.js 前端，与一名后端工程师合作，约 6 周上线北大公共卫生学院的新版课程系统。' },
-  'I resumed a failed AI publishing run with 7 more model calls. The first article stayed online unchanged.': { de: 'Mit 7 weiteren Modellaufrufen veröffentlichte ich den zweiten Artikel. Der erste blieb unverändert online.', zh: '第二篇文章生成失败后，我从断点恢复，追加 7 次模型调用完成发布。已上线的第一篇保持不变。' },
+  'I built an AI language app. A checkpoint let me finish the second article with 7 more model calls, leaving the first intact.': { de: 'Dank eines Checkpoints konnte ich den zweiten Artikel mit 7 weiteren Modellaufrufen veröffentlichen. Der erste blieb unverändert.', zh: '我开发了这款 AI 语言学习应用。发布中断后，我从断点恢复，追加 7 次模型调用完成第二篇文章，第一篇保持不变。' },
   'A little town of personal projects.': { de: 'Eine kleine Stadt voller eigener Projekte.', zh: '欢迎来到我的项目游乐场。' },
   'Each building is a personal project. Pick a place, try a game or explore something I’ve built.': { de: 'Jedes Gebäude steht für ein persönliches Projekt. Such dir einen Ort aus, probiere ein Spiel oder entdecke etwas, das ich gebaut habe.', zh: '小镇里都是我的个人项目。点开一栋建筑，体验小游戏，或探索我做的小工具。' },
   'For the stories behind all my projects, visit Projects.': { de: 'Die Geschichten hinter all meinen Projekten findest du unter Projekte.', zh: '想看全部项目的详细介绍，请点击下方的「项目」。' },
@@ -154,8 +154,8 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'An AI-assisted language-learning app I started for myself, with contextual vocabulary, listening and speaking practice in English and German.': { de: 'Eine KI-gestützte Sprachlern-App, die ich für mich selbst begonnen habe: mit Vokabeln im Kontext sowie Hör- und Sprechübungen auf Englisch und Deutsch.', zh: '最初为自己做的 AI 语言学习工具，通过上下文记单词，也可以练习英语和德语的听力、口语。' },
   'Play chess': { de: 'Schach spielen', zh: '来下棋' },
   'Play the game': { de: 'Spiel starten', zh: '开始游戏' },
-  'Try Wordweave': { de: 'Wordweave ausprobieren', zh: '体验 Wordweave' },
-  'Wordweave.': { de: 'Wordweave.', zh: 'Wordweave' },
+  'Try Weavie': { de: 'Weavie ausprobieren', zh: '体验 Weavie' },
+  'Weavie.': { de: 'Weavie.', zh: 'Weavie' },
   'Commercial work': { de: 'Berufliche Projekte', zh: '工作项目' },
   'The studio': { de: 'Das Studio', zh: '工作室' },
   'Commercial projects.': { de: 'Berufliche Projekte.', zh: '工作项目' },
@@ -189,7 +189,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Native': { de: 'Muttersprache', zh: '母语' },
   'Germany drew me with its engineering and working culture.': { de: 'Die Ingenieurs- und Arbeitskultur hat mich nach Deutschland gezogen.', zh: '德国的技术文化和工作氛围吸引我来到这里。' },
   'After two years, life here is better than I imagined. I’m building my life and career here for the long term.': { de: 'Nach zwei Jahren ist das Leben hier schöner, als ich es mir vorgestellt hatte. Hier baue ich langfristig mein Leben und meine berufliche Zukunft auf.', zh: '生活了两年，发现这里比想象中更美好。我打算在德国长期生活，也在这里继续发展自己的技术事业。' },
-  'Wordweave started with my own language learning. I’m building its web app and browser extension alongside my frontend work on energy platforms.': { de: 'Wordweave begann mit meinem eigenen Sprachenlernen. Neben meiner Frontend-Arbeit an Energieplattformen entwickle ich die Web-App und die Browsererweiterung weiter.', zh: 'Wordweave 最初是为我自己的语言学习做的工具。在能源平台的前端工作之外，我也持续开发它的网页应用和浏览器扩展。' },
+  'Weavie started with my own language learning. I’m building its web app and browser extension alongside my frontend work on energy platforms.': { de: 'Weavie begann mit meinem eigenen Sprachenlernen. Neben meiner Frontend-Arbeit an Energieplattformen entwickle ich die Web-App und die Browsererweiterung weiter.', zh: 'Weavie 最初是为我自己的语言学习做的工具。在能源平台的前端工作之外，我也持续开发它的网页应用和浏览器扩展。' },
   'Cities I’ve called home': { de: 'Städte, die mein Zuhause waren', zh: '那些住过的城市' },
   'Open the map': { de: 'Karte öffnen', zh: '打开地图' },
   'Close map': { de: 'Karte schließen', zh: '收起地图' },
@@ -319,7 +319,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'medical-curriculum': { de: 'Eine React-/Three.js-Neugestaltung eines bestehenden Public-Health-Curriculumsystems mit interaktivem 3D-Wissensexplorer und Kurswahloberflächen.', zh: '用 React 和 Three.js 重新设计现有公共卫生课程系统，将交互式 3D 知识探索与选课界面结合。' },
   'catch-that-train': { de: 'Ein hochformatiges Handy-Browserspiel über das Erreichen eines Zuges in China. Vier Reisende durchqueren sechs Bahnhöfe und müssen Zeit, Energie, Orientierung und alltägliche Unterbrechungen abwägen.', zh: '一个讲述在中国赶火车的竖屏手机网页游戏。四位旅客经过六个车站，在时间、体力、路线和日常突发状况之间作出选择。' },
   'love-story-theater': { de: 'Ich habe diese Gesprächs-App für einen Freund während einer Trennung gebaut. Gemeinsame Erinnerungen und Beziehungsdetails wurden zu hoffnungsvollen fiktiven Geschichten.', zh: '我为一个正在经历分手的朋友做了这个对话应用，将共同回忆与关系细节变成充满希望的虚构故事。' },
-  wordweave: { de: 'Ich habe Wordweave (Weavie) für mein eigenes Sprachenlernen entwickelt. In der Next.js-App und der Chrome-Erweiterung bleiben neue Wörter im Satzkontext. Für die tägliche Lektüre erstelle ich automatisch drei zweisprachige Fassungen pro englischem Artikel.', zh: '我为自己学外语做了 Wordweave（Weavie）。在 Next.js 网页和 Chrome 插件中，生词都能结合原句理解。我还开发了每日发布流程，把每篇英文文章做成三种英文保留量不同的双语读本。' },
+  wordweave: { de: 'Ich habe Weavie für mein eigenes Sprachenlernen entwickelt. In der Next.js-App und der Chrome-Erweiterung bleiben neue Wörter im Satzkontext. Für die tägliche Lektüre erstelle ich automatisch drei zweisprachige Fassungen pro englischem Artikel.', zh: '我为自己学外语做了 Weavie。在 Next.js 网页和 Chrome 插件中，生词都能结合原句理解。我还开发了每日发布流程，把每篇英文文章做成三种英文保留量不同的双语读本。' },
 };
 for (const project of projects) translations[project.description] = projectCopy[project.slug];
 
@@ -332,7 +332,7 @@ Object.assign(translations, {
   'Personal project': { de: 'Eigenes Projekt', zh: '个人项目' },
   'Independent project': { de: 'Eigenes Projekt', zh: '独立项目' },
   'AI sports assessment · Danzhu': { de: 'KI-Sportbewertung · Danzhu', zh: 'AI 体育测评 · 淡竹' },
-  'Wordweave · Personal project': { de: 'Wordweave · Eigenes Projekt', zh: 'Wordweave · 个人项目' },
+  'Weavie · Personal project': { de: 'Weavie · Eigenes Projekt', zh: 'Weavie · 个人项目' },
   'API platform leadership · iSolarCloud': { de: 'API-Plattformleitung · iSolarCloud', zh: 'API 平台负责人与 iSolarCloud' },
   'AI sports assessment · Mobile training': { de: 'KI-Sportbewertung · Mobiles Training', zh: 'AI 体育测评与移动训练' },
   'SME financing · International systems': { de: 'KMU-Finanzierung · Internationale Systeme', zh: '中小企业融资与国际化系统' },
@@ -401,7 +401,7 @@ const projectLabels: Record<string, { de: [string, string]; zh: [string, string]
   'medical-curriculum': { de: ['PKU Public-Health-Curriculum', 'Alleinige Frontend-Entwicklung · Ein Backend-Kollege'], zh: ['北大公共卫生课程', '独立前端开发 · 一位后端协作者'] },
   'catch-that-train': { de: ['Catch That Train!', 'Eigenständige Entwicklung'], zh: ['赶上那班火车！', '独立开发'] },
   'love-story-theater': { de: ['Love Story Theater', 'Eigenständige Fullstack-Entwicklung'], zh: ['Love Story Theater', '独立全栈开发'] },
-  wordweave: { de: ['Wordweave', 'Eigenständige Fullstack-Entwicklung · Web-App und Browsererweiterung'], zh: ['Wordweave 语境', '独立全栈开发 · 网页应用与浏览器扩展'] },
+  wordweave: { de: ['Weavie', 'Eigenständige Fullstack-Entwicklung · Web-App und Browsererweiterung'], zh: ['Weavie', '独立全栈开发 · 网页应用与浏览器扩展'] },
 };
 for (const project of projects) {
   const label = projectLabels[project.slug];
