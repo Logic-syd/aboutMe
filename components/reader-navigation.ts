@@ -10,7 +10,10 @@ export type ChapterNavigation = {
 export function followChapter(event: MouseEvent<HTMLAnchorElement>) {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  const { hash } = event.currentTarget;
+  return selectChapter(event.currentTarget.hash);
+}
+
+export function selectChapter(hash: string) {
   if (window.location.hash !== hash) window.history.pushState({ ...window.history.state }, '', hash || window.location.pathname + window.location.search);
   return hash.slice(1);
 }

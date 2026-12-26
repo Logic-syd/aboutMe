@@ -61,8 +61,8 @@ test('a shared Weavie chapter opens inline and history restores it after closing
   await page.goto(recovery);
   await expect(page).toHaveURL(recovery);
   await expect(page.locator('#project-list #reader-wordweave-recovery')).toBeInViewport();
-  await expect(page.locator('#reader-wordweave-recovery-tab')).toHaveAttribute('aria-selected', 'true');
-  await page.locator('#reader-wordweave-workflow-tab').click();
+  await expect(page.locator('#reader-wordweave-engineering-tab')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('#reader-wordweave-workflow-question').click();
   await expect(page).toHaveURL('/projects/view/weavie#reader-wordweave-workflow');
   await expect(page.locator('#reader-wordweave-workflow')).toBeInViewport();
   await page.locator('#reader-wordweave .reader-close').click();

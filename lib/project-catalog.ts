@@ -9,9 +9,9 @@ export const highlights = [
     summary: 'I led Sungrow’s European frontend launch and built a debugger that separates API and network errors.',
   },
   {
-    slug: 'wordweave', chapter: 'recovery', title: 'Weavie',
-    tech: 'TypeScript · OpenAI · Zod',
-    summary: 'I resumed a failed publishing run from a checkpoint and finished the second article in 7 more model calls.',
+    slug: 'wordweave', chapter: 'overview', title: 'Weavie',
+    tech: 'React · TypeScript · Chrome MV3',
+    summary: 'I built a Chrome extension and a web app where readers choose how much English to keep in a translation.',
   },
   {
     slug: 'sports-education', chapter: 'scaling', title: 'AI sports assessment',
@@ -41,9 +41,9 @@ export const cardCopy: Record<string, { en: string; de: string; zh: string }> = 
     zh: '我负责阳光电源 API 平台欧洲站的前端交付，开发了在线调试器，让接入方能区分网络故障和接口业务错误。',
   },
   wordweave: {
-    en: 'I recovered a failed AI publishing run from a checkpoint. With 7 more model calls, I finished the second article and kept the first intact.',
-    de: 'Nach einem Abbruch setzte ich am letzten Speicherpunkt an. Mit 7 weiteren Modellaufrufen wurde der zweite Artikel fertig. Der erste blieb unverändert.',
-    zh: '每日文章发布中断后，我从检查点恢复任务，再调用 7 次模型就完成了第二篇，已发布的第一篇保持不变。',
+    en: 'I built a Chrome extension and a web app that let readers keep English phrases in a translation and save them with the original sentence.',
+    de: 'Ich habe eine Chrome-Erweiterung und eine Web-App entwickelt, mit denen Lernende englische Wendungen im übersetzten Text lesen und mit dem Originalsatz speichern können.',
+    zh: '我做了一款 Chrome 插件和一个语言学习网站。读者可以在译文中保留英语短语，连同原句一起收藏。',
   },
   'sports-education': {
     en: 'When we went from 2 to 8 camera feeds, the video sometimes froze. I helped fix it by changing how we started and released streams.',

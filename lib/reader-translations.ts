@@ -3,6 +3,7 @@ import { gameReaderTranslations } from './game-reader-translations';
 import { personalReaderTranslations } from './personal-reader-translations';
 import { solarReaderTranslations } from './solar-reader-translations';
 import { sportsReaderTranslations } from './sports-reader-translations';
+import { weavieReaderTranslations } from './weavie-reader-translations';
 import { workReaderTranslations } from './work-reader-translations';
 
 // Imported by the on-demand project reader, not the homepage or catalog.
@@ -12,7 +13,9 @@ export const readerTranslations: Record<string, { de: string; zh: string }> = {
   ...personalReaderTranslations,
   ...solarReaderTranslations,
   ...sportsReaderTranslations,
+  ...weavieReaderTranslations,
   ...workReaderTranslations,
+  'CV': { de: 'Lebenslauf', zh: '简历' },
   'Overview': { de: 'Überblick', zh: '概览' },
   'Project focus': { de: 'Schwerpunkt', zh: '项目重点' },
   'The problem': { de: 'Die Aufgabe', zh: '要解决的问题' },

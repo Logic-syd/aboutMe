@@ -111,15 +111,15 @@ test('each town highlight goes straight to its evidence and Back returns to the 
   await page.goto('/#work');
   for (const [slug, chapter, heading] of [
     ['renewable-energy-api', 'demo', 'API request debugger'],
-    ['wordweave', 'recovery', 'Seven more requests finished the edition'],
+    ['wordweave', 'overview', 'English retained'],
     ['sports-education', 'scaling', 'Stream stalls with eight cameras'],
     ['medical-curriculum', 'approach', 'Dragging, picking and repeated interaction'],
   ]) {
     const link = page.locator(`[aria-labelledby="featured-${slug}"]`);
     await link.click();
     const id = `reader-${slug}-${chapter}`;
-    await expect(page).toHaveURL(`/projects/view/${slug === 'wordweave' ? 'weavie' : slug}#${id}`);
-    const target = page.locator(`#${id} h2`);
+    await expect(page).toHaveURL(slug === 'wordweave' ? '/projects/view/weavie' : `/projects/view/${slug}#${id}`);
+    const target = page.locator(slug === 'wordweave' ? '#weavie-level' : `#${id} h2`);
     await expect(target).toHaveText(heading);
     await expect(target).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.project-reader')).toHaveCount(1);

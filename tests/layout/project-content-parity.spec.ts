@@ -226,16 +226,24 @@ test('inline galleries preserve running context, mobile explanations and the thr
   await expect(reader.locator('.case-running-figure a')).toHaveAttribute('href', '/images/danzhu-running-redacted.png');
   await completeChapter(page, reader.locator('#reader-running-mini-program-running-product'));
 
-  for (const slug of ['wordweave', 'pfand-pause']) {
-    await page.locator(`#open-${slug}`).click();
-    reader = page.locator(`#reader-${slug}`);
-    await reader.getByRole('tab', { name: 'Mobile interface', exact: true }).click();
-    await expect(reader.locator('.case-mobile-copy p')).not.toBeEmpty();
-    await expect(reader.locator('.case-mobile-copy li').first()).toBeVisible();
-    await reader.getByRole('group', { name: 'Choose a mobile screenshot' }).getByRole('button').last().click();
-    await expect(reader.locator('.case-mobile-screen a').first()).toHaveAttribute('target', '_blank');
-    await completeChapter(page, reader.locator('[data-case-screen]'));
-  }
+  await page.locator('#open-wordweave').click();
+  reader = page.locator('#reader-wordweave');
+  await reader.getByRole('tab', { name: 'Product' }).click();
+  await reader.getByRole('button', { name: 'Mobile', exact: true }).click();
+  await expect(reader.locator('#weavie-gallery h3')).toContainText('Look up a phrase');
+  await reader.getByRole('button', { name: 'Next screenshot' }).click();
+  await expect(reader.locator('#weavie-gallery h3')).toContainText('Practise on a phone');
+  await expect(reader.locator('.reader-screen a').first()).toHaveAttribute('href', '/images/weavie-web-speak-m.png');
+  await completeChapter(page, reader.locator('[data-case-screen="chapter"]'));
+
+  await page.locator('#open-pfand-pause').click();
+  reader = page.locator('#reader-pfand-pause');
+  await reader.getByRole('tab', { name: 'Mobile interface', exact: true }).click();
+  await expect(reader.locator('.case-mobile-copy p')).not.toBeEmpty();
+  await expect(reader.locator('.case-mobile-copy li').first()).toBeVisible();
+  await reader.getByRole('group', { name: 'Choose a mobile screenshot' }).getByRole('button').last().click();
+  await expect(reader.locator('.case-mobile-screen a').first()).toHaveAttribute('target', '_blank');
+  await completeChapter(page, reader.locator('[data-case-screen="chapter"]'));
 
   await page.locator('#open-catch-that-train').click();
   reader = page.locator('#reader-catch-that-train');

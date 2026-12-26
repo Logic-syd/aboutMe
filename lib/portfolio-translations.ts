@@ -51,6 +51,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'Project workflow': { de: 'Projektablauf', zh: '项目流程' },
   'Used by schools': { de: 'An Schulen eingesetzt', zh: '已在学校使用' },
   'Public source': { de: 'Quellcode öffentlich einsehbar', zh: '源码可公开查看' },
+  'Chrome extension 2.0.0': { de: 'Chrome-Erweiterung 2.0.0', zh: 'Chrome 插件 2.0.0' },
   'In development': { de: 'In Entwicklung', zh: '开发中' },
   'Something in common?': { de: 'Etwas gemeinsam?', zh: '发现共同的兴趣了吗？' },
   'Close project': { de: 'Projekt schließen', zh: '收起项目' },
@@ -154,7 +155,7 @@ export const translations: Record<string, { de: string; zh: string }> = {
   'I use Figma to turn design specifications into interactive web interfaces.': { de: 'Ich nutze Figma, um Designvorgaben nachzuvollziehen und als interaktive Weboberflächen umzusetzen.', zh: '我用 Figma 查看设计稿和界面细节，把设计落实为可交互的网页。' },
   '3D curriculum explorer': { de: '3D-Kursübersicht', zh: '三维课程图谱' },
   'I led Sungrow’s European frontend launch and built a debugger that separates API and network errors.': { de: 'Ich leitete den Frontend-Rollout in Europa. Mein Debugger unterscheidet API- und Netzwerkfehler.', zh: '我负责阳光电源欧洲站前端上线，开发了能区分接口错误和网络故障的在线调试器。' },
-  'I resumed a failed publishing run from a checkpoint and finished the second article in 7 more model calls.': { de: 'Nach dem Abbruch brauchte ich ab dem Checkpoint 7 weitere Modellaufrufe für den zweiten Artikel.', zh: '发布中断后，我从断点恢复，追加 7 次模型调用完成第二篇文章，已发布的首篇保持不变。' },
+  'I built a Chrome extension and a web app where readers choose how much English to keep in a translation.': { de: 'In meiner Chrome-Erweiterung und Web-App wählen Lernende, wie viel Englisch in der Übersetzung bleibt.', zh: '我做了 Chrome 插件和学习网站，读者可以自己选在译文中保留多少英文。' },
   'I helped fix video freezes when we scaled from 2 to 8 camera feeds.': { de: 'Beim Ausbau von 2 auf 8 Kameras half ich, Bildaussetzer zu beheben.', zh: '摄像头从 2 路扩到 8 路后，我和团队一起解决了视频卡顿。' },
   'I built the frontend for a course map we launched in about 6 weeks.': { de: 'Ich baute das Frontend der Kurskarte, die wir in rund 6 Wochen online brachten.', zh: '我负责课程图谱的前端开发，与后端同事用约 6 周完成改版上线。' },
   'A little town of personal projects.': { de: 'Eine kleine Stadt voller eigener Projekte.', zh: '欢迎来到我的项目游乐场。' },
@@ -332,7 +333,7 @@ const projectCopy: Record<string, { de: string; zh: string }> = {
   'medical-curriculum': { de: 'Eine React-/Three.js-Neugestaltung eines bestehenden Public-Health-Curriculumsystems mit interaktivem 3D-Wissensexplorer und Kurswahloberflächen.', zh: '用 React 和 Three.js 重新设计现有公共卫生课程系统，将交互式 3D 知识探索与选课界面结合。' },
   'catch-that-train': { de: 'Ein hochformatiges Handy-Browserspiel über das Erreichen eines Zuges in China. Vier Reisende durchqueren sechs Bahnhöfe und müssen Zeit, Energie, Orientierung und alltägliche Unterbrechungen abwägen.', zh: '一个讲述在中国赶火车的竖屏手机网页游戏。四位旅客经过六个车站，在时间、体力、路线和日常突发状况之间作出选择。' },
   'love-story-theater': { de: 'Ich habe diese Gesprächs-App für einen Freund während einer Trennung gebaut. Gemeinsame Erinnerungen und Beziehungsdetails wurden zu hoffnungsvollen fiktiven Geschichten.', zh: '我为一个正在经历分手的朋友做了这个对话应用，将共同回忆与关系细节变成充满希望的虚构故事。' },
-  wordweave: { de: 'Ich habe Weavie für mein eigenes Sprachenlernen entwickelt. In der Next.js-App und der Chrome-Erweiterung bleiben neue Wörter im Satzkontext. Für die tägliche Lektüre erstelle ich automatisch drei zweisprachige Fassungen pro englischem Artikel.', zh: '我为自己学外语做了 Weavie。在 Next.js 网页和 Chrome 插件中，生词都能结合原句理解。我还开发了每日发布流程，把每篇英文文章做成三种英文保留量不同的双语读本。' },
+  wordweave: { de: 'Mit meiner Chrome-Erweiterung und Web-App wählen Lernende, wie viel Englisch in einer chinesischen Übersetzung bleibt.', zh: '我独立开发并上线了 Chrome 插件和学习网站。读中文译文时，你可以选择保留多少英文。' },
 };
 for (const project of projects) translations[project.description] = projectCopy[project.slug];
 
@@ -343,6 +344,7 @@ Object.assign(translations, {
   'Backend': { de: 'Backend', zh: '后端' },
   'AI & automation': { de: 'KI & Automatisierung', zh: 'AI 与自动化' },
   'Personal project': { de: 'Eigenes Projekt', zh: '个人项目' },
+  'Personal AI project': { de: 'Eigenes KI-Projekt', zh: '独立 AI 产品' },
   'Independent project': { de: 'Eigenes Projekt', zh: '独立项目' },
   'AI sports assessment · Danzhu': { de: 'KI-Sportbewertung · Danzhu', zh: 'AI 体育测评 · 淡竹' },
   'Weavie · Personal project': { de: 'Weavie · Eigenes Projekt', zh: 'Weavie · 个人项目' },
@@ -599,16 +601,16 @@ Server-side quotas and idempotency|Serverseitige Kontingente und Idempotenz|服�
 Learner-supplied model credentials|Eigene Modellzugangsdaten der Lernenden|学习者自备模型凭证
 Bounded parallel generation and retries|Begrenzte parallele Generierung und Wiederholungen|有界并行生成与重试
 Validated output before saving|Ausgaben vor dem Speichern prüfen|保存前校验输出
-English webpage translation and source restoration|Englische Webseiten übersetzen und Originale wiederherstellen|英文网页翻译与原文恢复
-Free translation and optional AI|Kostenlose Übersetzung und optionale KI|免费翻译与可选 AI
+Progressive translation of English and German pages|Englische und deutsche Seiten abschnittsweise übersetzen|英语和德语网页随滚动逐段翻译
+Local notebook with JSON backups|Lokales Vokabelheft mit JSON-Backup|本地生词本与 JSON 备份
 Session-only keys and bounded local caching|Sitzungsbezogene Schlüssel und begrenzter lokaler Cache|仅会话内密钥与有界本地缓存
 Browser-local articles and audio|Artikel und Audio lokal im Browser|浏览器本地文章与音频
 Shared web vocabulary and learning progress|Gemeinsamer Wortschatz und Lernfortschritt im Web|共享网页词汇与学习进度
 Local persistence without an account|Lokales Speichern ohne Konto|无需账户的本地持久化
 One translation for three reading levels|Eine Übersetzung für drei Lesestufen|一次翻译生成三档双语读本
-Separate editorial review|Gesonderte redaktionelle Prüfung|单独调用模型审校
+Independent review with Terra|Unabhängige Prüfung durch Terra|Terra 独立审校
 Zod and paragraph alignment checks|Zod-Prüfung und Absatzabgleich|Zod 结构校验与段落对齐
-Berlin scheduling with morning fallback|Berliner Ortszeit und morgendlicher Nachlauf|按柏林时间调度，清晨补跑
+Weekly selection of licensed articles|Wöchentliche Auswahl lizenzierter Artikel|每周自动筛选授权文章
 Independent releases on daily-content|Einzelveröffentlichung auf daily-content|在 daily-content 分支按篇发布
 Deduplicated failure reports|Fehlermeldungen zusammenführen|同类故障合并到同一工单
 Checkpoints per article and date|Zwischenstände je Artikel und Datum|按日期和文章保存断点

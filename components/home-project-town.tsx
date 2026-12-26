@@ -11,7 +11,7 @@ export function HomeProjectTown({ children }: { children: React.ReactNode }) {
       <div className="world-viewport"><div className="world-town"><span id="town" className="world-anchor" /><PixelTown townOnly embedded /></div></div>
       <div className="town-guide">
         {highlights.map(({ slug, chapter, title, tech, summary }) => (
-          <Link key={slug} prefetch={false} href={`${projectPath(slug)}#reader-${slug}-${chapter}`} className="town-case" aria-labelledby={`featured-${slug}`}>
+          <Link key={slug} prefetch={false} href={chapter === 'overview' ? projectPath(slug) : `${projectPath(slug)}#reader-${slug}-${chapter}`} className="town-case" aria-labelledby={`featured-${slug}`}>
             <h3 id={`featured-${slug}`}><Text>{title}</Text><UniverseArrow /></h3>
             <span className="town-tech">{tech}</span>
             <p><Text>{summary}</Text></p>

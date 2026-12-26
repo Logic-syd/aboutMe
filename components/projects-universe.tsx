@@ -232,7 +232,7 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
   };
   // A legacy hash can open a case before Next registers the new pathname.
   const openedProject = projects.find(project => project.slug === opened);
-  const expansion = openedProject && <ProjectExpansion key={opened} project={openedProject}
+  const expansion = openedProject && <ProjectExpansion key={`reader-${opened}`} project={openedProject}
     chapterId={chapterId} onChapterChange={setChapterId}
     expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />;
   return <>
@@ -266,21 +266,23 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
           <h2 id="catalog-title">{t('Explore the collection')}<sup>{projects.length}</sup></h2>
           <div className="catalog-filters" role="group" aria-label={t('Filter projects')}>{filters.map(item => <button key={item.value} aria-pressed={filter === item.value} onClick={() => chooseFilter(item.value)}><span className="filter-label">{t(item.label)}</span><span className="filter-count">{item.value === 'all' ? projects.length : projects.filter(project => project.kind === item.value).length}</span></button>)}</div>
         </div>
-        <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
-          {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
+        <div className="universe-project-grid">{rows.flatMap(row => {
+          // Keep the reader keyed directly under the grid when a rotation changes its row.
+          const cards = row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
             <a id={`open-${project.slug}`} href={projectPath(project.slug)} onClick={event => onProjectLink(event, project.slug)} aria-expanded={!reveal.belowOrbit && opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
               <div className="project-card-copy">
                 <ProjectPlanet project={project} />
-                <div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
+                <div className="project-card-meta"><span>{t(project.card?.category ?? (project.kind === 'independent' ? 'Personal project' : project.organization))}</span></div>
                 <h3>{t(project.graphTitle ?? project.title)}</h3>
                 <p>{cardCopy[project.slug]?.[language] ?? t(project.description)}</p>
-                <div className="project-card-bottom"><span>{project.tags.slice(0, 3).join(' / ')}</span></div>
+                <div className="project-card-bottom"><span>{project.card?.stack ?? project.tags.slice(0, 3).join(' / ')}</span></div>
               </div>
             </a>
-          </article>)}
-          {!reveal.belowOrbit && opened && row.some(project => project.slug === opened) && expansion}
-        </Fragment>)}</div>
+          </article>);
+          if (!reveal.belowOrbit && expansion && row.some(project => project.slug === opened)) cards.push(expansion);
+          return cards;
+        })}</div>
         <noscript><nav className="catalog-fallback" aria-label="All projects"><h3>All projects</h3><ul>{projects.map(project => <li id={project.slug} key={project.slug}><a href={`/projects#${project.slug}`}>{project.graphTitle ?? project.title}</a><p>{project.description}</p><p>{project.tags.join(' · ')}</p></li>)}</ul></nav></noscript>
       </section>
       {contact}

@@ -5,6 +5,7 @@ import { cardCopy } from '../../lib/project-catalog';
 import { caseDemos, caseIntroductions } from '../../lib/project-case-introductions';
 import { translations } from '../../lib/portfolio-translations';
 import { readerTranslations } from '../../lib/reader-translations';
+import { extensionViews, publishingStages, engineeringTopics, productCaptions } from '../../lib/weavie-case';
 
 test('all 17 cards use localized engineering highlights independently of the reader copy', async ({ page }) => {
   await page.goto('/projects');
@@ -21,7 +22,8 @@ test('all 17 cards use localized engineering highlights independently of the rea
     expect(copy.en).not.toBe(project.description);
     expect(new Set(Object.values(copy)).size).toBe(3);
   }
-  await expect(page.locator('#open-wordweave')).toContainText('7 more model calls');
+  await expect(page.locator('#open-wordweave')).toContainText('Chrome extension and a web app');
+  await expect(page.locator('#open-wordweave')).not.toContainText('model calls');
   await expect(page.locator('#open-sports-education')).toContainText('2 to 8 camera feeds');
   await expect(page.locator('#open-medical-curriculum')).toContainText('about 6 weeks');
 });
@@ -48,7 +50,13 @@ test('both reader languages cover every project narrative and screenshot', () =>
     }
   }
   const examples = [fingardPayments, ...solarChecks, ...wordweaveNotes];
-  for (const text of [...examples.flatMap(note => [note.title, note.text]), ...wordweaveNotes.map(note => note.label)]) {
+  const readerCopy = [...examples.flatMap(note => [note.title, note.text]), ...wordweaveNotes.map(note => note.label),
+    ...Object.values(productCaptions).flatMap(views => views.flatMap(item => [item.title, item.description])),
+    ...engineeringTopics.flatMap(topic => [topic.question, topic.answer, topic.proof, ...topic.rows.flat(),
+      ...topic.evidence.map(item => item.label), ...('teaser' in topic ? [topic.teaser, topic.title] : [])]),
+    ...extensionViews.flatMap(view => [view.label, view.alt, view.caption, view.title, view.body, view.detail, view.link]),
+    ...publishingStages.flatMap(stage => [stage.label, stage.summary, stage.title, stage.body, stage.detail, stage.link])];
+  for (const text of readerCopy) {
     for (const lang of ['de', 'zh'] as const) {
       if (!copy[text]?.[lang]?.trim() || copy[text][lang] === text) missing.push(`Example (${lang}): ${text}`);
     }
@@ -83,13 +91,16 @@ test('Weavie retains the selected screenshot and topic while translating the rea
   const heading = reader.locator('#reader-wordweave-title');
   await expect(heading).toHaveText('Weavie');
   await expect(page.locator('#open-wordweave h3')).toHaveText('Weavie');
-  await reader.getByRole('tab', { name: 'Screenshots' }).click();
-  await reader.getByRole('button', { name: 'Listening', exact: true }).click();
+  await reader.getByRole('tab', { name: 'Product' }).click();
+  await reader.getByRole('button', { name: 'Web app', exact: true }).click();
+  await reader.getByRole('button', { name: 'Next screenshot' }).click();
   await language.getByRole('button', { name: '中文' }).click();
   await expect(heading).toHaveText('Weavie');
-  await expect(reader.locator('.reader-image-picker button[aria-pressed=true]')).toHaveText('听力');
-  await expect(reader.locator('figcaption')).toHaveText(readerTranslations[wordweave.screenshots![1].caption].zh);
+  await expect(reader.locator('#weavie-gallery h3')).toHaveText(readerTranslations[productCaptions.screens[1].title].zh);
+  await expect(reader.locator('.reader-screen img')).toHaveAttribute('alt', readerTranslations[wordweave.screenshots![1].alt].zh);
   await reader.locator('[id$="-engineering-tab"]').click();
+  await reader.locator('a[href$="-testing"]').click();
+  await reader.locator('a[href$="-decisions"]').click();
   await reader.locator('.case-note-tabs button').nth(1).click();
   await language.getByRole('button', { name: 'Deutsch' }).click();
   await expect(heading).toHaveText('Weavie');
@@ -133,7 +144,8 @@ test('project examples show the implementation and preserve the selected Weavie 
   for (const note of solarChecks) await expect(page.locator('#reader-isolarcloud-checks')).toContainText(note.text);
   await page.goto('/projects#wordweave');
   const reader = page.locator('#reader-wordweave');
-  await reader.getByRole('tab', { name: 'Testing & reliability' }).click();
+  await reader.getByRole('tab', { name: 'Engineering' }).click();
+  await reader.locator('a[href$="-testing"]').click();
   const chapter = reader.locator('#reader-wordweave-testing');
   for (const note of wordweaveNotes) {
     await chapter.getByRole('tab', { name: note.label }).click();
@@ -152,22 +164,39 @@ test('Weavie publishing stages and recovery evidence are localized', async ({ pa
   await page.goto('/projects#wordweave');
   const reader = page.locator('#reader-wordweave');
   const language = page.getByRole('group', { name: 'Website language' });
-  await reader.locator('#reader-wordweave-workflow-tab').click();
-  const workflow = reader.locator('#reader-wordweave-workflow');
-  await expect(workflow.locator('a')).toHaveAttribute('href', '/images/weavie-architecture.svg');
-  await expect.poll(() => workflow.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1280);
+  await reader.getByRole('tab', { name: 'Engineering' }).click();
+  await reader.locator('#reader-wordweave-workflow-question').click();
+  await reader.locator('a[href$="-stages"]').click();
+  const workflow = reader.locator('#reader-wordweave-stages');
+  await expect(workflow.getByRole('heading', { level: 2 })).toHaveText('From licensed articles to a daily edition');
+  await expect(workflow).toContainText('16 scheduled · 4 in reserve');
+  await expect(workflow.locator('a[href="/images/weavie-architecture.svg"]')).toHaveCount(0);
   for (const [locale, text] of [['Deutsch', 'Modellaufruf'], ['中文', '审校'], ['English', 'separate model call']]) {
     await language.getByRole('button', { name: locale, exact: true }).click();
     for (const button of await workflow.getByRole('button').all()) {
       await button.click();
       await expect(button).toHaveAttribute('aria-pressed', 'true');
+      const current = reader.locator('#wordweave-stage > [aria-hidden=false]');
+      await expect(current.getByRole('link')).toHaveAttribute('href', /github\.com\/Logic-syd\/wordweave\/blob\//);
+      await expect(current).not.toHaveAttribute('inert');
       if (page.viewportSize()!.width > 800) expect((await workflow.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     }
     await workflow.getByRole('button').nth(2).click();
     await expect(reader.locator('#wordweave-stage > [aria-hidden=false]')).toContainText(text);
+    await expect(reader.locator('#wordweave-stage > [aria-hidden=false]')).toContainText('Astra');
   }
-  await reader.locator('#reader-wordweave-recovery-tab').click();
-  const recovery = reader.locator('#reader-wordweave-recovery');
+  await reader.getByRole('link', { name: /All questions/ }).click();
+  await reader.locator('#reader-wordweave-recovery-question').click();
+  await reader.locator('a[href$="-timeline"]').click();
+  const recovery = reader.locator('#reader-wordweave-timeline');
+  const diagram = recovery.getByRole('link', { name: /Before licensed articles/ });
+  await expect(diagram).toHaveAttribute('href', '/images/weavie-architecture.svg');
+  expect(await diagram.evaluate(async link => {
+    const image = new Image();
+    image.src = (link as HTMLAnchorElement).href;
+    await image.decode();
+    return image.naturalWidth;
+  })).toBe(1280);
   await expect(recovery.locator('ol strong')).toHaveText(['18', '20', '20', '27', '27']);
   await expect(recovery.locator('ol a').nth(3)).toHaveAttribute('href', /runs\/49809898828$/);
   for (const [locale, phrase] of [['English', '2,185 English words'], ['中文', '2,185 词'], ['Deutsch', '2.185 englische Wörter']]) {

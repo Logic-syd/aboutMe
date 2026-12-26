@@ -3,6 +3,7 @@ export type ProjectScreenshot = { src: string; width: number; height: number; al
 export type Project = {
   kind: 'commercial' | 'independent'; slug: string; number: string; title: string; shortTitle: string; category: string; organization: string;
   affiliation?: string; status?: string; inDevelopment?: boolean; archived?: boolean; description: string; tags: string[]; role: string;
+  card?: { category: string; stack: string };
   problem: string; responsibilities: string[]; decisions: { title: string; text: string }[];
   delivery?: string; flow: string[]; lesson?: string; graphTitle?: string; contributions?: string[][];
   caseHeadings?: { problem: string; approach: string; delivery?: string };
@@ -468,50 +469,50 @@ export const projects: Project[] = [
   },
   {
     kind: 'independent', slug: 'wordweave', number: '17', title: 'Weavie', shortTitle: 'English and German through everyday practice',
-    graphTitle: 'Weavie', category: 'Personal product · Full-stack AI language learning', organization: 'Independent project',
-    status: 'In development',
-    description: 'I built Weavie to learn languages in context. My Next.js app and Chrome extension keep new words in their original sentences. For daily reading, I built a publisher that turns each English article into three bilingual versions.',
-    caseHeadings: { problem: 'A tool for my own learning', approach: 'The engineering behind the practice' },
+    graphTitle: 'Weavie', category: 'Personal AI project · React & TypeScript', organization: 'Independent project',
+    status: 'Chrome extension 2.0.0', card: { category: 'Personal AI project', stack: 'React · TypeScript · Next.js · Chrome MV3' },
+    description: 'I built and shipped a Chrome extension and a web app that let learners choose how much English to keep in Chinese translations.',
+    caseHeadings: { problem: 'One paragraph, three reading levels', approach: 'Engineering decisions' },
     tags: ['Next.js / React', 'OpenAI / Zod', 'GitHub Actions', 'TypeScript / Node.js', 'Chrome MV3', 'IndexedDB'], role: 'Independent full-stack developer · Web app and browser extension',
     contributions: [
       ['Reading, listening and speaking interfaces', 'Next.js pages and server API routes', 'Desktop word popovers and mobile word cards'],
-      ['One translation for three reading levels', 'Separate editorial review', 'Zod and paragraph alignment checks'],
-      ['Berlin scheduling with morning fallback', 'Independent releases on daily-content', 'Deduplicated failure reports'],
+      ['One translation for three reading levels', 'Independent review with Terra', 'Zod and paragraph alignment checks'],
+      ['Weekly selection of licensed articles', 'Independent releases on daily-content', 'Deduplicated failure reports'],
       ['Checkpoints per article and date', 'Local vocabulary IDs', 'Cumulative request limits'],
-      ['English webpage translation and source restoration', 'Free translation and optional AI', 'Session-only keys and bounded local caching'],
+      ['Progressive translation of English and German pages', 'Local notebook with JSON backups', 'Session-only keys and bounded local caching'],
       ['SHA-256 verification before caching', 'Refresh incomplete editions', 'Shared web vocabulary and learning progress']
     ],
-    problem: 'The useful part for me is keeping vocabulary connected to what I’m reading. A full translation can hide the expression I want to learn; an isolated word loses its sentence. I wanted to keep both close at hand, with a way to save an expression and return to it later.',
+    problem: 'English retained',
     responsibilities: [
-      'Built the React reader, vocabulary review, listening and speaking exercises, plus a Manifest V3 extension for reading on other sites.',
-      'Wrote a TypeScript worker that reuses one translation across three levels, checks each version and publishes approved articles individually.',
-      'On 16 December, I recovered the second article with 7 more requests, bringing the total to 27 for both articles.',
+      'I shipped a Manifest V3 extension that translates as you scroll. Readers can retry missing paragraphs without losing completed translations.',
+      'My TypeScript worker adapts licensed articles to three reading levels. I use Zod and a second model to verify each release.',
+      'I kept the first article live and finished the second with 7 more model calls, 27 in total.',
     ],
     decisions: [
-      { title: 'Preserve the source', text: 'Markdown is parsed into stable paragraph IDs. Code blocks bypass the model; inline code and links use protected placeholders. The result must preserve paragraph order, IDs and protected content, so readers can compare each learning paragraph with its original.' },
-      { title: 'Browser-local learning', text: 'The web app keeps articles, imported audio, vocabulary and practice records in the browser. Reading, listening and speaking share a word bank within the same origin. Each word retains its meaning and source sentence; explicit review choices drive the spaced schedule, rather than treating a finished article as mastery. There is no automatic extension-to-website or cross-device sync.' },
-      { title: 'Bound model work', text: 'Optional AI calls go directly to the learner’s chosen provider using their own key. Zod and paragraph, code and vocabulary checks validate results before saving. Long text uses bounded parallel chunks, ordered merging and limited retries; cross-tab locks prevent duplicate generation. Failed regeneration keeps the original and previous successful version.' },
-      { title: 'Listening and speaking', text: 'Listening accepts local audio with an optional transcript, supports notes and dictation comparison, and saves imported audio in IndexedDB. Read Along provides sentence-by-sentence practice; the speaking practice view also supports recording and playback. System speech depends on installed voices. The app does not claim automatic transcription, pronunciation grading or accent removal.' },
-      { title: 'Extension boundaries', text: 'The current extension works on English webpages. Free translation and optional AI are separate choices, with completed paragraphs shown progressively and original text recoverable. Provider keys stay in trusted session storage, outside page content scripts. A bounded local cache avoids repeating identical work. The development build has no shared website library or account synchronization.' },
-      { title: 'Server-backed foundation', text: 'The earlier private workspace uses Next.js API routes, Prisma and PostgreSQL. Transactions save complete article versions, generation tokens reject stale saves, and database-backed permits, atomic usage counters and idempotency keys bound server work. That schema, migration history and private API remain in the repository; the current public learning flow uses browser storage instead.' }
+      { title: 'Paragraph alignment', text: 'I give each Markdown paragraph a stable ID before splitting an article into chunks. I keep code blocks out of the model input and protect inline code and links with placeholders. Before merging, I check the IDs, order and protected text so readers can compare the same paragraph across versions.' },
+      { title: 'Local study history', text: 'I use IndexedDB to keep articles, imported audio, vocabulary and practice history in the browser. The three web modes share a word bank. Each entry keeps its meaning and source sentence. Readers choose what to review again, so finishing an article never marks every word as learned. The extension has its own notebook. Neither collection syncs across devices.' },
+      { title: 'Personal imports', text: 'For personal imports, the browser sends text directly to the provider the reader chose, using their key. I limit parallel chunks and retries, merge results in order and validate them with Zod. A cross-tab lock prevents duplicate requests. A failed regeneration leaves the original and the last usable version available.' },
+      { title: 'Listening and speaking', text: 'I built a listening workspace for local audio, optional transcripts, notes and dictation comparison. For speaking practice, I split passages into sentences so readers can replay a line, record themselves and listen back. Playback uses voices installed on the device. I don’t assign a pronunciation score.' },
+      { title: 'Extension permissions', text: 'I separated the page script from the Manifest V3 service worker. Free mode sends text to Google. For optional AI translation, the chosen provider receives the text and key directly. I keep keys in chrome.storage.session, out of the page script. The translation cache is capped at 3 MiB and checks the language pair before reusing a result.' },
+      { title: 'Earlier server API', text: 'In the earlier private workspace I used Next.js API routes, Prisma and PostgreSQL. Transactions saved whole versions, generation tokens rejected late writes, and permits, atomic counters and idempotency keys limited duplicate work. The schema and migrations remain in the repository. The public reader stores study data locally.' }
     ],
     flow: ['Read in context', 'Save vocabulary', 'Listen + speak'],
     links: [
-      { label: 'Live Demo', href: 'https://weavie.netlify.app/' },
+      { label: 'Live Demo', href: 'https://weavie.netlify.app/read' },
       { label: 'Chrome Web Store', href: 'https://chromewebstore.google.com/detail/mmopomngnbeogjchjlbcegphejjpkfll' },
       { label: 'Source Code', href: 'https://github.com/Logic-syd/wordweave' }
     ],
     screenshots: [
-      { src: '/images/wordweave-live-read.png', width: 1440, height: 900, label: 'Reading', alt: 'Daily technical reading with two articles and highlighted English expressions.', caption: 'Daily reading · Two articles and three levels of English in the text.' },
-      { src: '/images/wordweave-live-listen.png', width: 1440, height: 900, label: 'Listening', alt: 'Weavie listening practice with a material inbox, playback controls, a comprehension question and optional transcript.', caption: 'Listening · Import audio or practise with the daily passage.' },
-      { src: '/images/wordweave-live-speak.png', width: 1440, height: 900, label: 'Speaking', alt: 'Weavie Read Along with an article inbox and sentence-by-sentence English speaking practice.', caption: 'Speaking · Listen and repeat one sentence at a time.' }
+      { src: '/images/weavie-web-reader.png', width: 1440, height: 900, label: 'Reading', alt: 'Weavie displays Philip Walton’s web.dev article in Chinese with English expressions embedded in the text.', caption: 'Reading · Weavie’s adaptation of “User-centric performance metrics” by Philip Walton, web.dev (CC BY 4.0).' },
+      { src: '/images/weavie-web-listen.png', width: 1440, height: 900, label: 'Listening', alt: 'Weavie listening practice with a material inbox, playback controls, a comprehension question and optional transcript.', caption: 'Listening · Import audio or practise with the daily passage.' },
+      { src: '/images/weavie-web-speak.png', width: 1440, height: 900, label: 'Speaking', alt: 'Weavie shadowing practice with an article inbox, a five-sentence story and playback controls.', caption: 'Speaking · Listen and repeat one sentence at a time.' }
     ],
     mobileScreenshots: [
-      { src: '/images/wordweave-live-card.png', width: 390, height: 844, label: 'Word card', alt: 'Mobile word card for “product catalog service” with its original sentence and usage notes.', caption: 'Vocabulary · Check a term against the sentence where it appeared.' },
-      { src: '/images/wordweave-live-speak-m.png', width: 390, height: 844, label: 'Speaking practice', alt: 'The mobile Weavie Read Along interface showing an English passage and sentence controls.', caption: 'Mobile practice · Repeat the current sentence.' }
+      { src: '/images/weavie-web-card-m.png', width: 390, height: 844, label: 'Word card', alt: 'The mobile word card for “performance is relative” shows the original sentence, meaning and review controls.', caption: 'Vocabulary · Check a term against the sentence where it appeared.' },
+      { src: '/images/weavie-web-speak-m.png', width: 390, height: 844, label: 'Speaking practice', alt: 'Weavie shadowing on a phone with an English passage and controls to replay each sentence.', caption: 'Mobile practice · Repeat the current sentence.' }
     ],
-    mobileDescription: 'The reading sidebar folds away on phones. Word cards stay close to the passage, and the Listen, Speak and Read entries connect the web app’s learning modes.',
-    mobileHighlights: ['Read with contextual word cards.', 'Practise short passages sentence by sentence.', 'Keep web vocabulary and progress in the current browser.'],
-    screenshotCredit: { label: 'Captured on the live site · 19 Dec 2026', href: 'https://weavie.netlify.app/read' }
+    mobileDescription: 'On a phone I open a word card over the passage, so the reader can return to the same sentence after looking up a phrase.',
+    mobileHighlights: ['Hear the phrase and compare it with another example.', 'Repeat one sentence at a time in speaking practice.', 'Save the expression and choose when to review it.'],
+    screenshotCredit: { label: 'Weavie web app · 25–26 Dec 2026', href: 'https://weavie.netlify.app/read' }
   }
 ];

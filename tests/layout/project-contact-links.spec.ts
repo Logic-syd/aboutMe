@@ -31,12 +31,12 @@ test('personal reader offers a localized CV download and jumps to Connect withou
     await expect(connect).toHaveAccessibleName(heading);
     await expect(cv).toHaveAccessibleName(download);
   }
-  const recovery = reader.getByRole('tab', { name: 'Recovery', exact: true });
-  await recovery.click();
+  await reader.locator('a[href$="-recovery"]').click();
+  const recovery = reader.locator('#reader-wordweave-recovery-question');
   const [pdf] = await Promise.all([page.waitForEvent('download'), cv.click()]);
   expect(pdf.suggestedFilename()).toBe('Yidan-Shao-CV.pdf');
   await connect.click();
   await expect(page).toHaveURL('/projects/view/weavie#contact');
   await expect(page.locator('#contact .email-link')).toBeInViewport();
-  await expect(recovery).toHaveAttribute('aria-selected', 'true');
+  await expect(recovery).toHaveAttribute('aria-expanded', 'true');
 });

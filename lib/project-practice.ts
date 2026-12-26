@@ -19,12 +19,17 @@ export const wordweaveNotes = [
   {
     label: 'Daily publishing',
     title: 'Keeping retries within the daily budget',
-    text: 'Before each model attempt I save the counters and checkpoints for that Berlin date. A retry inherits the same default limits of 50 attempts and 1.2 million input characters. After moving daily publishing from DeepSeek to OpenAI, I kept provider records separate. Failed runs open or update a GitHub issue by failure category.',
+    text: 'When I moved from DeepSeek to OpenAI, I separated the providers’ journals. I save usage before each request. Luna and Terra share the same daily limits across retries, by default 50 attempts and 1.2 million input characters. A separate check verifies the date, checksum and article count. A one-article edition fails that check even when the file is valid. Failures update a GitHub issue by category.',
   },
   {
     label: 'Duplicate grading',
     title: 'Preventing duplicate model calls',
     text: 'In the earlier server-backed version of Weavie, I used Prisma transactions and PostgreSQL transaction-level advisory locks to prevent duplicate grading. My integration test verifies that a concurrent request returns HTTP 409 and a later retry reuses the saved grade. The mock model provider receives exactly one call.',
+  },
+  {
+    label: 'Extension regression',
+    title: 'Replaying a failed batch offline',
+    text: 'I use fixed English and German pages and simulated responses in Chromium. I check that completed paragraphs survive a failed batch, restoring the original stops translation, and a JSON round trip preserves saved meanings. GitHub Actions runs the suite without a model key. Native installation and permission prompts need separate checks in Chrome.',
   },
   {
     label: 'Translation gaps',

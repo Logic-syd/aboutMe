@@ -57,15 +57,15 @@ test('Connect and Back to top stay in the collection and preserve the selected c
   await personal.click();
   await page.locator('#open-wordweave').click();
   const reader = page.locator('#reader-wordweave');
-  const screenshots = reader.getByRole('tab', { name: 'Screenshots', exact: true });
-  await screenshots.click();
+  const product = reader.getByRole('tab', { name: 'Product', exact: true });
+  await product.click();
   await page.locator('.universe-header').getByRole('link', { name: 'Connect' }).click();
   await expect(page).toHaveURL('/projects/view/weavie#contact');
   await expect(page.locator('#contact .email-link')).toBeInViewport();
   await page.locator('.universe-footer a[href="#top"]').click();
   await expect(page.locator('.universe-header')).toBeInViewport();
   await expect(personal).toHaveAttribute('aria-pressed', 'true');
-  await expect(screenshots).toHaveAttribute('aria-selected', 'true');
+  await expect(product).toHaveAttribute('aria-selected', 'true');
 });
 
 test('the public CV downloads directly from the homepage in all languages', async ({ page }) => {

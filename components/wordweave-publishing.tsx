@@ -1,53 +1,28 @@
-import Image from 'next/image';
-import { useState } from 'react';
+import { publishingStages } from '@/lib/weavie-case';
 import { CaseChapter } from './case-chapter';
 import { usePortfolioLanguage } from './portfolio-language';
 import { UniverseArrow } from './universe-arrow';
 import styles from './wordweave-publishing.module.css';
 
-const stages = [
-  {
-    label: 'Draft',
-    title: 'Two articles for the next morning',
-    body: 'At 23:00 Berlin time, GitHub Actions starts a TypeScript worker. It asks OpenAI for original technical articles of at least 1,000 English words each. The 23:30 and 05:17 runs check for missing articles and reuse saved work.',
-  },
-  {
-    label: 'Translate',
-    title: 'One translation, three reading levels',
-    body: 'I translate the source in chunks and assign IDs to sentences and vocabulary locally. Three edits of the same translation keep different amounts of English. Readers can change levels without losing the paragraph they are comparing.',
-  },
-  {
-    label: 'Review',
-    title: 'Review the exact text that will ship',
-    body: 'A separate model call must approve the text and score accuracy, naturalness and learning value at least 4/5 each. Zod and local checks validate references and protected code. Each higher level must retain at least 30% more English words. I allow two repair rounds, each followed by a fresh review.',
-  },
-  {
-    label: 'Publish',
-    title: 'Release each approved article separately',
-    body: 'The worker appends approved articles to the daily-content branch. The Next.js reader checks the SHA-256 digest before caching the edition in IndexedDB and checks back for the second article. Readers need no API key and I can publish without rebuilding the site.',
-  },
-];
-
-export function WordweavePublishing() {
+export function WordweavePublishing({ selected, onSelect }: { selected: number; onSelect: (index: number) => void }) {
   const { t } = usePortfolioLanguage();
-  const [selected, setSelected] = useState(0);
-  return <CaseChapter id="reader-wordweave-workflow" title={t('How a daily edition reaches the reader')}>
+  return <CaseChapter id="reader-wordweave-stages" title={t('From licensed articles to a daily edition')}>
     <div className={styles.pipeline}>
-      <a className={styles.diagram} href="/images/weavie-architecture.svg" target="_blank" rel="noopener noreferrer">
-        <Image src="/images/weavie-architecture.svg" alt="" width={1280} height={1060} unoptimized />
-        <span>{t('Open architecture diagram (English)')} <UniverseArrow /></span>
-      </a>
-      <div>
-        <div className={styles.stages} role="group" aria-label={t('Daily publishing')}>
-          {stages.map(({ label }, index) => <button key={label} type="button" aria-pressed={selected === index}
-            aria-controls="wordweave-stage" onClick={() => setSelected(index)}>{t(label)}</button>)}
-        </div>
-        <div id="wordweave-stage" aria-live="polite" className={styles.explanation}>
-          {stages.map((stage, index) => <div key={stage.label} aria-hidden={selected !== index}>
-            <h3>{t(stage.title)}</h3>
-            <p>{t(stage.body)}</p>
-          </div>)}
-        </div>
+      <div className={styles.stages} role="group" aria-label={t('Daily publishing')}>
+        {publishingStages.map(({ label, summary }, index) => <button key={label} type="button" aria-pressed={selected === index}
+          aria-controls="wordweave-stage" onClick={() => onSelect(index)}>
+          <span aria-hidden="true">{index + 1}</span>
+          <strong>{t(label)}</strong>
+          <small>{t(summary)}</small>
+        </button>)}
+      </div>
+      <div id="wordweave-stage" aria-live="polite" className={styles.explanation}>
+        {publishingStages.map((stage, index) => <div key={stage.label} aria-hidden={selected !== index} inert={selected !== index}>
+          <h3>{t(stage.title)}</h3>
+          <p>{t(stage.body)}</p>
+          <p>{t(stage.detail)}</p>
+          <a href={stage.url} target="_blank" rel="noopener noreferrer">{t(stage.link)} <UniverseArrow /></a>
+        </div>)}
       </div>
     </div>
   </CaseChapter>;
@@ -63,9 +38,9 @@ const runs = [
 
 export function WordweaveRecovery() {
   const { t } = usePortfolioLanguage();
-  return <CaseChapter id="reader-wordweave-recovery" title={t('Seven more requests finished the edition')}>
+  return <CaseChapter id="reader-wordweave-timeline" title={t('Seven more requests finished the edition')}>
     <div className={styles.recovery}>
-      <p>{t('16 December 2026 · Run start times in Berlin · Cumulative requests including failed attempts')}</p>
+      <p>{t('16 December 2026 · GPT-4.1 · Berlin start times · Cumulative requests including failures')}</p>
       <ol className={styles.runs}>
         {runs.map(([time, count, label, id]) => <li key={id}>
           <a href={`https://github.com/Logic-syd/wordweave/actions/runs/${id}`} target="_blank" rel="noopener noreferrer">
@@ -74,12 +49,14 @@ export function WordweaveRecovery() {
         </li>)}
       </ol>
       <div className={styles.findings}>
-        <p>{t('The second article failed when a chunk prefix made a vocabulary ID too long. My first fix assigned IDs locally, but the checkpoint still contained old IDs. I normalized the cached references before merging the chunks and added a regression test.')}</p>
-        <p>{t('I reused the translation. Three edits, one review, two repairs and a final review finished the second article. Both articles totaled 2,185 English words. The first article and its publication time stayed unchanged.')}</p>
+        <div><h3>{t('Why the retry failed')}</h3><p>{t('A chunk prefix pushed a 50-character vocabulary ID past the limit. My first fix gave new responses short local IDs. The retry still failed at 20 calls because the checkpoint held the old IDs. I remapped those references before merging and added a regression test.')}</p></div>
+        <div><h3>{t('What the checkpoint saved')}</h3><p>{t('I reused the translation. Three edits, one review, two repairs and a final review finished the second article. Both articles totaled 2,185 English words. The first article and its publication time stayed unchanged.')}</p></div>
       </div>
       <div className={styles.sources}>
         <a href="https://github.com/Logic-syd/wordweave/issues/1" target="_blank" rel="noopener noreferrer">{t('Incident and regression test')} <UniverseArrow /></a>
-        <a href="https://github.com/Logic-syd/wordweave/commit/48919af" target="_blank" rel="noopener noreferrer">{t('Published edition')} <UniverseArrow /></a>
+        <a href="https://github.com/Logic-syd/wordweave/commit/cdbedc43d6c139e9d8e2db3c04a5fc84d031ccb3" target="_blank" rel="noopener noreferrer">{t('Checkpoint fix')} <UniverseArrow /></a>
+        <a href="https://github.com/Logic-syd/wordweave/commit/48919af05fd5e375e868d26f9cd6761cc12de011" target="_blank" rel="noopener noreferrer">{t('Published edition')} <UniverseArrow /></a>
+        <a href="/images/weavie-architecture.svg" target="_blank" rel="noopener noreferrer">{t('16 Dec architecture · Before licensed articles (English)')} <UniverseArrow /></a>
       </div>
     </div>
   </CaseChapter>;
