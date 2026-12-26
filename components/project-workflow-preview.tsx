@@ -4,6 +4,10 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 type WorkflowIllustration = { src: string; alt: string };
 
 export const projectWorkflowIllustrations: Record<string, WorkflowIllustration> = {
+  'discovery-map': {
+    src: '/images/coffee-beer-map.svg',
+    alt: 'A Node.js and Express backend serves 500+ venues from PostgreSQL to a server-rendered Next.js map and an embeddable web SDK.',
+  },
   'glp-sme-financing': {
     src: '/images/financing-platform.svg',
     alt: 'A financing platform with currency conversion and downloadable account statements.',

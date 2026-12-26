@@ -10,6 +10,10 @@ export const experienceNavigationShortLabel = { en: 'Work', de: 'Beruf', zh: '�
 // Homepage copy only. Product names, company names and technology names retain their public spelling.
 export const translations: Record<string, { de: string; zh: string }> = {
   'Navigation menu': { de: 'Navigationsmenü', zh: '导航菜单' },
+  'A Node.js and Express backend serves 500+ venues from PostgreSQL to a server-rendered Next.js map and an embeddable web SDK.': {
+    de: 'Das Backend mit Node.js und Express liefert Daten zu über 500 Orten aus PostgreSQL an eine serverseitig gerenderte Next.js-Karte und ein einbettbares Web-SDK.',
+    zh: 'Node.js 和 Express 后端从 PostgreSQL 读取 500 多家店铺的数据，供 Next.js 服务端渲染的地图和可嵌入其他网站的 Web SDK 共用。',
+  },
   'A financing platform with currency conversion and downloadable account statements.': { de: 'Eine Finanzierungsplattform mit Währungsumrechnung und herunterladbaren Kontoauszügen.', zh: '融资平台中的汇率换算与对账单下载界面。' },
   'Built currency-conversion interfaces and reconciliation-statement downloads.': { de: 'Ich entwickelte Oberflächen für Währungsumrechnung und den Download von Abstimmungsberichten.', zh: '开发汇率换算界面及对账单下载功能。' },
   'Currency conversion': { de: 'Währungsumrechnung', zh: '汇率换算' },

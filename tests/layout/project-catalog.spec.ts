@@ -156,7 +156,18 @@ test('existing interactive demos run inside the reader and preserve real launch 
   await expect(reader.getByRole('button', { name: 'Ocean theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await reader.getByRole('button', { name: 'Try your app', exact: true }).click();
   await expect(reader.getByRole('button', { name: 'Submit sample', exact: true })).toBeVisible();
-  await page.locator('#open-discovery-map').click();
+  const mapCard = page.locator('#open-discovery-map');
+  await expect(mapCard.locator('.project-cover-flow')).toHaveCount(0);
+  const mapCover = mapCard.locator('.project-cover.has-illustration [data-workflow-preview] img');
+  await mapCover.scrollIntoViewIfNeeded();
+  await expect(mapCover).toBeVisible();
+  await expect(mapCover).toHaveAttribute('alt', /PostgreSQL.*Next\.js.*SDK/i);
+  await expect(mapCover).toHaveCSS('object-fit', 'contain');
+  expect(await mapCover.evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    return image.naturalWidth > 0 && image.naturalHeight > 0;
+  })).toBe(true);
+  await mapCard.click();
   await expect(page.locator('#reader-discovery-map')).toContainText('Developing the standalone map and an initial embeddable web SDK.');
   await expect(page.locator('#reader-discovery-map').getByRole('link', { name: /^Open project/ })).toHaveCount(0);
   await page.locator('#open-love-story-theater').click();
