@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="378" viewBox="0 0 720 378" fill="none">
+  <style>
+    text { font: 22px Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #293251; }
+    @media (max-width: 480px) { text { font-size: 30px; } }
+    .sample { font-size: 26px; text-anchor: start; }
+    .gloss { font-size: 22px; fill: #58647c; }
+    .term { fill: #225f57; font-weight: 600; }
+    .levels .sample { font-size: 24px; }
+    .level { font-size: 19px; font-weight: 600; fill: #645080; }
+  </style>
+  <defs>
+    <g id="window">
+      <rect x="6" y="7" width="298" height="170" rx="14" fill="#686088" opacity=".14"/>
+      <rect width="298" height="170" rx="14" fill="#fcfaff" stroke="#9681a6" stroke-width="2.5"/>
+      <path d="M1 34h296" stroke="#e1d6e8" stroke-width="2"/>
+      <circle cx="18" cy="17" r="3.5" fill="#ceaabd"/>
+      <circle cx="32" cy="17" r="3.5" fill="#d7c6a9"/>
+      <circle cx="46" cy="17" r="3.5" fill="#aec6b9"/>
+    </g>
+    <path id="puzzle" d="M0 0h9a6 6 0 1 1 10 0h10v10a6 6 0 1 1 0 10v10H19a6 6 0 1 0-10 0H0V20a6 6 0 1 0 0-10Z" fill="#d6eae4" stroke="#578783" stroke-width="2.5"/>
+  </defs>
+
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- The extension keeps key English words in the surrounding Chinese sentence. -->
+    <use href="#puzzle" x="52" y="39"/>
+    <text x="181" y="62">Manifest V3</text>
+    <path d="M272 53h14q13 0 13 13v15m-8-9 8 9 8-9" stroke="#526388" stroke-width="3"/>
+    <g transform="translate(32 96)">
+      <use href="#window"/>
+      <rect x="70" y="10" width="158" height="14" rx="7" fill="#ede8f3"/>
+      <use href="#puzzle" transform="translate(258 10) scale(.58)"/>
+      <path d="M22 59h84" stroke="#b09cc6" stroke-width="10"/>
+      <path d="M123 59h64" stroke="#dbd2e7" stroke-width="6"/>
+      <path d="M226 46h32l9-10 10 10h28q8 0 8 8v22q0 8-8 8h-79q-8 0-8-8V54q0-8 8-8Z" fill="#eff9f6" stroke="#648c88" stroke-width="2"/>
+      <g transform="translate(96 5) scale(.7)" stroke="#396561" stroke-width="4">
+        <path d="m202 99 11-27 11 27m-18-8h14"/>
+        <path d="M268 71v5m-15 2h30m-7 0q-4 17-22 23m5-18q6 13 23 18"/>
+        <path d="M233 82h12l-4-4m4 14h-12l4 4" stroke="#719e97" stroke-width="3"/>
+      </g>
+      <text class="sample" x="16" y="106">先清除 <tspan class="term" textLength="74" lengthAdjust="spacingAndGlyphs">cache</tspan><tspan class="gloss">（缓存）</tspan>，</text>
+      <text class="sample" x="16" y="147">再 <tspan class="term" textLength="78" lengthAdjust="spacingAndGlyphs">reload</tspan> 页面。</text>
+      <path d="M101 112h73m-125 41h77" stroke="#64a89c" stroke-width="2.5" stroke-dasharray="3 5"/>
+      <path d="M216 112v33l9-9 9 15 7-5-9-15 12-3Z" fill="#fffdf7" stroke="#6f5a88" stroke-width="2.5"/>
+    </g>
+    <text x="181" y="306">Chrome extension</text>
+
+    <!-- One instruction with progressively more of the English source retained. -->
+    <path d="M395 34q1 16 16 18-15 2-16 18-2-16-16-18 14-2 16-18Z" fill="#f7eedb" stroke="#a3835a" stroke-width="2"/>
+    <text x="472" y="62">OpenAI</text>
+    <path d="M533 53h35m-9-8 9 8-9 8" stroke="#526388" stroke-width="3"/>
+    <text x="610" y="62">Zod</text>
+    <path d="M647 53h5q13 0 13 13v15m-8-9 8 9 8-9" stroke="#526388" stroke-width="3"/>
+    <g class="levels" transform="translate(390 96)">
+      <use href="#window"/>
+      <circle cx="275" cy="17" r="10" fill="#e1f1ea" stroke="#83ab9b" stroke-width="2"/>
+      <path d="m270 17 4 4 6-8" stroke="#578783" stroke-width="2.5"/>
+      <g stroke="#826994" stroke-width="2.5">
+        <rect x="91" y="5" width="36" height="24" rx="6" fill="#e6daef" stroke="none"/>
+        <path d="M109 12q-5-3-10-1v12q5-2 10 1 5-3 10-1V11q-5-2-10 1v12"/>
+        <path d="M141 21v-4a9 9 0 0 1 18 0v4"/>
+        <rect x="140" y="18" width="5" height="7" rx="2" fill="#e6daef"/>
+        <rect x="155" y="18" width="5" height="7" rx="2" fill="#e6daef"/>
+        <rect x="187" y="7" width="7" height="12" rx="3.5" fill="#e6daef"/>
+        <path d="M183 16a7.5 7.5 0 0 0 15 0m-7.5 0v3"/>
+      </g>
+      <g fill="#eae2f2">
+        <circle cx="24" cy="61" r="14"/>
+        <circle cx="24" cy="102" r="14"/>
+        <circle cx="24" cy="143" r="14"/>
+      </g>
+      <text class="level" x="24" y="68">1</text>
+      <text class="level" x="24" y="109">2</text>
+      <text class="level" x="24" y="150">3</text>
+      <g fill="#d4ebe5">
+        <rect x="170" y="45" width="79" height="32" rx="5"/>
+        <rect x="98" y="86" width="179" height="32" rx="5"/>
+        <rect x="43" y="127" width="245" height="32" rx="5"/>
+      </g>
+      <text class="sample" x="48" y="70">清除浏览器 <tspan class="term" textLength="68" lengthAdjust="spacingAndGlyphs">cache</tspan></text>
+      <text class="sample" x="48" y="111">清除 <tspan class="term" textLength="168" lengthAdjust="spacingAndGlyphs">browser cache</tspan></text>
+      <text class="sample term" x="48" y="152" textLength="235" lengthAdjust="spacingAndGlyphs">Clear browser cache</text>
+    </g>
+    <text x="539" y="306">Next.js web app</text>
+  </g>
+</svg>

@@ -4,6 +4,10 @@ import { usePortfolioLanguage } from '@/components/portfolio-language';
 type WorkflowIllustration = { src: string; alt: string };
 
 export const projectWorkflowIllustrations: Record<string, WorkflowIllustration> = {
+  wordweave: {
+    src: '/images/weavie-workflow.svg',
+    alt: 'The Manifest V3 Chrome extension keeps English terms in Chinese sentences. The Next.js reader shows three levels generated with OpenAI and checked with Zod, retaining “cache”, then “browser cache”, then “Clear browser cache”.',
+  },
   'discovery-map': {
     src: '/images/coffee-beer-map.svg',
     alt: 'A Node.js and Express backend serves 500+ venues from PostgreSQL to a server-rendered Next.js map and an embeddable web SDK.',

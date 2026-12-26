@@ -63,6 +63,10 @@ test('projects expand in the collection, tabs work with a keyboard, and close re
   await page.goto('/projects');
   await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const opener = page.locator('#open-wordweave');
+  const cover = opener.locator('.project-cover img');
+  await expect(cover).toHaveAttribute('src', '/images/weavie-workflow.svg');
+  await cover.scrollIntoViewIfNeeded();
+  await cover.evaluate((image: HTMLImageElement) => image.decode());
   await opener.click();
   await expect(page).toHaveURL('/projects/view/weavie');
   const reader = page.locator('#reader-wordweave');
