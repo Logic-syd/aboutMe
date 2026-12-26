@@ -29,7 +29,7 @@ test('buildings introduce the playground and personal projects before offering d
   const preview = page.locator('[data-town-preview]');
   const destinations = [
     ['All projects', 'A little town of personal projects.', '/projects'],
-    ['Weavie', 'Weavie.', 'https://weavie.netlify.app/'],
+    ['Weavie', 'Weavie.', 'https://weavie.netlify.app/read'],
     ['Mountain hut', 'Mountain Chess.', 'https://logic-syd.github.io/chessOffline/dist/'],
     ['The station', 'Catch That Train!', 'https://logic-syd.github.io/catchThatTrain-/'],
     ['Bottle shop', 'Pfand Pause.', 'https://gamejolt.com/games/pfand-pause/1106213'],
