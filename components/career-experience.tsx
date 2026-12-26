@@ -1,5 +1,6 @@
 'use client';
 
+import { projectPath } from '@/lib/project-address';
 import { useState } from 'react';
 import Link from 'next/link';
 import { experiences } from '@/lib/experience';
@@ -29,7 +30,7 @@ export function CareerExperience() {
             <div className="experience-case-links">
               {[experience.project, ...(experience.relatedProjects ?? [])].map(slug => {
                 const project = projects.find(item => item.slug === slug);
-                return project && <Link key={slug} className="text-link experience-case-link" href={`/projects#${slug}`}>
+                return project && <Link key={slug} className="text-link experience-case-link" prefetch={false} href={projectPath(slug)}>
                   {t(project.graphTitle ?? project.title)}
                 </Link>;
               })}

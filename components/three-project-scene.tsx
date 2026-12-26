@@ -1,5 +1,6 @@
 'use client';
 
+import { projectPath } from '@/lib/project-address';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, OrbitControls, useCursor } from '@react-three/drei';
@@ -287,7 +288,7 @@ const SphereNode = memo(function SphereNode({ atlas, item, bodies, onOpenProject
       <div ref={label} data-node-id={item.id} role={item.quiet ? 'tooltip' : undefined} data-hover-hint={item.quiet || undefined} onPointerEnter={hover} onPointerLeave={leave} className={`space-node-label ${item.kind === 'project' ? 'is-project' : ''} ${item.muted ? 'is-muted' : ''}`}>
         {item.onSelect && !item.quiet ? <button className={labelClass} onClick={item.onSelect} aria-pressed={item.active} style={{ pointerEvents: 'auto' }}>{labelContent}</button>
           : <span className={labelClass} style={{ pointerEvents: 'none' }}>{labelContent}</span>}
-        {item.kind === 'project' && !item.quiet && <Link prefetch={false} className="space-case-link" href={`/projects#${projects[item.index].slug}`} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`${t('Explore project')} · ${t(item.label)}`} title={t('Explore project')} style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
+        {item.kind === 'project' && !item.quiet && <Link prefetch={false} className="space-case-link" href={projectPath(projects[item.index].slug)} onClick={event => { if (onOpenProject && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenProject(item.index); } }} aria-label={`${t('Explore project')} · ${t(item.label)}`} title={t('Explore project')} style={{ pointerEvents: 'auto' }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
       </div>
     </Html>}
   </group>;

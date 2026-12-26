@@ -15,11 +15,13 @@ import { WordweavePublishing, WordweaveRecovery } from './wordweave-publishing';
 import { wordweaveNotes } from '@/lib/project-practice';
 import { readerTranslations } from '@/lib/reader-translations';
 import { displayImage } from '@/lib/image-assets';
+import { projectPath } from '@/lib/project-address';
 import type { Project } from '@/lib/projects';
 import { ProjectReaderHeading } from './project-reader-heading';
+import { ProjectContactLinks } from './project-contact-links';
+import { followChapter, type ChapterNavigation } from './reader-navigation';
 
-
-type ReaderProps = { project: Project; onClose: () => void; onReady?: () => void };
+type ReaderProps = ChapterNavigation & { project: Project; onClose: () => void; onReady?: () => void };
 
 export function ProjectReader(props: ReaderProps) {
   const { onReady, project: { slug } } = props;
@@ -30,9 +32,8 @@ export function ProjectReader(props: ReaderProps) {
   return <TranslationScope dictionary={readerTranslations}><Reader {...props} /></TranslationScope>;
 }
 
-function TabbedProjectReader({ project, onClose }: ReaderProps) {
+function TabbedProjectReader({ project, onClose, chapterId, onChapterChange }: ReaderProps) {
   const { t } = usePortfolioLanguage();
-  const [tab, setTab] = useState('overview');
   const [image, setImage] = useState(0);
   const screens = project.screenshots ?? [];
   const tabs = [
@@ -48,19 +49,36 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
   ];
   const screen = screens[image];
   const prefix = `reader-${project.slug}`;
+  const tab = tabs.find(item => chapterId === `${prefix}-${item.id}`)?.id ?? 'overview';
   const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      (event.target as HTMLElement).click();
+      return;
+    }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const current = tabs.findIndex(item => item.id === tab);
     const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-    setTab(tabs[index].id); document.getElementById(`${prefix}-${tabs[index].id}-tab`)?.focus();
+    const next = document.getElementById(`${prefix}-${tabs[index].id}-tab`);
+    next?.focus();
+    next?.click();
   };
   return <section className="project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <ProjectReaderHeading project={project} onClose={onClose} />
     <p className="reader-description">{t(project.description)}</p>
     {project.affiliation && <p className="reader-affiliation">{t(project.affiliation)}</p>}
     <div className="reader-actions">{project.links?.map(link => <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{t(link.label === 'Live Demo' ? 'Open project' : link.label)} <UniverseArrow /></a>)}</div>
-    <div className="reader-tabs" role="tablist" aria-label={t('Project details')} onKeyDown={navigate}>{tabs.map(item => <button role="tab" key={item.id} id={`${prefix}-${item.id}-tab`} aria-selected={tab === item.id} aria-controls={`${prefix}-panel`} tabIndex={tab === item.id ? 0 : -1} onClick={() => setTab(item.id)}>{t(item.label)}</button>)}</div>
+    <div className="reader-tabs" role="tablist" aria-label={t('Project details')} onKeyDown={navigate}>
+      {tabs.map(item => <a role="tab" key={item.id} id={`${prefix}-${item.id}-tab`}
+        href={item.id === 'overview' ? projectPath(project.slug) : `#${prefix}-${item.id}`}
+        aria-selected={tab === item.id} aria-controls={`${prefix}-panel`} tabIndex={tab === item.id ? 0 : -1}
+        onClick={event => {
+          const id = followChapter(event);
+          if (id !== undefined) onChapterChange(id);
+        }}>{t(item.label)}</a>)}
+    </div>
     <div role="tabpanel" id={`${prefix}-panel`} aria-labelledby={`${prefix}-${tab}-tab`} tabIndex={0}>
       {tab === 'overview' && <CaseChapter id={`${prefix}-overview`} title={t(project.caseHeadings?.problem ?? 'The idea')}>
         <div className="reader-overview">
@@ -87,5 +105,6 @@ function TabbedProjectReader({ project, onClose }: ReaderProps) {
       </CaseChapter>}
       {tab === 'delivery' && <CaseChapter id={`${prefix}-delivery`} title={t(project.caseHeadings?.delivery ?? 'Current status')}><div className="reader-outcome"><p>{t(project.delivery!)}</p>{project.lesson && <><h3>{t('What I learned')}</h3><p>{t(project.lesson)}</p></>}</div></CaseChapter>}
     </div>
+    <ProjectContactLinks />
   </section>;
 }

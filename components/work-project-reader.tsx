@@ -1,6 +1,6 @@
 'use client';
 
-import type { MouseEvent } from 'react';
+import { visitChapter } from './reader-navigation';
 import { fingardPayments, solarChecks } from '@/lib/project-practice';
 import { CaseChapter, CaseIntro } from '@/components/case-chapter';
 import { ProjectCaseChapters } from '@/components/project-case-chapters';
@@ -11,6 +11,7 @@ import { UniverseArrow } from '@/components/universe-arrow';
 import { caseIntroductions } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
 import { ProjectReaderHeading } from './project-reader-heading';
+import { ProjectContactLinks } from './project-contact-links';
 
 export function WorkProjectReader({ project, onClose }: { project: Project; onClose: () => void }) {
   const { t } = usePortfolioLanguage();
@@ -43,14 +44,6 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
     ...(project.slug === 'ronghe-pay' ? [{ id: 'payments', label: 'Mobile payments at Fingard' }] : []),
     ...(project.delivery ? [{ id: 'delivery', label: 'Project outcome' }] : []),
   ];
-  const visitChapter = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const chapter = document.getElementById(`${prefix}-${id}`);
-    chapter?.setAttribute('tabindex', '-1');
-    chapter?.focus({ preventScroll: true });
-    chapter?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
 
   return <section className="project-reader work-project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <CaseIntro>
@@ -62,7 +55,7 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
         <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
       </>}
       {!!project.links?.length && <div className="reader-actions">{project.links.map(link => <a href={link.href} key={link.href} target="_blank" rel="noopener noreferrer">{t(link.label)} <UniverseArrow /></a>)}</div>}
-      <nav className="work-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
+      <nav className="work-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={visitChapter}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
     </CaseIntro>
 
     {isSolar ? <>
@@ -80,6 +73,9 @@ export function WorkProjectReader({ project, onClose }: { project: Project; onCl
       <p className="reader-outcome">{t(fingardPayments.text)}</p>
     </CaseChapter>}
 
-    <div className="reader-actions work-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>
+    <div className="reader-actions work-reader-ending">
+      <ProjectContactLinks />
+      <button onClick={onClose}>{t('Close project')} ×</button>
+    </div>
   </section>;
 }

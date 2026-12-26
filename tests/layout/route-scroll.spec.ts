@@ -52,6 +52,6 @@ test('refresh preserves a project detail chapter link', async ({ page }) => {
   await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
   await page.reload();
   await page.waitForLoadState('networkidle');
-  await expect(page).toHaveURL('/projects#reader-isolarcloud-data-access');
+  await expect(page).toHaveURL('/projects/view/isolarcloud#reader-isolarcloud-data-access');
   await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();
 });

@@ -22,7 +22,7 @@ test('the sports card uses a static system illustration and opens the complete c
   const boundaries = await card.evaluate(el => ({ card: el.getBoundingClientRect().top, link: el.querySelector('a')!.getBoundingClientRect().top }));
   expect(Math.abs(boundaries.link - boundaries.card), 'The cover margin must not push the selected outline below the card edge').toBeLessThanOrEqual(2);
   await link.click();
-  await expect(page).toHaveURL('/projects#sports-education');
+  await expect(page).toHaveURL('/projects/view/sports-education');
   const reader = page.locator('#reader-sports-education');
   await expect(reader.getByRole('heading', { name: 'A sample assessment session', exact: true })).toBeVisible();
   await expect(reader.getByRole('heading', { name: 'Stream stalls with eight cameras', exact: true })).toBeVisible();
@@ -33,7 +33,7 @@ test('the sports card uses a static system illustration and opens the complete c
   await demo.getByRole('button', { name: 'Pause session', exact: true }).click();
   await reader.getByRole('navigation', { name: 'In this project', exact: true }).getByRole('link', { name: /From 2 to 8 cameras/ }).click();
   await expect(demo.getByRole('button', { name: 'Resume session', exact: true })).toBeVisible();
-  await expect(page).toHaveURL('/projects#sports-education');
+  await expect(page).toHaveURL('/projects/view/sports-education#reader-sports-education-scaling');
   await reader.locator('.reader-close').click();
   await expect(link).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

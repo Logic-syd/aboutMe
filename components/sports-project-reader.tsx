@@ -1,13 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { MouseEvent } from 'react';
+import { visitChapter } from './reader-navigation';
 import { CaseIntro, CaseChapter } from '@/components/case-chapter';
 import { SportsPipelineChapter, SportsScalingChapter, SportsMigrationChapter, SportsRelatedProject } from '@/components/sports-case-content';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { caseIntroductions, caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
 import { ProjectReaderHeading } from './project-reader-heading';
+import { ProjectContactLinks } from './project-contact-links';
 
 const SportsDemo = dynamic(() => import('./sports-assessment-demo').then(module => module.SportsAssessmentDemo));
 
@@ -22,20 +23,13 @@ export function SportsProjectReader({ project, onClose }: { project: Project; on
     { id: 'scaling', label: 'From 2 to 8 cameras' },
     { id: 'migration', label: 'Explore the migration' },
   ];
-  const visitChapter = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const chapter = document.getElementById(`${prefix}-${id}`);
-    chapter?.setAttribute('tabindex', '-1');
-    chapter?.focus({ preventScroll: true });
-    chapter?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
+
   return <section className="project-reader sports-project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <CaseIntro>
       <ProjectReaderHeading project={project} onClose={onClose} />
       <div className="sports-reader-intro"><div><h3>{t(introduction.title)}</h3><p>{t(introduction.description)}</p><p className="sports-reader-role">{t(introduction.role)}</p></div><div><h3>{t('China’s high-school entrance PE exams.')}</h3><p>{t(introduction.contribution)}</p></div></div>
       <ul className="reader-stack" aria-label={t('Technologies')}>{project.tags.map(tag => <li key={tag}>{t(tag)}</li>)}</ul>
-      <nav className="sports-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
+      <nav className="sports-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={visitChapter}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
     </CaseIntro>
     <CaseChapter id={`${prefix}-demo`} title={t(demo.title)} description={t(demo.description)} layout="demo"><div className="reader-demo"><SportsDemo /></div></CaseChapter>
     <SportsPipelineChapter id={`${prefix}-pipeline`} />
@@ -43,6 +37,9 @@ export function SportsProjectReader({ project, onClose }: { project: Project; on
     <SportsScalingChapter decisions={project.decisions} id={`${prefix}-scaling`} />
     <SportsMigrationChapter id={`${prefix}-migration`} />
     <SportsRelatedProject inline />
-    <div className="reader-actions sports-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>
+    <div className="reader-actions sports-reader-ending">
+      <ProjectContactLinks />
+      <button onClick={onClose}>{t('Close project')} ×</button>
+    </div>
   </section>;
 }

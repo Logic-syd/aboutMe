@@ -1,13 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { MouseEvent } from 'react';
+import { visitChapter } from './reader-navigation';
 import { CaseChapter, CaseIntro } from '@/components/case-chapter';
 import { ApiCaseFacts, ApiProductChapter, ApiEngineeringChapter } from '@/components/api-case-content';
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import { caseIntroductions, caseDemos } from '@/lib/project-case-introductions';
 import type { Project } from '@/lib/projects';
 import { ProjectReaderHeading } from './project-reader-heading';
+import { ProjectContactLinks } from './project-contact-links';
 
 const ApiDemo = dynamic(() => import('./api-platform-demo').then(module => module.ApiPlatformDemo));
 
@@ -21,14 +22,6 @@ export function ApiProjectReader({ project, onClose }: { project: Project; onClo
     { id: 'tools', label: 'Platform tools' },
     { id: 'engineering', label: 'Engineering notes' },
   ];
-  const visitChapter = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const chapter = document.getElementById(`${prefix}-${id}`);
-    chapter?.setAttribute('tabindex', '-1');
-    chapter?.focus({ preventScroll: true });
-    chapter?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
 
   return <section className="project-reader api-project-reader" id={prefix} tabIndex={-1} aria-labelledby={`${prefix}-title`}>
     <CaseIntro>
@@ -36,7 +29,7 @@ export function ApiProjectReader({ project, onClose }: { project: Project; onClo
       <p className="reader-description">{t(introduction.description)}</p>
       <div className="api-reader-ownership"><h3>{t(introduction.role)}</h3><p>{t(introduction.contribution)}</p></div>
       <ApiCaseFacts />
-      <nav className="api-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={event => visitChapter(event, chapter.id)}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
+      <nav className="api-reader-contents" aria-label={t('In this project')}>{chapters.map(chapter => <a key={chapter.id} href={`#${prefix}-${chapter.id}`} onClick={visitChapter}>{t(chapter.label)} <span aria-hidden="true">↓</span></a>)}</nav>
     </CaseIntro>
 
     <CaseChapter id={`${prefix}-demo`} title={t(demo.title)} description={t(demo.description)} layout="demo"><div className="reader-demo"><ApiDemo /></div></CaseChapter>
@@ -44,6 +37,9 @@ export function ApiProjectReader({ project, onClose }: { project: Project; onClo
     <CaseChapter id={`${prefix}-scope`} title={t('My frontend work')}><ul className="api-reader-contributions">{project.responsibilities.map(item => <li key={item}>{t(item)}</li>)}</ul></CaseChapter>
     <ApiEngineeringChapter id={`${prefix}-engineering`} expanded />
 
-    <div className="reader-actions api-reader-ending"><button onClick={onClose}>{t('Close project')} ×</button></div>
+    <div className="reader-actions api-reader-ending">
+      <ProjectContactLinks />
+      <button onClick={onClose}>{t('Close project')} ×</button>
+    </div>
   </section>;
 }

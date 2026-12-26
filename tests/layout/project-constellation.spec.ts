@@ -34,15 +34,14 @@ async function expectReadableLabels(page: Page, stage: Locator, context: string)
 
 test('constellation selection keeps contributions accessible and labels clear', async ({ page }) => {
   await page.goto('/projects');
-  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
   const stage = page.locator('.three-stage');
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator('canvas')).toBeVisible();
   await expect(stage.locator('[data-node-id="root"]')).toBeVisible();
   await expectReadableLabels(page, stage, 'Overview');
 
-  // Cover short and long titles, different tag counts, and a personal project
-  // at the end of the catalog. Do not require every node to carry a label:
+  // Cover short and long titles, different tag counts, and both project
+  // categories. Do not require every node to carry a label:
   // the narrow layout deliberately puts full text in the adjacent catalog.
   for (const slug of ['renewable-energy-api', 'medical-curriculum', 'low-code-platform', 'love-story-theater', 'wordweave']) {
     const projectIndex = projects.findIndex(project => project.slug === slug);
@@ -148,6 +147,8 @@ test.describe('touch chart', () => {
     const expansion = page.locator('.universe-hero + .project-expansion');
     const explore = page.locator('.orbit-selection > a');
     const work = page.locator('.catalog-filters').getByRole('button', { name: /^Work/ });
+    await work.tap();
+    await expect(work).toHaveAttribute('aria-pressed', 'true');
     const returnToSky = async () => {
       await expect(expansion).toHaveAttribute('data-state', 'open');
       await stage.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -178,6 +179,7 @@ test.describe('touch chart', () => {
     await expect(stage).toHaveAttribute('data-expanded', 'false');
     await page.reload();
     await expect(page).toHaveURL('/projects');
+    await expect(work).toHaveAttribute('aria-pressed', 'true');
     await expect(stage).toHaveAttribute('data-expanded', 'false');
     await expect(page.locator('.project-reader')).toHaveCount(0);
   });

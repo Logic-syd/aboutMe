@@ -149,7 +149,7 @@ export function ApiPlatformDemo() {
     const version = runVersion.current;
     setResult(null);
     setPhase('permission');
-    if (window.matchMedia('(max-width: 700px)').matches) {
+    if (window.matchMedia('(max-width: 800px)').matches) {
       inspector.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
     if (recovered) setScenario('healthy');

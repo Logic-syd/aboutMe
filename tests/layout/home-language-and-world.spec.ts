@@ -131,7 +131,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#about h2')).toHaveText('Über mich');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/Muttersprache/, /Schulmaterial/]);
   await expect(page.locator('[data-feature-track]').last()).toContainText('KI-Engineering');
-  await expect(page.locator('.town-case p')).toHaveText([/Frontend-Rollout in Europa.*API-Debugger.*Backend-Team/, /7 weiteren Modellaufrufen/, /2 auf 8 Kameras/, /6 Wochen/]);
+  await expect(page.locator('.town-case p')).toHaveText([/Frontend-Rollout in Europa.*API- und Netzwerkfehler/, /Abbruch.*Checkpoint.*7 weitere Modellaufrufe/, /2 auf 8 Kameras.*Bildaussetzer/, /Frontend.*rund 6 Wochen/]);
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
   await expect(germanKeywords).toContainText('Erneuerbare Energien');
   await expect(germanKeywords).toContainText('KI & Bildung');
@@ -145,7 +145,7 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/母语/, /文具/]);
   await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
   await expect(page.locator('[data-feature-track]').last()).toContainText('AI 工程');
-  await expect(page.locator('.town-case p')).toHaveText([/欧洲上线.*在线调试流程.*接口规范/, /7 次模型调用/, /2 路扩到 8 路/, /约 6 周/]);
+  await expect(page.locator('.town-case p')).toHaveText([/欧洲站前端上线.*接口错误和网络故障/, /中断.*断点.*追加 7 次模型调用/, /2 路扩到 8 路.*卡顿/, /负责.*前端.*约 6 周/]);
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
   await expect(chineseKeywords).toContainText('可再生能源');
   await expect(chineseKeywords).toContainText('AI 与教育');
@@ -174,10 +174,14 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
   await expect(page.locator('.world-heading .town-projects-link')).toHaveAccessibleName('All projects');
-  await expect(page.locator('.town-case p')).toHaveText([/led frontend delivery.*European launch.*API debugger.*API contracts/, /7 more model calls/, /2 to 8 camera feeds/, /about 6 weeks/]);
+  await expect(page.locator('.town-case p')).toHaveText([/led Sungrow’s European frontend launch.*API and network errors/, /failed publishing run.*checkpoint.*7 more model calls/, /fix video freezes.*2 to 8 camera feeds/, /built the frontend.*about 6 weeks/]);
+  await expect(page.locator('.town-tech')).toHaveText(['React · TypeScript', 'TypeScript · OpenAI · Zod', 'WebSocket · Canvas', 'React · Three.js']);
   const links = page.locator('.town-case');
   expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual([
-    '/projects#renewable-energy-api', '/projects#wordweave', '/projects#sports-education', '/projects#medical-curriculum',
+    '/projects/view/renewable-energy-api#reader-renewable-energy-api-demo',
+    '/projects/view/weavie#reader-wordweave-recovery',
+    '/projects/view/sports-education#reader-sports-education-scaling',
+    '/projects/view/medical-curriculum#reader-medical-curriculum-approach',
   ]);
   await page.locator('.town-projects-link').click();
   await expect(page).toHaveURL('/projects');

@@ -22,9 +22,19 @@ test('the collection exposes every project and filters without losing access to 
   await expect(page.locator('.universe-heading p, .catalog-heading p')).toHaveCount(0);
   for (const project of projects) expect(html).toContain(`href="/projects#${project.slug}"`);
   const cards = page.locator('.universe-project-card');
-  await expect(cards).toHaveCount(projects.filter(project => project.kind === 'commercial').length);
+  const cardSlugs = () => cards.evaluateAll(elements => elements.map(card => card.getAttribute('data-project')));
   const filters = page.getByRole('group', { name: 'Filter projects' });
-  await expect(filters.getByRole('button', { name: /^Work/ })).toHaveAttribute('aria-pressed', 'true');
+  const all = filters.getByRole('button', { name: /^All projects/ });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards).toHaveCount(17);
+  const order = await cardSlugs();
+  expect(order.slice(0, 4)).toEqual(['renewable-energy-api', 'wordweave', 'sports-education', 'medical-curriculum']);
+  expect([...order].sort()).toEqual(projects.map(project => project.slug).sort());
+  const initialOrder = await page.evaluate(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return [...doc.querySelectorAll('.universe-project-card')].map(card => card.getAttribute('data-project'));
+  }, html);
+  expect(initialOrder).toEqual(order);
   const buttons = await filters.getByRole('button').evaluateAll(elements => elements.map(element => {
     const box = element.getBoundingClientRect();
     return { top: box.top, height: box.height, width: box.width };
@@ -34,12 +44,16 @@ test('the collection exposes every project and filters without losing access to 
     const button = filters.getByRole('button', { name: new RegExp(`^${label}`) });
     await button.focus(); await page.keyboard.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed', 'true');
-    await expect(cards).toHaveCount(projects.filter(project => project.kind === kind).length);
+    const matching = projects.filter(project => project.kind === kind);
+    await expect(cards).toHaveCount(matching.length);
+    expect(await cardSlugs()).toEqual(order.filter(slug => matching.some(project => project.slug === slug)));
     for (const card of await cards.all()) await expect(card).toHaveClass(new RegExp(kind));
     await expectAlignedRows(page);
   }
-  await filters.getByRole('button', { name: /^All projects/ }).click();
+  await all.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
   await expect(cards).toHaveCount(projects.length);
+  expect(await cardSlugs()).toEqual(order);
   await expectAlignedRows(page);
   await expect(page.locator('.drawer-handle')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -50,7 +64,7 @@ test('projects expand in the collection, tabs work with a keyboard, and close re
   await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^Personal/ }).click();
   const opener = page.locator('#open-wordweave');
   await opener.click();
-  await expect(page).toHaveURL('/projects#wordweave');
+  await expect(page).toHaveURL('/projects/view/weavie');
   const reader = page.locator('#reader-wordweave');
   await expect(reader).toBeFocused();
   await expect(page.locator('.universe-project-grid #reader-wordweave')).toBeVisible();
@@ -120,7 +134,7 @@ test('shared selections survive reload and browser history, and only one reader 
   await page.goto('/projects#wordweave');
   await expect(page.locator('#reader-wordweave')).toBeInViewport();
   await page.locator('#open-pfand-pause').click();
-  await expect(page).toHaveURL('/projects#pfand-pause');
+  await expect(page).toHaveURL('/projects/view/pfand-pause');
   await expect(page.locator('.project-reader')).toHaveCount(1);
   await page.goBack();
   await expect(page.locator('#reader-wordweave')).toBeInViewport();
@@ -186,7 +200,6 @@ test('inline commercial demos keep bounded frames and the API response remains u
 
 test('project navigation and reading remain available in all three languages', async ({ page }) => {
   await page.goto('/projects');
-  await page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /^All projects/ }).click();
   for (const [language, heading] of [['Deutsch', 'Projekte'], ['中文', '项目'], ['English', 'Projects']]) {
     await page.getByRole('button', { name: language, exact: true }).click();
     await expect(page.locator('h1')).toHaveText(new RegExp(heading));
@@ -197,42 +210,45 @@ test('project navigation and reading remain available in all three languages', a
   }
 });
 
-test('closing or navigating back restores the filtered card at its original viewport offset', async ({ page }) => {
-  await page.goto('/projects#project-list');
-  const personal = page.locator('.catalog-filters').getByRole('button', { name: /^Personal/ });
-  await personal.click();
-  const opener = page.locator('#open-discovery-map');
-  const reader = page.locator('#reader-discovery-map');
-  const top = await opener.evaluate(element => {
-    window.scrollBy({ top: element.getBoundingClientRect().top - 137, behavior: 'instant' });
-    return element.getBoundingClientRect().top;
-  });
-  const expectRestored = async () => {
-    await expect(reader).toHaveCount(0);
-    await expect(page).toHaveURL('/projects#project-list');
-    await expect(personal).toHaveAttribute('aria-pressed', 'true');
-    await expect(opener).toBeFocused();
-    expect(Math.abs((await opener.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
-  };
+for (const [label, slug] of [['Personal', 'discovery-map'], ['Work', 'medical-curriculum']]) {
+  test(`closing or navigating back restores the filtered card at its original viewport offset (${label})`, async ({ page }) => {
+    await page.goto('/projects#project-list');
+    const filter = page.locator('.catalog-filters').getByRole('button', { name: new RegExp(`^${label}`) });
+    await filter.click();
+    await expect(filter).toHaveAttribute('aria-pressed', 'true');
+    const opener = page.locator(`#open-${slug}`);
+    const reader = page.locator(`#reader-${slug}`);
+    const top = await opener.evaluate(element => {
+      window.scrollBy({ top: element.getBoundingClientRect().top - 137, behavior: 'instant' });
+      return element.getBoundingClientRect().top;
+    });
+    const expectRestored = async () => {
+      await expect(reader).toHaveCount(0);
+      await expect(page).toHaveURL('/projects#project-list');
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
+      await expect(opener).toBeFocused();
+      expect(Math.abs((await opener.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
+    };
 
-  await opener.click();
-  await expect(reader).toBeFocused();
-  await page.goBack();
-  await expectRestored();
-  await page.goForward();
-  await expect(reader).toBeInViewport();
-  await page.reload();
-  await expect(reader).toBeInViewport();
-  await expect(personal).toHaveAttribute('aria-pressed', 'true');
-  await reader.locator('.reader-close').click();
-  await expectRestored();
-});
+    await opener.click();
+    await expect(reader).toBeFocused();
+    await page.goBack();
+    await expectRestored();
+    await page.goForward();
+    await expect(reader).toBeInViewport();
+    await page.reload();
+    await expect(reader).toBeInViewport();
+    await expect(filter).toHaveAttribute('aria-pressed', 'true');
+    await reader.locator('.reader-close').click();
+    await expectRestored();
+  });
+}
 
 test('returning from a related reader keeps the original card and the latest compatible filter', async ({ page }) => {
   await page.goto('/projects');
   const sports = page.locator('#open-sports-education');
   const all = page.locator('.catalog-filters').getByRole('button', { name: /^All projects/ });
-  await all.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
   const top = await sports.evaluate(element => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 84, behavior: 'instant' });
     return element.getBoundingClientRect().top;

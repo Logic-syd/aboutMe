@@ -24,4 +24,12 @@ for (const name of originals.sort()) {
   manifest[`/images/${name}`] = `/images/${displayName}`;
   console.log(`${name}: ${Math.round((await stat(source)).size / 1024)} → ${Math.round(result.size / 1024)} KiB (${result.width}×${result.height})`);
 }
+
+// Keep all 941 rows for object-fit: cover. Removing 80% of the excess width on
+// the left preserves the phone's object-position at every point of the scroll.
+await sharp(path.join(images, 'personal/garden-portrait-seated.png'))
+  .extract({ left: 440, top: 0, width: 1122, height: 941 })
+  .avif({ quality: 49, effort: 5 })
+  .toFile(path.join(images, 'optimized/personal/garden-portrait-seated-mobile.avif'));
+
 await writeFile(path.join(root, 'lib/optimized-images.json'), JSON.stringify(manifest, null, 2) + '\n');

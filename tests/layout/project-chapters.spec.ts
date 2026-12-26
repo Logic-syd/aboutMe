@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { isHighlighted } from '../../lib/project-catalog';
+import { projectPath } from '../../lib/project-address';
 import { projects } from '../../lib/projects';
 import { coreTechnologies, siteUrl } from '../../lib/profile';
 import { heroPhoto } from '../../lib/about';
@@ -10,7 +12,7 @@ async function expectCompleteScreens(page: Page) {
     const heading = document.querySelector('.reader-heading');
     if (heading) {
       const planet = heading.querySelector('.project-planet')!.getBoundingClientRect();
-      for (const element of heading.querySelectorAll('p, h2, button')) {
+      for (const element of heading.querySelectorAll('p, h1, h2, button')) {
         const box = element.getBoundingClientRect();
         if (box.left < planet.right && box.right > planet.left && box.top < planet.bottom && box.bottom > planet.top) {
           issues.push(`Planet overlaps ${element.tagName} in the project heading`);
@@ -86,8 +88,9 @@ for (const project of projects) {
     const reader = page.locator(`#reader-${project.slug}`);
     await expect(reader).toBeVisible();
     await expect(reader.getByRole('heading', { name: project.title, exact: true })).toBeVisible();
-    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', `${siteUrl}/projects`);
-    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', `${siteUrl}/projects`);
+    const url = siteUrl + projectPath(project.slug);
+    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', isHighlighted(project.slug) ? url : `${siteUrl}/projects`);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', url);
     await expect(reader.getByRole('link', { name: /Full case study|Open standalone page/ })).toHaveCount(0);
     await expectCompleteScreens(page);
 

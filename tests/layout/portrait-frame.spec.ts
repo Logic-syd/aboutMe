@@ -12,6 +12,35 @@ async function scrollPortrait(page: Page, progress: number) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
+test('the full-screen portrait defers the gilt texture and keeps a frame offline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let requests = 0;
+  await page.route('**/textures/gilt-portrait-frame.webp', route => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto('/');
+  const hero = page.locator(heroSelector);
+  const carving = page.locator('[data-portrait-frame] > :first-child');
+  await expect(hero).toHaveAttribute('data-framed', 'false');
+  await expect(carving).toHaveCSS('border-image-source', 'none');
+  expect(requests).toBe(0);
+
+  // Dispatch only the gesture. The browser has not advanced the scroll position yet.
+  if (page.viewportSize()!.width <= 800) await hero.dispatchEvent('touchmove');
+  else await hero.dispatchEvent('wheel', { deltaY: 10 });
+  await expect.poll(() => requests).toBe(1);
+  await expect(carving).toHaveCSS('opacity', '0');
+  await scrollPortrait(page, 1);
+  await expect(carving).toHaveCSS('opacity', '1');
+  await expect(carving).toHaveCSS('border-image-source', 'none');
+  await expect(carving).toHaveCSS('border-top-style', 'ridge');
+  expect(await carving.evaluate(node => parseFloat(getComputedStyle(node).borderTopWidth))).toBeGreaterThan(0);
+  await scrollPortrait(page, 0);
+  await scrollPortrait(page, 1);
+  expect(requests).toBe(1);
+});
+
 test('the ribbon unfolds below the frame, hides the buttons and reverses when scrolling back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -116,8 +145,10 @@ test('reduced motion switches the frame at a threshold without intermediate stat
   await page.goto('/');
   const frame = page.locator('[data-portrait-frame]');
   await expect(frame).toHaveAttribute('data-ribbon-open', 'false');
+  await expect(frame.locator(':scope > :first-child')).toHaveCSS('border-image-source', 'none');
   for (const [scroll, expected] of [[.4, '0'], [.6, '1'], [1, '1'], [0, '0']] as const) {
     await scrollPortrait(page, scroll);
+    await expect(frame.locator(':scope > :first-child')).toHaveCSS('border-image-source', /gilt-portrait-frame\.webp/);
     expect(await frame.evaluate(element => element.style.getPropertyValue('--p'))).toBe(expected);
     await expect(frame).toHaveAttribute('data-ribbon-open', String(expected === '1'));
   }

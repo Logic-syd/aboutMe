@@ -33,7 +33,7 @@ test('buildings introduce the playground and personal projects before offering d
     ['Mountain hut', 'Mountain Chess.', 'https://logic-syd.github.io/chessOffline/dist/'],
     ['The station', 'Catch That Train!', 'https://logic-syd.github.io/catchThatTrain-/'],
     ['Bottle shop', 'Pfand Pause.', 'https://gamejolt.com/games/pfand-pause/1106213'],
-    ['Coffee corner', 'Coffee & craft beer map.', '/projects#discovery-map'],
+    ['Coffee corner', 'Coffee & craft beer map.', '/projects/view/discovery-map'],
   ];
   for (const [label, title, url] of destinations) {
     const button = buildings.and(page.getByRole('button', { name: `Explore ${label}`, exact: true }));
@@ -75,7 +75,7 @@ test('the coffee preview explains its unreleased status and the main building li
   await page.getByRole('button', { name: 'Explore Coffee corner', exact: true }).click();
   await expect(preview).toContainText('In development · Not released');
   await preview.getByRole('link', { name: 'View project', exact: true }).click();
-  await expect(page).toHaveURL('/projects#discovery-map');
+  await expect(page).toHaveURL('/projects/view/discovery-map');
   await expect(page.locator('#reader-discovery-map')).toBeInViewport();
   await expect(page.locator('#reader-discovery-map .reader-actions')).not.toContainText('Open project');
   await page.goto('/#work');
@@ -88,11 +88,27 @@ test('the coffee preview explains its unreleased status and the main building li
   await expect(page.locator('#catalog-title')).toBeVisible();
 });
 
-test('the highlighted personal case opens its reader directly from the town', async ({ page }) => {
+test('each town highlight goes straight to its evidence and Back returns to the town', async ({ page }) => {
   await page.goto('/#work');
-  await page.locator('.town-guide').getByRole('link', { name: 'Weavie', exact: true }).click();
-  await expect(page).toHaveURL('/projects#wordweave');
-  await expect(page.locator('#reader-wordweave')).toBeInViewport();
+  for (const [slug, chapter, heading] of [
+    ['renewable-energy-api', 'demo', 'API request debugger'],
+    ['wordweave', 'recovery', 'Seven more requests finished the edition'],
+    ['sports-education', 'scaling', 'Stream stalls with eight cameras'],
+    ['medical-curriculum', 'approach', 'Dragging, picking and repeated interaction'],
+  ]) {
+    const link = page.locator(`[aria-labelledby="featured-${slug}"]`);
+    await link.click();
+    const id = `reader-${slug}-${chapter}`;
+    await expect(page).toHaveURL(`/projects/view/${slug === 'wordweave' ? 'weavie' : slug}#${id}`);
+    const target = page.locator(`#${id} h2`);
+    await expect(target).toHaveText(heading);
+    await expect(target).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.project-reader')).toHaveCount(1);
+    if (slug === 'wordweave') await expect(page.locator(`#${id}-tab`)).toHaveAttribute('aria-selected', 'true');
+    await page.goBack();
+    await expect(page).toHaveURL('/#work');
+    await expect(link).toBeInViewport();
+  }
 });
 
 test('the avatar walks before the preview opens, and pending visits can be cancelled or paused', async ({ page }) => {

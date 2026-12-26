@@ -1,5 +1,6 @@
 'use client';
 
+import { projectPath } from '@/lib/project-address';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -35,7 +36,7 @@ function townDestination(place: typeof places[number]) {
   if (place.id === 'studio') return '/projects';
   const slug = place.slugs[0];
   const project = projects.find(item => item.slug === slug);
-  return project?.links?.find(link => link.label !== 'Source Code')?.href ?? `/projects#${slug}`;
+  return project?.links?.find(link => link.label !== 'Source Code')?.href ?? projectPath(slug);
 }
 export function PixelTown({ townOnly = false, embedded = false, activeProject, onProjectSelect, onConnections }: { townOnly?: boolean; embedded?: boolean; activeProject?: string | null; onProjectSelect?: (slug: string | null) => void; onConnections?: () => void }) {
   const { t } = usePortfolioLanguage();

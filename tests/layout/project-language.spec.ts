@@ -1,9 +1,30 @@
 import { expect, test } from '@playwright/test';
 import { fingardPayments, solarChecks, wordweaveNotes } from '../../lib/project-practice';
 import { projects } from '../../lib/projects';
+import { cardCopy } from '../../lib/project-catalog';
 import { caseDemos, caseIntroductions } from '../../lib/project-case-introductions';
 import { translations } from '../../lib/portfolio-translations';
 import { readerTranslations } from '../../lib/reader-translations';
+
+test('all 17 cards use localized engineering highlights independently of the reader copy', async ({ page }) => {
+  await page.goto('/projects');
+  const cards = page.locator('.universe-project-card');
+  const slugs = await cards.evaluateAll(items => items.map(item => item.getAttribute('data-project')!));
+  expect([...slugs].sort()).toEqual(Object.keys(cardCopy).sort());
+  for (const [button, lang] of [['Deutsch', 'de'], ['中文', 'zh'], ['English', 'en']] as const) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(cards.locator('.project-card-copy > p')).toHaveText(slugs.map(slug => cardCopy[slug][lang]));
+    expect(await cards.evaluateAll(items => items.filter(item => item.scrollWidth > item.clientWidth + 1).length)).toBe(0);
+  }
+  for (const project of projects) {
+    const copy = cardCopy[project.slug];
+    expect(copy.en).not.toBe(project.description);
+    expect(new Set(Object.values(copy)).size).toBe(3);
+  }
+  await expect(page.locator('#open-wordweave')).toContainText('7 more model calls');
+  await expect(page.locator('#open-sports-education')).toContainText('2 to 8 camera feeds');
+  await expect(page.locator('#open-medical-curriculum')).toContainText('about 6 weeks');
+});
 
 test('both reader languages cover every project narrative and screenshot', () => {
   const copy = { ...translations, ...readerTranslations };
@@ -50,7 +71,7 @@ test('the active API case and completed sample switch languages together', async
     await language.getByRole('button', { name, exact: true }).click();
     await expect(reader.locator('.api-reader-ownership h3')).toHaveText(role);
     await expect(demo.getByRole('status')).toHaveText(result);
-    await expect(page).toHaveURL(/#renewable-energy-api$/);
+    await expect(page).toHaveURL('/projects/view/renewable-energy-api');
   }
 });
 

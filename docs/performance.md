@@ -6,6 +6,8 @@ This work branches from the restored production design at `7fb2d1e`. It does not
 
 `npm run images:optimize` produces WebP display copies for personal photos and PNG screenshots of at least 256 KiB. Sharp preserves the full composition, caps the longest edge at 2,000 pixels without enlargement, and uses quality 86. The generated `lib/optimized-images.json` maps original URLs to display URLs. Commit both the manifest and generated assets.
 
+The same script generates a 1122×941 AVIF from the original seated portrait for phones up to 520px wide with a viewport aspect ratio up to 5:8. The crop preserves the full source height and the 80% horizontal focal point throughout the frame animation. The `picture` source and preload use the same media query so the browser requests one portrait. Other layouts and browsers without AVIF support use the standard image. To verify the transfer, compare the encoded image bodies in a cold browser session at 390×844, first full-screen and then framed.
+
 The eleven initial display assets total 2,144 KiB, compared with 7,546 KiB for their sources: a 71.6% reduction. The Kilimanjaro source remains 2,880×3,840 / 3,070 KiB; its display copy is 1,500×2,000 / 735 KiB. The running screenshot is 1,212 → 53 KiB, with the existing privacy redactions preserved.
 
 Original files and original-image links are unchanged. Photo dialogs request the original through Next/Image only when opened. Other previews use the generated display copies, still passing through Next/Image for the requested viewport resolution. Asset totals are not page transfer totals.

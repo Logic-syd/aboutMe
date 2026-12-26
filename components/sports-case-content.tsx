@@ -2,6 +2,7 @@
 
 import { usePortfolioLanguage } from '@/components/portfolio-language';
 import Link from 'next/link';
+import { projectPath } from '@/lib/project-address';
 import type { Project } from '@/lib/projects';
 import { CaseChapter } from '@/components/case-chapter';
 import { CaseNotes } from '@/components/case-notes';
@@ -48,6 +49,11 @@ export function SportsMigrationChapter({ id = "sports-migration" }: { id?: strin
 
 export function SportsRelatedProject({ inline = false }: { inline?: boolean }) {
   const { t } = usePortfolioLanguage();
-  const RelatedLink = inline ? 'a' : Link;
-  return <RelatedLink href={"/projects#running-mini-program"} className={styles.related}><div><span className={styles.kicker}>{t('Also at Danzhu')}</span><h2>{t('Student training mini-program')}</h2><p>{t('The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.')}</p></div></RelatedLink>;
+  const slug = 'running-mini-program';
+  return <Link href={projectPath(slug)} prefetch={false} onNavigate={event => {
+    if (!inline) return;
+    // Keep the original card as the return target for the related reader.
+    event.preventDefault();
+    window.location.hash = slug;
+  }} className={styles.related}><div><span className={styles.kicker}>{t('Also at Danzhu')}</span><h2>{t('Student training mini-program')}</h2><p>{t('The student mini-program and teacher dashboard: camera-based exercises, weak-network saving and score reporting.')}</p></div></Link>;
 }

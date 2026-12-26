@@ -55,7 +55,7 @@ export function RouteScroll() {
     return () => { window.removeEventListener('popstate', onHistory); document.removeEventListener('click', onLink, true); };
   }, []);
   useLayoutEffect(() => {
-    const alreadyOnProjects = pathname === '/projects' && previousPath.current === pathname;
+    const alreadyOnProjects = pathname.startsWith('/projects') && previousPath.current.startsWith('/projects');
     previousPath.current = pathname;
     if (pathname !== '/') {
       window.dispatchEvent(new Event('portfolio:leave-home'));

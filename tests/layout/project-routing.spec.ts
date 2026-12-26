@@ -8,17 +8,17 @@ test('old case URLs redirect to their project in the collection', async ({ reque
     expect(response.headers().location, project.slug).toBe(`/projects#${project.slug}`);
   }
   await page.goto('/projects/renewable-energy-api');
-  await expect(page).toHaveURL('/projects#renewable-energy-api');
+  await expect(page).toHaveURL('/projects/view/renewable-energy-api');
   await expect(page.locator('#reader-renewable-energy-api')).toBeInViewport();
   await expect(page.getByRole('link', { name: /Full case study|Open standalone page/ })).toHaveCount(0);
-  await expect(page.locator('a[href^="/projects/"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="/projects/"]:not([href^="/projects/view/"])')).toHaveCount(0);
   expect((await request.get('/projects/not-a-project')).status()).toBe(404);
 });
 
 test('related projects open in the same collection and history restores the reader', async ({ page }) => {
   await page.goto('/projects#sports-education');
   await page.locator('#reader-sports-education').getByRole('link', { name: /Student training mini-program/ }).click();
-  await expect(page).toHaveURL('/projects#running-mini-program');
+  await expect(page).toHaveURL('/projects/view/running-mini-program');
   await expect(page.locator('.project-reader')).toHaveCount(1);
   await expect(page.locator('#reader-running-mini-program')).toBeInViewport();
   await page.goBack();

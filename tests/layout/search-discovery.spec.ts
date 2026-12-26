@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { projectPath } from '../../lib/project-address';
+import { highlights } from '../../lib/project-catalog';
 import { projects } from '../../lib/projects';
 import { coreTechnologies, siteUrl, technologyGroups } from '../../lib/profile';
 
@@ -37,7 +39,7 @@ test('initial HTML exposes the public profile without running page scripts', asy
   expect(profile.projectLinks).toEqual(expect.arrayContaining(projects.map(project => `/projects#${project.slug}`)));
 });
 
-test('robots and sitemap expose the two canonical pages', async ({ request, page }) => {
+test('robots and sitemap expose only the homepage, catalog and four featured cases', async ({ request, page }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
@@ -45,6 +47,48 @@ test('robots and sitemap expose the two canonical pages', async ({ request, page
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   const urls = await page.evaluate(xml => [...new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('loc')].map(element => element.textContent), await sitemap.text());
-  expect(urls).toEqual([`${siteUrl}/`, `${siteUrl}/projects`]);
-  expect(new Set(urls).size).toBe(urls.length);
+  expect(urls.sort()).toEqual([
+    `${siteUrl}/`, `${siteUrl}/projects`,
+    `${siteUrl}/projects/view/renewable-energy-api`, `${siteUrl}/projects/view/weavie`,
+    `${siteUrl}/projects/view/sports-education`, `${siteUrl}/projects/view/medical-curriculum`,
+  ].sort());
+});
+
+test.describe('featured projects without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('each project has its own readable case and matching Article metadata', async ({ page }) => {
+    const cases = highlights.map(({ slug }) => projects.find(project => project.slug === slug)!);
+    expect(cases).toHaveLength(4);
+    const visibleCases = async () => {
+      const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+      return cases.filter(project => text.includes(project.problem) || text.includes(project.responsibilities[0]))
+        .map(project => project.slug);
+    };
+
+    await page.goto('/projects');
+    expect(await visibleCases()).toEqual([]);
+    for (const project of cases) {
+      const path = projectPath(project.slug);
+      const url = `${siteUrl}${path}`;
+      await test.step(path, async () => {
+        await page.goto(path);
+        await expect(page).toHaveURL(path);
+        await expect(page).toHaveTitle(`${project.title} | Yidan Shao`);
+        await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', url);
+        await expect(page.locator('main h1')).toHaveText(project.title);
+        expect(await visibleCases()).toEqual([project.slug]);
+
+        const articles = await page.locator('script[type="application/ld+json"]').evaluateAll(scripts =>
+          scripts.map(script => JSON.parse(script.textContent ?? '{}')).filter(item => item['@type'] === 'Article')
+        );
+        expect(articles).toHaveLength(1);
+        expect(articles[0]).toMatchObject({
+          '@context': 'https://schema.org', headline: project.title, url, author: { name: 'Yidan Shao' },
+        });
+        const entity = articles[0].mainEntityOfPage;
+        expect(typeof entity === 'string' ? entity : entity?.['@id']).toBe(url);
+      });
+    }
+  });
 });

@@ -60,7 +60,7 @@ test('Connect and Back to top stay in the collection and preserve the selected c
   const screenshots = reader.getByRole('tab', { name: 'Screenshots', exact: true });
   await screenshots.click();
   await page.locator('.universe-header').getByRole('link', { name: 'Connect' }).click();
-  await expect(page).toHaveURL('/projects#contact');
+  await expect(page).toHaveURL('/projects/view/weavie#contact');
   await expect(page.locator('#contact .email-link')).toBeInViewport();
   await page.locator('.universe-footer a[href="#top"]').click();
   await expect(page.locator('.universe-header')).toBeInViewport();

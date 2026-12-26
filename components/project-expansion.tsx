@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import type { ChapterNavigation } from './reader-navigation';
 import type { Project } from '@/lib/projects';
 
 const ProjectReader = dynamic(() => import('./project-reader').then(module => module.ProjectReader));
@@ -22,7 +23,7 @@ export function originScroll(origin: ReaderOrigin, collapsing?: HTMLElement) {
   return window.scrollY + card.getBoundingClientRect().top - removed - origin.top;
 }
 
-export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClose, onCollapsed }: {
+export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClose, onCollapsed, chapterId, onChapterChange }: ChapterNavigation & {
   project: Project; expanded: boolean; collapseTo?: ReaderOrigin; reveal: ReaderReveal; onClose: () => void; onCollapsed: (autoScroll: boolean) => void;
 }) {
   const shell = useRef<HTMLDivElement>(null);
@@ -41,14 +42,20 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
     if (!element || !inner) return;
     const reader = document.getElementById(`reader-${project.slug}`);
     if (!reader) return;
-    const chapter = window.location.hash.startsWith(`#reader-${project.slug}-`) ? document.getElementById(window.location.hash.slice(1)) : null;
-    const target = chapter ?? reader;
+    const fragment = window.location.hash.startsWith(`#${reader.id}-`) ? document.getElementById(window.location.hash.slice(1)) : null;
+    const chapter = fragment?.matches('[data-case-screen]') ? fragment : null;
+    const activeTab = chapter?.closest('[role="tabpanel"]') && reader.querySelector<HTMLElement>('.reader-tabs [aria-selected=true]');
+    const target = activeTab ?? chapter ?? reader;
+    if (chapter && !activeTab) chapter.setAttribute('tabindex', '-1');
+    // Keep the project title in view when the entire selected tab fits.
+    const inset = 50;
+    const anchor = activeTab && reader.offsetHeight + inset <= window.innerHeight ? reader : target;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const startHeight = element.getBoundingClientRect().height;
     const startScroll = window.scrollY;
     const returnTarget = collapseTo ?? (reveal.belowOrbit ? undefined : { card: `open-${project.slug}`, top: 50 });
     const destinationTop = expanded
-      ? Math.max(0, target.getBoundingClientRect().top + startScroll - 50)
+      ? Math.max(0, anchor.getBoundingClientRect().top + startScroll - inset)
       : returnTarget ? originScroll(returnTarget, element) : startScroll;
     let frame = 0;
     let autoScroll = expanded || !!returnTarget;
@@ -68,6 +75,12 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
     };
     if (motion.matches || (expanded && !reveal.animate)) {
       element.style.height = expanded ? 'auto' : '0px';
+      const hash = window.location.hash;
+      if (expanded && !reveal.animate && (hash === '#top' || hash === '#contact')) {
+        finish();
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
       skipMotion();
       return;
     }
@@ -104,7 +117,9 @@ export function ProjectExpansion({ project, expanded, collapseTo, reveal, onClos
     };
   }, [collapseTo, expanded, project.slug, ready, reveal]);
 
-  return <div ref={shell} className="project-expansion" data-state="loading" aria-busy={!ready} inert={!expanded}>
-    <div ref={content} className="project-expansion-content"><ProjectReader project={project} onClose={onClose} onReady={readerReady} /></div>
+  return <div ref={shell} className="project-expansion" data-direct={!reveal.animate || undefined} data-state="loading" aria-busy={reveal.animate && !ready} inert={!expanded}>
+    <div ref={content} className="project-expansion-content">
+      <ProjectReader project={project} onClose={onClose} onReady={readerReady} chapterId={chapterId} onChapterChange={onChapterChange} />
+    </div>
   </div>;
 }

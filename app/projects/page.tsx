@@ -8,11 +8,10 @@ import './projects-universe.css';
 
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--universe-sans', display: 'swap' });
 
+// The inline reader changes URLs with the History API. React renders the
+// route-specific metadata on the server and keeps it current on navigation.
 export const metadata: Metadata = {
-  title: 'Projects',
-  description: 'Explore Yidan Shao’s projects: language learning, little games, energy platforms and the engineering behind them.',
-  alternates: { canonical: '/projects' },
-  openGraph: { title: 'Projects | Yidan Shao', url: '/projects' },
+  title: null, description: null, alternates: null, openGraph: null, twitter: null,
 };
 
 export default function ProjectsPage() {

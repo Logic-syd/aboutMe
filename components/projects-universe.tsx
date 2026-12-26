@@ -3,18 +3,21 @@
 import Image from 'next/image';
 import { UniverseArrow } from '@/components/universe-arrow';
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { ProjectMetadata } from './project-metadata';
+import { Fragment, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { LanguageSwitcher, usePortfolioLanguage } from '@/components/portfolio-language';
 import { ProjectPlanet } from './project-planet';
 import { ProjectOrbit } from '@/components/project-orbit';
 import { ProjectExpansion, originScroll, type ReaderOrigin, type ReaderReveal } from '@/components/project-expansion';
 import { ProjectWorkflowPreview, projectWorkflowIllustrations } from '@/components/project-workflow-preview';
 import { projects, type Project } from '@/lib/projects';
+import { directory, cardCopy, isHighlighted } from '@/lib/project-catalog';
+import { projectPath } from '@/lib/project-address';
+import { recordActivity } from '@/lib/activity';
 import { displayImage } from '@/lib/image-assets';
 import { graphLeaves, type GraphSelection } from '@/lib/graph';
 
-const firstProjects = ['wordweave', 'renewable-energy-api', 'pfand-pause', 'mountain-chess', 'catch-that-train', 'discovery-map', 'isolarcloud', 'sports-education'];
-const directory = [...firstProjects.map(slug => projects.find(project => project.slug === slug)!), ...projects.filter(project => !firstProjects.includes(project.slug))];
 type Filter = 'all' | Project['kind'];
 const filters: { value: Filter; label: string }[] = [{ value: 'commercial', label: 'Work' }, { value: 'independent', label: 'Personal' }, { value: 'all', label: 'All projects' }];
 
@@ -26,9 +29,12 @@ function revealAt(origin?: ReaderOrigin, animate = true): ReaderReveal {
   return { focus: !!origin, animate, belowOrbit: !!origin && 'source' in origin };
 }
 
-function rememberCatalog(view: CatalogView, hash = window.location.hash) {
-  const { pathname, search } = window.location;
-  window.history.replaceState({ ...window.history.state, catalogView: view }, '', pathname + search + hash);
+function rememberCatalog(view: CatalogView, hash?: string) {
+  if (hash === undefined) {
+    window.history.replaceState({ ...window.history.state, catalogView: view }, '');
+  } else {
+    window.history.replaceState({ catalogView: view }, '', '/projects' + window.location.search + hash);
+  }
 }
 
 function readerFilter(filter: Filter, slug: string) {
@@ -36,9 +42,14 @@ function readerFilter(filter: Filter, slug: string) {
 }
 
 export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
-  const { t } = usePortfolioLanguage();
-  const [filter, setFilter] = useState<Filter>('commercial');
-  const [opened, setOpened] = useState<string | null>(null);
+  const { t, language } = usePortfolioLanguage();
+  const [filter, setFilter] = useState<Filter>('all');
+  const pathname = usePathname();
+  const linkedProject = projects.find(project => projectPath(project.slug) === pathname);
+  const [opened, setOpened] = useState<string | null>(() =>
+    linkedProject && isHighlighted(linkedProject.slug) ? linkedProject.slug : null);
+  const UniverseTitle = opened && isHighlighted(opened) ? 'p' : 'h1';
+  const [chapterId, setChapterId] = useState('');
   const [closing, setClosing] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogView | null>(null);
@@ -51,6 +62,15 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
   const columns = narrow ? 1 : 2;
   const rows = Array.from({ length: Math.ceil(filtered.length / columns) }, (_, index) => filtered.slice(index * columns, index * columns + columns));
 
+  // There can be several entrances to one reader. Count the open transition
+  // once, including deep links, regardless of tab, language or layout changes.
+  const lastReader = useRef<string | null>(null);
+  useEffect(() => {
+    if (opened === lastReader.current) return;
+    lastReader.current = opened;
+    if (opened) recordActivity({ event: 'project', slug: opened });
+  }, [opened]);
+
   // Back/Forward and a reloaded reader need the view belonging to *that*
   // history entry. Shared links without an origin still open in All projects.
   const relatedCatalog = useEffectEvent(() => opened ? catalog : null);
@@ -60,15 +80,24 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     resize(); query.addEventListener('change', resize);
     const restore = () => {
       const { hash, pathname } = window.location;
-      if (pathname !== '/projects') return;
-      const index = projects.findIndex(project => hash === `#${project.slug}` || hash.startsWith(`#reader-${project.slug}-`));
+      if (pathname !== '/projects' && !pathname.startsWith('/projects/view/')) return;
+      // Resolve old fragments first, including links between related cases.
+      let index = projects.findIndex(project => hash === `#${project.slug}` || hash.startsWith(`#reader-${project.slug}-`));
+      if (index < 0 && !hash) index = projects.findIndex(project => pathname === projectPath(project.slug));
       const slug = projects[index]?.slug ?? null;
       const saved: CatalogView | undefined = window.history.state?.catalogView;
       // Jumping between the header and Connect should leave the open case in place.
       if (!saved && (hash === '#contact' || hash === '#top')) return;
       // A native link to a related case creates a new entry without state.
-      const view = saved ?? (slug ? relatedCatalog() : null);
-      if (!saved && view) rememberCatalog(view);
+      const view = saved ?? (slug && hash === `#${slug}` ? relatedCatalog() : null);
+      const chapter = hash.startsWith('#reader-') ? hash : '';
+      const path = slug ? projectPath(slug) : '/projects';
+      if (pathname !== path || (slug && hash !== chapter)) {
+        const url = path + window.location.search + (slug ? chapter : hash);
+        // Normalizing a legacy link must not create another analytics page view.
+        window.history.replaceState({ ...window.history.state, catalogView: view }, '', url);
+      } else if (!saved && view) rememberCatalog(view);
+      setChapterId(chapter.slice(1));
       setOpened(slug); setClosing(false); setPending(null);
       setCatalog(view);
       if (slug) {
@@ -84,9 +113,21 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
       }
     };
     restore();
-    window.addEventListener('popstate', restore);
-    window.addEventListener('hashchange', restore);
-    return () => { query.removeEventListener('change', resize); window.removeEventListener('popstate', restore); window.removeEventListener('hashchange', restore); };
+    // Chromium restores scroll and focus after popstate. Wait for that pass
+    // and combine the hashchange from the same navigation into one restore.
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(restore);
+    };
+    window.addEventListener('popstate', schedule);
+    window.addEventListener('hashchange', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      query.removeEventListener('change', resize);
+      window.removeEventListener('popstate', schedule);
+      window.removeEventListener('hashchange', schedule);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -104,6 +145,7 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
   const finishClosing = (autoScroll: boolean) => {
     setOpened(pending); setClosing(false); setPending(null);
     if (pending) {
+      setChapterId('');
       setReveal(revealAt(catalog?.origin));
       setFilter(current => readerFilter(current, pending));
     } else if (catalog) {
@@ -119,12 +161,16 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     if (!opened) rememberCatalog(view);
     setCatalog(view);
     setSelection(selection.project === projectIndex ? selection : { project: projectIndex, technology: null });
-    if (window.location.hash !== `#${slug}`) window.history.pushState({ ...window.history.state, catalogView: view }, '', `#${slug}`);
+    const path = projectPath(slug);
+    if (window.location.pathname !== path || window.location.hash) {
+      window.history.pushState({ catalogView: view }, '', path + window.location.search);
+    }
     if (opened && opened !== slug) {
       setPending(slug); setClosing(true);
       return;
     }
     setPending(null);
+    setChapterId('');
     setFilter(readerFilter(filter, slug));
     setOpened(slug); setClosing(false);
     setReveal(revealAt(origin));
@@ -164,6 +210,16 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     setPending(null); setClosing(true);
     rememberCatalog(catalog ?? { filter, selection, hash: '' }, catalog?.hash ?? '');
   };
+  // Next can reuse the collection when the header link clears a reader URL.
+  // Such a navigation sends neither popstate nor hashchange.
+  const returnToCollection = () => {
+    setCatalog(null);
+    setChapterId('');
+    setOpened(null);
+    setPending(null);
+    setClosing(false);
+    setSelection({ project: null, technology: null });
+  };
   const chooseFilter = (value: Filter) => {
     const dismiss = opened && readerFilter(value, opened) !== value;
     const view = opened && !dismiss && catalog ? { ...catalog, filter: value } : { filter: value, selection, hash: opened ? '' : window.location.hash };
@@ -172,26 +228,30 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
     if (dismiss) {
       setOpened(null); setClosing(false); setPending(null);
     }
-    rememberCatalog(view, dismiss ? '' : window.location.hash);
+    rememberCatalog(view, dismiss ? '' : undefined);
   };
-  const expansion = opened && <ProjectExpansion key={opened} project={projects.find(project => project.slug === opened)!}
+  // A legacy hash can open a case before Next registers the new pathname.
+  const openedProject = projects.find(project => project.slug === opened);
+  const expansion = openedProject && <ProjectExpansion key={opened} project={openedProject}
+    chapterId={chapterId} onChapterChange={setChapterId}
     expanded={!closing} collapseTo={catalog?.origin} reveal={reveal} onClose={closeReader} onCollapsed={finishClosing} />;
   return <>
+    <ProjectMetadata project={openedProject ?? linkedProject} />
     <header className="universe-header">
-      <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" aria-current="page">{t('Projects')}</Link><a href="#contact">{t('Connect')}</a></nav>
+      <nav aria-label={t('Main navigation')}><Link prefetch={false} href="/">← {t('Home')}</Link><Link prefetch={false} href="/projects" onNavigate={returnToCollection} aria-current="page">{t('Projects')}</Link><a href="#contact">{t('Connect')}</a></nav>
       <LanguageSwitcher />
     </header>
     <main id="main">
       <section className="universe-hero" aria-labelledby="universe-title">
         <div className="universe-heading">
-          <h1 id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></h1>
+          <UniverseTitle id="universe-title">{t('Projects')}<span aria-hidden="true">✦</span></UniverseTitle>
           <a href="#project-list">{t('Browse projects')} ↓</a>
         </div>
         <ProjectOrbit selection={selection} onOpenProject={openPlanet} onProject={selectProject} onTechnology={selectTechnology} onReset={resetSelection} />
         <div className="orbit-selection" aria-live="polite">
           {selectedProject ? <><div><span>{t(selectedProject.kind === 'independent' ? 'Personal' : 'Work')}</span><strong>{t(selectedProject.graphTitle ?? selectedProject.title)}</strong></div>
             <div className="orbit-technologies" aria-label={t('Technologies')}>{selectedProject.tags.map((tag, index) => <button key={tag} aria-pressed={selection.technology === index} onClick={() => selectTechnology(index)}>{tag}</button>)}</div>
-            <a href={`#${selectedProject.slug}`} aria-expanded={orbitExpanded} aria-controls={orbitExpanded ? `reader-${opened}` : undefined}
+            <a href={projectPath(selectedProject.slug)} aria-expanded={orbitExpanded} aria-controls={orbitExpanded ? `reader-${opened}` : undefined}
               onClick={event => onProjectLink(event, selectedProject.slug)}>
               {orbitExpanded ? <>{t('Close project')} ↑</> : <>{t('Explore project')} ↓</>}
             </a>
@@ -208,13 +268,13 @@ export function ProjectsUniverse({ contact }: { contact: ReactNode }) {
         </div>
         <div className="universe-project-grid">{rows.map(row => <Fragment key={row[0].slug}>
           {row.map(project => <article className={`universe-project-card ${project.kind}`} data-project={project.slug} key={project.slug}>
-            <a id={`open-${project.slug}`} href={`/projects#${project.slug}`} onClick={event => onProjectLink(event, project.slug)} aria-expanded={!reveal.belowOrbit && opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
+            <a id={`open-${project.slug}`} href={projectPath(project.slug)} onClick={event => onProjectLink(event, project.slug)} aria-expanded={!reveal.belowOrbit && opened === project.slug && !closing} aria-controls={opened === project.slug ? `reader-${project.slug}` : undefined} className="project-card-link">
               <ProjectCover project={project} />
               <div className="project-card-copy">
                 <ProjectPlanet project={project} />
                 <div className="project-card-meta"><span>{t(project.kind === 'independent' ? 'Personal project' : project.organization)}</span></div>
                 <h3>{t(project.graphTitle ?? project.title)}</h3>
-                <p>{t(project.description)}</p>
+                <p>{cardCopy[project.slug]?.[language] ?? t(project.description)}</p>
                 <div className="project-card-bottom"><span>{project.tags.slice(0, 3).join(' / ')}</span></div>
               </div>
             </a>

@@ -32,7 +32,7 @@ for (const project of projects.filter(item => item.kind === 'commercial' && !['r
     }
     await reader.getByRole('navigation', { name: 'In this project' }).getByRole('link', { name: /Technical approach/ }).click();
     await expect(reader.locator(`#reader-${project.slug}-approach`)).toBeFocused();
-    await expect(page).toHaveURL(`/projects#${project.slug}`);
+    await expect(page).toHaveURL(`/projects/view/${project.slug}#reader-${project.slug}-approach`);
     await reader.locator('.reader-close').click();
     await expect(page.locator(`#open-${project.slug}`)).toBeFocused();
   });
@@ -170,14 +170,14 @@ test('the inline API case opens the complete case without hiding chapters behind
   await navigation.getByRole('link', { name: 'Platform tools', exact: false }).click();
   await expect(toolsChapter).toBeFocused();
   await expect(toolsChapter).toBeInViewport();
-  await expect(page).toHaveURL('/projects#renewable-energy-api');
+  await expect(page).toHaveURL('/projects/view/renewable-energy-api#reader-renewable-energy-api-tools');
   await navigation.getByRole('link', { name: 'Try API debugging', exact: false }).click();
   await reader.getByRole('button', { name: 'Run sample request', exact: true }).click();
   await expect(reader.getByRole('status')).toHaveText('Sample response received');
   await navigation.getByRole('link', { name: 'Engineering notes', exact: false }).click();
   await expect(reader.getByRole('status')).toHaveText('Sample response received');
   await expect(reader.locator('#reader-renewable-energy-api-engineering')).toBeInViewport();
-  await expect(page).toHaveURL('/projects#renewable-energy-api');
+  await expect(page).toHaveURL('/projects/view/renewable-energy-api#reader-renewable-energy-api-engineering');
 });
 
 test('inline solar and sports cases retain their complete original chapters and alternate topics', async ({ page }) => {
@@ -203,7 +203,7 @@ test('inline solar and sports cases retain their complete original chapters and 
       if (id === 'data-access') await reader.getByRole('button', { name: 'The workflow', exact: true }).click();
       const chapter = slug === 'sports-education' ? reader.locator(`#reader-${slug}-${id.replace('sports-', '')}`) : reader.locator(`#reader-${slug}-${id}`);
       await expect(chapter).toHaveText(original[id]);
-      await expect(page).toHaveURL(`/projects#${slug}`);
+      await expect(page).toHaveURL(`/projects/view/${slug}#${await chapter.getAttribute('id')}`);
       await completeChapter(page, chapter);
       for (const topic of await chapter.locator('.case-note-tabs button').all()) {
         await topic.click();

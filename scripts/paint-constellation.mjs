@@ -84,7 +84,10 @@ const pigments = [
   ['a36c4c','f8c492','fff1ca'], ['39368a','777cee','e7deff'], ['632d68','c47599','ffe2de'],
   ['087b94','36caca','ddffed'], ['4f3d87','aa9afe','fff7e2'], ['ffa749','ffda79','fffce0'],
 ].map(row => row.map(rgb));
-const side = 96, width = side * 6, height = side * 3;
+// Sharing cards use the same pigment and lighting at print size. Their
+// separate export never changes the small planet atlas shipped to phones.
+const sharing = process.argv.includes('--share');
+const side = sharing ? 384 : 96, width = side * 6, height = side * 3;
 const atlas = new Uint8ClampedArray(width * height * 3);
 for (let i = 0; i < pigments.length; i++) {
   const [base, mid, light] = pigments[i], tilt = (i * 3.78 % 1.1) - .52;
@@ -110,6 +113,11 @@ for (let i = 0; i < pigments.length; i++) {
       : color[c] * (.17 + diffuse * .97) + [5,7,23][c] + (light[c] * .64 + 36) * rim * (.47 + diffuse * .52);
   }
 }
-await output(atlas, width, height, 'orbit-worlds', 87);
-await sky(1920, 960, 'orbit-sky');
-await sky(800, 1320, 'orbit-sky-narrow');
+if (sharing) {
+  const { renderCovers } = await import('./project-covers.mjs');
+  await renderCovers(sharp(Buffer.from(atlas.buffer), { raw: { width, height, channels: 3 } }), side);
+} else {
+  await output(atlas, width, height, 'orbit-worlds', 87);
+  await sky(1920, 960, 'orbit-sky');
+  await sky(800, 1320, 'orbit-sky-narrow');
+}

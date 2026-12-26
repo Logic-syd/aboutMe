@@ -1,0 +1,23 @@
+.links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--starlight);
+}
+
+[role="tabpanel"] + .links { margin-top: 18px; }
+
+.links > a[href] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--sunlight);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.links > a[href]:hover { color: var(--cream); }
+.links svg { width: 15px; height: 15px; }
