@@ -65,7 +65,8 @@ export function RouteScroll() {
       return;
     }
     const restored = returningHomeView();
-    const key = homeEntryKey();
+    let key = homeEntryKey();
+    const routeState = window.history.state;
     let frame = 0;
     const restore = () => { if (restored) window.scrollTo({ top: restored.y, left: restored.x, behavior: 'instant' }); };
     if (restored) { restore(); frame = requestAnimationFrame(restore); }
@@ -73,11 +74,24 @@ export function RouteScroll() {
     const record = () => {
       if (key && window.location.pathname === '/') saveHomeView(key, { x: window.scrollX, y: window.scrollY });
     };
+    // Native section links create a history entry without the router's state.
+    // Preserve the route and give each fragment its own scroll position so
+    // Back from a case does not trigger a full reload of the homepage.
+    const changeSection = () => {
+      if (window.location.pathname !== '/') return;
+      key = homeEntryKey(routeState);
+      record();
+    };
+    window.addEventListener('hashchange', changeSection);
     window.addEventListener('scroll', record, { passive: true });
     // A direct section link may have scrolled before hydration installed this
     // listener. Preserve that starting position even if the user never scrolls.
     record();
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', record); };
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', changeSection);
+      window.removeEventListener('scroll', record);
+    };
   }, [pathname]);
   return <script dangerouslySetInnerHTML={{ __html: resetHomepageOnReload }} />;
 }

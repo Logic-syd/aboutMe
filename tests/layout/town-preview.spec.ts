@@ -88,6 +88,25 @@ test('the coffee preview explains its unreleased status and the main building li
   await expect(page.locator('#catalog-title')).toBeVisible();
 });
 
+test('Back from a project opened via View projects restores the town without reloading the homepage', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('section[data-actions-visible=true]')).toBeVisible();
+  await page.getByRole('link', { name: 'View projects', exact: true }).click();
+  await expect(page).toHaveURL('/#work');
+  const project = page.locator('.town-case').first();
+  await expect(project).toBeInViewport({ ratio: .99 });
+  const position = await page.evaluate(() => window.scrollY);
+  await project.click();
+  await expect(page.locator('#reader-renewable-energy-api-demo h2')).toBeInViewport();
+  const reloads: string[] = [];
+  page.on('request', request => { if (request.isNavigationRequest()) reloads.push(request.url()); });
+  await page.goBack();
+  await expect(page).toHaveURL('/#work');
+  await expect(project).toBeInViewport({ ratio: .99 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+  expect(reloads).toEqual([]);
+});
+
 test('each town highlight goes straight to its evidence and Back returns to the town', async ({ page }) => {
   await page.goto('/#work');
   for (const [slug, chapter, heading] of [

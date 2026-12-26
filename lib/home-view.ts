@@ -19,12 +19,12 @@ let returningKey: string | null = null;
 
 // A small, document-local cache. Reloading deliberately starts a fresh homepage;
 // only a browser history return restores an earlier visit, never a new Home link.
-export function homeEntryKey(): string | null {
+export function homeEntryKey(routeState?: object): string | null {
   if (typeof window === 'undefined' || window.location.pathname !== '/') return null;
   let key = window.history.state?.[stateKey] as string | undefined;
   if (!key) {
     key = crypto.randomUUID();
-    window.history.replaceState({ ...window.history.state, [stateKey]: key }, '');
+    window.history.replaceState({ ...(window.history.state ?? routeState), [stateKey]: key }, '');
   }
   return key;
 }
