@@ -114,14 +114,26 @@ test('Technologies opens in place by keyboard and keeps the painting accessible'
   await expect(example).toHaveAttribute('rel', /noopener/);
   const toggleOffset = () => toggle.evaluate(el => el.getBoundingClientRect().top - el.closest('section')!.getBoundingClientRect().top);
   const initialOffset = await toggleOffset();
+  const plate = skills.locator('.skills-plate');
+  const paintingOffset = () => plate.evaluate(el => el.getBoundingClientRect().top - el.closest('section')!.getBoundingClientRect().top);
+  const initialPaintingOffset = await paintingOffset();
+  const rowGaps = await skills.locator('.skills-overview .skills-group').evaluateAll(rows => rows.slice(1).map((row, i) =>
+    row.querySelector('h4')!.getBoundingClientRect().top - rows[i].querySelector('ul')!.getBoundingClientRect().bottom
+  ));
+  expect(Math.min(...rowGaps), 'Neighbouring groups have space on both sides of the divider').toBeGreaterThanOrEqual(12);
   await toggle.press('Enter');
   await expect(toggle).toHaveAccessibleName('Show less');
   await expect(keywords).toHaveCount(52);
   await expect(keywords).toContainText(['Redux', 'Figma', 'REST APIs', 'OAuth 2.0', 'Chrome Extensions', 'IndexedDB', 'Leaflet', 'Docker', 'Self-hosting', 'Core Web Vitals']);
   expect(await toggleOffset()).toBeCloseTo(initialOffset, 0);
+  const extra = (await skills.locator('.skills-extra').boundingBox())!;
+  const art = (await plate.boundingBox())!;
   if (page.viewportSize()!.width <= 800) {
-    const list = (await skills.locator('.skills-overview').boundingBox())!;
-    expect(list.y + list.height).toBeLessThan((await skills.locator('.skills-plate').boundingBox())!.y);
+    expect(extra.y + extra.height).toBeLessThan(art.y);
+  } else {
+    expect(await paintingOffset()).toBeCloseTo(initialPaintingOffset, 0);
+    expect(extra.y).toBeGreaterThan(art.y + art.height);
+    expect(extra.x + extra.width).toBeCloseTo(art.x + art.width, 0);
   }
   expect(await groups.evaluateAll(items => items.flatMap(group => {
     const bounds = group.getBoundingClientRect();

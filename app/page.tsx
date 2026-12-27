@@ -85,15 +85,17 @@ export default function Home() {
           <h3 id="skills-title"><Text>Technologies</Text></h3>
           <div className="skills-overview">
             <TechnologyRows groups={featuredTechnologyGroups} />
-            <details className="skills-more">
-              <summary>
-                <span className="skills-expand"><Text>View full tech stack</Text></span>
-                <span className="skills-collapse"><Text>Show less</Text></span>
-                <span aria-hidden="true">↓</span>
-              </summary>
-              <TechnologyRows groups={additionalTechnologyGroups} />
-            </details>
           </div>
+          <details className="skills-more">
+            <summary>
+              <span className="skills-expand"><Text>View full tech stack</Text></span>
+              <span className="skills-collapse"><Text>Show less</Text></span>
+              <span aria-hidden="true">↓</span>
+            </summary>
+            <div className="skills-extra">
+              <TechnologyRows groups={additionalTechnologyGroups} />
+            </div>
+          </details>
           <div className="skills-plate">
             <figure>
               <GalleryViewer photo={weaver} className="skills-painting">
