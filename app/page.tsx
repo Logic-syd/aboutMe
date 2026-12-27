@@ -8,7 +8,7 @@ import { UniverseArrow } from '@/components/universe-arrow';
 import { HomeProjectTown } from '@/components/home-project-town';
 import { ProjectLinks } from '@/components/project-links';
 import { projects } from '@/lib/projects';
-import { languages, profileDescription, siteUrl, technologyGroups } from '@/lib/profile';
+import { additionalTechnologyGroups, featuredTechnologyGroups, languages, profileDescription, siteUrl, technologyGroups } from '@/lib/profile';
 import { CareerExperience } from '@/components/career-experience';
 import { AboutMe } from '@/components/about-me';
 import { Contact, Footer, Header } from '@/components/site';
@@ -21,7 +21,15 @@ import { SpinningJennyNote } from '@/components/spinning-jenny-note';
 const editorialSans = Instrument_Sans({ subsets: ['latin'], variable: '--editorial-sans', display: 'swap' });
 const handwritten = Allura({ weight: '400', subsets: ['latin'], variable: '--handwritten', display: 'swap' });
 
-
+function TechnologyRows({ groups }: { groups: typeof technologyGroups }) {
+  return groups.map(group => <div className="skills-group" key={group.label}>
+    <h4><Text>{group.label}</Text></h4>
+    <ul>{group.skills.map(skill => <li key={skill}><Text>{skill}</Text></li>)}</ul>
+    {group.example && <a className="skills-example" href={group.example.href} target="_blank" rel="noopener noreferrer">
+      <Text>{group.example.label}</Text><UniverseArrow />
+    </a>}
+  </div>);
+}
 
 const profileSchema = {
   '@context': 'https://schema.org',
@@ -39,7 +47,7 @@ const profileSchema = {
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Jilin University' },
     sameAs: ['https://linkedin.com/in/yidanshao/', 'https://github.com/Logic-syd'],
     knowsLanguage: languages.map(language => ({ '@type': 'Language', name: language.name, alternateName: language.code })),
-    knowsAbout: [...technologyGroups.flatMap(group => group.skills), 'Energy platforms', 'Insurance payments', 'Premium collections', 'Claim payouts', 'Payment reconciliation', 'Education platforms', 'Full-stack development', 'AI applications', 'LLM API integration'],
+    knowsAbout: [...technologyGroups.flatMap(group => group.skills), 'Energy platforms', 'Insurance payments', 'Premium collections', 'Claim payouts', 'Payment reconciliation', 'Education platforms', 'Full-stack development', 'AI applications'],
   },
 };
 
@@ -52,7 +60,7 @@ export default function Home() {
       <section id="work" className="shell work-section unified-work" aria-labelledby="work-title">
         <div className="world-heading">
           <h2 id="work-title"><Text>Projects</Text></h2>
-          <Link className="town-projects-link" href="/projects"><Text>All projects</Text><UniverseArrow /></Link>
+          <Link className="town-projects-link" href="/projects"><Text>{`All ${projects.length} projects`}</Text><UniverseArrow /></Link>
         </div>
         <div id="project-explorer">
         <HomeProjectTown>
@@ -76,17 +84,21 @@ export default function Home() {
         <section id="skills" className="skills-section work-skills" aria-labelledby="skills-title">
           <h3 id="skills-title"><Text>Technologies</Text></h3>
           <div className="skills-overview">
-            {technologyGroups.map(group => <div className="skills-group" key={group.label}>
-              <h4><Text>{group.label}</Text></h4>
-              <ul>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-              {group.note && <p><Text>{group.note}</Text></p>}
-            </div>)}
+            <TechnologyRows groups={featuredTechnologyGroups} />
+            <details className="skills-more">
+              <summary>
+                <span className="skills-expand"><Text>View full tech stack</Text></span>
+                <span className="skills-collapse"><Text>Show less</Text></span>
+                <span aria-hidden="true">↓</span>
+              </summary>
+              <TechnologyRows groups={additionalTechnologyGroups} />
+            </details>
           </div>
           <div className="skills-plate">
             <figure>
               <GalleryViewer photo={weaver} className="skills-painting">
                 <Image src={weaver.src} alt="" width={weaver.width} height={weaver.height}
-                  sizes="(max-width: 430px) 86vw, (max-width: 930px) 370px, (max-width: 1550px) 30vw, 455px" />
+                  sizes="(max-width: 430px) 86vw, (max-width: 800px) 370px, (max-width: 1550px) 30vw, 455px" />
               </GalleryViewer>
               <figcaption><cite><Text>{weaver.caption}</Text></cite><Text>{weaver.detail}</Text></figcaption>
             </figure>

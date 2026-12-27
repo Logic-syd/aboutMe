@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { projects } from '../../lib/projects';
 
 async function revealPhoneNav(page: Page) {
   if (page.viewportSize()!.width > 800) return;
@@ -32,6 +33,13 @@ test('Experience links follow the story while desktop company tabs stay in place
     '04/2026 – 12/2026', '05/2023 – 04/2024', '07/2022 – 03/2023', '01/2021 – 07/2022', '03/2018 – 01/2021',
   ]);
   await expect(experience.locator('.career-role').first()).toHaveText('Senior Frontend Engineer · Munich');
+  await expect(experience.locator('.experience-description')).toHaveText([
+    /API contracts.*iSolarCloud.*staged releases/,
+    /teachers.*dashboard.*exporting scores/,
+    /exchange rates.*WCAG and BITV/,
+    /1,000 contributors.*React components.*mentored/,
+    /10 insurers.*dozens of banks.*duplicate payment submissions/,
+  ]);
   const measure = () => page.evaluate(() => ({
     height: document.querySelector('.career-history-browser')!.getBoundingClientRect().height,
     followingTop: document.querySelector('#skills')!.getBoundingClientRect().top + scrollY,
@@ -88,23 +96,47 @@ test('Experience links follow the story while desktop company tabs stay in place
   await expect(photo).toBeFocused();
 });
 
-test('Technologies keeps each group readable and returns focus after viewing the painting', async ({ page }) => {
+test('Technologies opens in place by keyboard and keeps the painting accessible', async ({ page }) => {
   await page.goto('/#skills');
   const skills = page.locator('#skills');
   await page.evaluate(() => document.fonts.ready);
   const groups = skills.locator('.skills-group');
-  await expect(groups.locator('h4')).toHaveText(['Frontend', 'AI & automation', 'Backend', '3D & real-time', 'Mobile & extensions', 'Design & testing']);
-  await expect(groups.nth(1)).toContainText('n8n');
-  await expect(skills).toContainText('Figma');
+  const toggle = skills.locator('summary');
+  const keywords = skills.getByRole('listitem');
+  await expect(toggle).toHaveAccessibleName('View full tech stack');
+  await expect(skills.getByRole('heading', { level: 4 })).toHaveText([
+    'Frontend', 'Architecture', 'AI & automation', 'Backend', '3D & real-time', 'Quality',
+  ]);
+  await expect(keywords).toHaveCount(20);
+  await expect(keywords).toContainText(['React', 'TypeScript', 'Micro-frontends', 'OpenAI', 'n8n', 'Kotlin', 'Three.js', 'Playwright', 'WCAG']);
+  const example = skills.getByRole('link', { name: /Merged PR #3681.*5 shortcut regression tests/ });
+  await expect(example).toHaveAttribute('href', 'https://github.com/dreamshiftdev/dreamshift/pull/3681');
+  await expect(example).toHaveAttribute('rel', /noopener/);
+  const toggleOffset = () => toggle.evaluate(el => el.getBoundingClientRect().top - el.closest('section')!.getBoundingClientRect().top);
+  const initialOffset = await toggleOffset();
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAccessibleName('Show less');
+  await expect(keywords).toHaveCount(52);
+  await expect(keywords).toContainText(['Redux', 'Figma', 'REST APIs', 'OAuth 2.0', 'Chrome Extensions', 'IndexedDB', 'Leaflet', 'Docker', 'Self-hosting', 'Core Web Vitals']);
+  expect(await toggleOffset()).toBeCloseTo(initialOffset, 0);
+  if (page.viewportSize()!.width <= 800) {
+    const list = (await skills.locator('.skills-overview').boundingBox())!;
+    expect(list.y + list.height).toBeLessThan((await skills.locator('.skills-plate').boundingBox())!.y);
+  }
   expect(await groups.evaluateAll(items => items.flatMap(group => {
     const bounds = group.getBoundingClientRect();
-    return [...group.querySelectorAll('h4, ul, li')].filter(item => {
+    return [...group.querySelectorAll('h4, ul, li, a')].filter(item => {
       const { left, right, width, top, bottom } = item.getBoundingClientRect();
       return !width || left < Math.max(0, bounds.left) - 1 || right > Math.min(innerWidth, bounds.right) + 1
         || top < bounds.top - 1 || bottom > bounds.bottom + 1
         || item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1;
     }).map(item => item.textContent);
   }))).toEqual([]);
+  await page.keyboard.press('Space');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName('View full tech stack');
+  await expect(keywords).toHaveCount(20);
+  expect(await toggleOffset()).toBeCloseTo(initialOffset, 0);
   const painting = skills.getByRole('button', { name: 'View painting: Weaver' });
   await painting.click();
   const viewer = skills.getByRole('dialog');
@@ -119,9 +151,23 @@ test('Technologies keeps each group readable and returns focus after viewing the
 
 test('English, German and Chinese change the homepage and persist after reload', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-02T00:00:00Z'));
+  const toggle = page.locator('#skills summary');
+  const checkWorkLayout = async () => {
+    const bounds = await page.locator('#work').evaluate(async work => {
+      await document.fonts.ready;
+      return {
+        casesBottom: work.querySelector('.town-guide')!.getBoundingClientRect().bottom - work.getBoundingClientRect().top,
+        skillsHeight: work.querySelector('#skills')!.getBoundingClientRect().height,
+      };
+    });
+    const { width, height } = page.viewportSize()!;
+    expect(bounds.casesBottom, 'Four highlights fit after View projects').toBeLessThanOrEqual(height);
+    if (width > 800) expect(bounds.skillsHeight, 'Skills and painting fit below the header').toBeLessThanOrEqual(height - 64);
+  };
   const historicalNote = page.locator('#skills .skills-note');
   await page.goto('/');
   await expandPortraitRibbon(page);
+  await checkWorkLayout();
   await expect(historicalNote).toContainText('About 263 years after the invention of the spinning jenny');
   const language = page.getByRole('group', { name: 'Website language' });
   await language.getByRole('button', { name: 'Deutsch', exact: true }).click();
@@ -131,7 +177,15 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(page.locator('#about h2')).toHaveText('Über mich');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/Muttersprache/, /Schulmaterial/]);
   await expect(page.locator('[data-feature-track]').last()).toContainText('KI-Engineering');
-  await expect(page.locator('.town-case p')).toHaveText([/Frontend-Rollout in Europa.*API- und Netzwerkfehler/, /Chrome-Erweiterung.*Web-App.*Englisch/, /2 auf 8 Kameras.*Bildaussetzer/, /Frontend.*rund 6 Wochen/]);
+  await expect(page.locator('.town-projects-link')).toHaveText(`Alle ${projects.length} Projekte`);
+  await expect(page.locator('.town-case p')).toHaveText([/Frontend-Rollout in Europa.*HTTP\s200/, /Chrome-Erweiterung.*Web-App.*Englisch/, /2 auf 8 Kameras.*Freigabe/, /Studiengänge.*rund 6 Wochen/]);
+  await expect(page.locator('#career-experience-sungrow .experience-description')).toContainText('API-Verträge');
+  await expect(page.locator('.skills-example')).toContainText('5 Regressionstests');
+  await expect(toggle).toHaveAccessibleName('Gesamten Tech-Stack anzeigen');
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName('Weniger anzeigen');
+  await expect(page.locator('#skills details').getByRole('listitem')).toContainText(['LLM-API-Integration', 'Chrome-Erweiterungen', 'Self-Hosting']);
+  await checkWorkLayout();
   const germanKeywords = page.getByRole('complementary', { name: 'Stichworte zu mir' });
   await expect(germanKeywords).toContainText('Erneuerbare Energien');
   await expect(germanKeywords).toContainText('KI & Bildung');
@@ -143,9 +197,17 @@ test('English, German and Chinese change the homepage and persist after reload',
   await expect(historicalNote).toHaveText('珍妮机问世已有约 263 年，\n但服装制造业仍然是劳动密集型产业。');
   await expect(page.locator('#about h2')).toHaveText('关于我');
   await expect(page.locator('#tanzania .outside-work-story p')).toHaveText([/母语/, /文具/]);
-  await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toContainText('我负责独立的 React API 平台');
+  await expect(page.locator('.career-history-detail[aria-hidden="false"] .experience-description')).toHaveText(/前端交付.*接口约定.*分阶段发布/);
+  await expect(page.locator('.skills-example')).toContainText('5 个快捷键冲突回归测试');
+  await expect(toggle).toHaveAccessibleName('查看完整技术栈');
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName('收起技术栈');
+  await expect(page.locator('#skills details').getByRole('listitem')).toContainText(['大模型 API 集成', 'Chrome 扩展', '自托管部署']);
+  await expect(page.locator('.skills-group h4')).toHaveText(['前端', '前端架构', 'AI 与自动化', '后端', '3D 与实时交互', '质量保障', '界面与设计', '接口与数据', '移动端与浏览器扩展', '图形与地图', '交付与监控']);
   await expect(page.locator('[data-feature-track]').last()).toContainText('AI 工程');
-  await expect(page.locator('.town-case p')).toHaveText([/欧洲站前端上线.*接口错误和网络故障/, /Chrome 插件.*网站.*保留多少英文/, /2 路扩到 8 路.*卡顿/, /负责.*前端.*约 6 周/]);
+  await expect(page.locator('.town-projects-link')).toHaveText(`全部 ${projects.length} 个项目`);
+  await checkWorkLayout();
+  await expect(page.locator('.town-case p')).toHaveText([/欧洲站的前端交付.*HTTP\s200.*业务错误/, /Chrome 插件.*网站.*保留多少英文/, /2 路扩到 8 路.*资源释放.*卡顿/, /三维关系图.*约 6 周/]);
   const chineseKeywords = page.getByRole('complementary', { name: '关于我的关键词' });
   await expect(chineseKeywords).toContainText('可再生能源');
   await expect(chineseKeywords).toContainText('AI 与教育');
@@ -155,6 +217,8 @@ test('English, German and Chinese change the homepage and persist after reload',
   await revealPhoneNav(page);
   await language.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(toggle).toHaveAccessibleName('Show less');
+  await checkWorkLayout();
   await expect(page.getByRole('complementary', { name: 'Portrait keywords' })).toContainText('AI & Education');
   await expect(cities.locator('.place-life-description')).toContainText('Berlin was my first home');
   await expect(cities.locator('.career-location-picker').getByRole('button', { name: /Berlin/ })).toHaveAttribute('aria-pressed', 'true');
@@ -173,9 +237,10 @@ test('Projects navigation reaches the town before the collection', async ({ page
   await expect(page.locator('#home-section-menu a[href="#about"]')).toHaveAttribute('href', '#about');
   await expect(page.locator('.work-section-links')).toHaveCount(0);
   await expect(page.locator('#project-explorer canvas')).toHaveCount(0);
-  await expect(page.locator('.world-heading .town-projects-link')).toHaveAccessibleName('All projects');
-  await expect(page.locator('.town-case p')).toHaveText([/led Sungrow’s European frontend launch.*API and network errors/, /Chrome extension.*web app.*how much English/, /fix video freezes.*2 to 8 camera feeds/, /built the frontend.*about 6 weeks/]);
-  await expect(page.locator('.town-tech')).toHaveText(['React · TypeScript', 'React · TypeScript · Chrome MV3', 'WebSocket · Canvas', 'React · Three.js']);
+  await expect(page.locator('.world-heading .town-projects-link')).toHaveAccessibleName(`All ${projects.length} projects`);
+  await expect(page.locator('.town-case h3')).toHaveText(['Sungrow API portal', 'Weavie', 'AI sports assessment', '3D curriculum explorer']);
+  await expect(page.locator('.town-case p')).toHaveText([/frontend delivery for Europe.*business errors.*HTTP 200/, /Chrome extension.*web reader.*how much English/, /2 to 8 cameras.*fix video freezes.*cleanup/, /courses shared across majors.*about 6 weeks/]);
+  await expect(page.locator('.town-tech')).toHaveText(['React · TypeScript', 'Chrome MV3 · Next.js · OpenAI', 'WebSocket · Canvas', 'React · Three.js']);
   const links = page.locator('.town-case');
   expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).toEqual([
     '/projects/view/renewable-energy-api#reader-renewable-energy-api-demo',

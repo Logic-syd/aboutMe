@@ -55,6 +55,7 @@ export function RouteScroll() {
     return () => { window.removeEventListener('popstate', onHistory); document.removeEventListener('click', onLink, true); };
   }, []);
   useLayoutEffect(() => {
+    const enteringHome = pathname === '/' && previousPath.current !== '/';
     const alreadyOnProjects = pathname.startsWith('/projects') && previousPath.current.startsWith('/projects');
     previousPath.current = pathname;
     if (pathname !== '/') {
@@ -70,7 +71,9 @@ export function RouteScroll() {
     let frame = 0;
     const restore = () => { if (restored) window.scrollTo({ top: restored.y, left: restored.x, behavior: 'instant' }); };
     if (restored) { restore(); frame = requestAnimationFrame(restore); }
-    else if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    // A browser can reveal a skill via #:~:text= before hydration while
+    // location.hash is empty. The initial script already handles reloads.
+    else if (enteringHome && !window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const record = () => {
       if (key && window.location.pathname === '/') saveHomeView(key, { x: window.scrollX, y: window.scrollY });
     };

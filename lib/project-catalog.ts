@@ -1,27 +1,27 @@
 import { projects } from './projects';
 
-// The four stories beside the town also lead the catalog. Keep the original
+// The four stories in Projects also lead the catalog. Keep the original
 // project array in place because its indices determine each planet's artwork.
 export const highlights = [
   {
-    slug: 'renewable-energy-api', chapter: 'demo', title: 'Energy API platform',
+    slug: 'renewable-energy-api', chapter: 'demo', title: 'Sungrow API portal',
     tech: 'React · TypeScript',
-    summary: 'I led Sungrow’s European frontend launch and built a debugger that separates API and network errors.',
+    summary: 'I led frontend delivery for Europe. My debugger flags business errors even when the API returns HTTP 200.',
   },
   {
     slug: 'wordweave', chapter: 'overview', title: 'Weavie',
-    tech: 'React · TypeScript · Chrome MV3',
-    summary: 'I built a Chrome extension and a web app where readers choose how much English to keep in a translation.',
+    tech: 'Chrome MV3 · Next.js · OpenAI',
+    summary: 'I built a Chrome extension and a web reader that let learners choose how much English stays in a translation.',
   },
   {
     slug: 'sports-education', chapter: 'scaling', title: 'AI sports assessment',
     tech: 'WebSocket · Canvas',
-    summary: 'I helped fix video freezes when we scaled from 2 to 8 camera feeds.',
+    summary: 'When we scaled from 2 to 8 cameras, I helped fix video freezes by adjusting stream setup and cleanup.',
   },
   {
     slug: 'medical-curriculum', chapter: 'approach', title: '3D curriculum explorer',
     tech: 'React · Three.js',
-    summary: 'I built the frontend for a course map we launched in about 6 weeks.',
+    summary: 'I built a map of courses shared across majors. A backend engineer and I shipped it in about 6 weeks.',
   },
 ];
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { projects } from '../../lib/projects';
 
 test('the town has one visible set of labels and keeps all six entrances on the map', async ({ page }) => {
   await page.goto('/#work');
@@ -6,6 +7,17 @@ test('the town has one visible set of labels and keeps all six entrances on the 
   const town = page.locator('[data-town-frame]');
   const buildings = town.locator('[data-map-building]');
   const phone = page.viewportSize()!.width <= 800;
+  const header = (await page.locator('header.site-header').boundingBox())!;
+  expect((await page.locator('#work-title').boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  const cases = (await page.locator('.town-guide').boundingBox())!;
+  const valley = (await town.boundingBox())!;
+  if (phone) {
+    expect(cases.y + cases.height).toBeLessThan(valley.y);
+    await town.scrollIntoViewIfNeeded();
+  } else {
+    expect(valley.x + valley.width).toBeLessThan(cases.x);
+    expect(cases.width / (cases.width + valley.width)).toBeCloseTo(page.viewportSize()!.width > 1180 ? .42 : .46, 2);
+  }
   const guide = town.getByRole('group', { name: 'Choose a place' });
   await expect(guide.getByRole('button')).toHaveCount(phone ? 6 : 0);
   await expect(buildings).toHaveCount(6);
@@ -17,8 +29,6 @@ test('the town has one visible set of labels and keeps all six entrances on the 
       return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
     })).toBe(true);
   }
-  const header = (await page.locator('header.site-header').boundingBox())!;
-  expect((await page.locator('#work-title').boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
 });
 
 test('buildings introduce the playground and personal projects before offering destination links', async ({ page, context }) => {
@@ -81,7 +91,7 @@ test('the coffee preview explains its unreleased status and the main building li
   await page.goto('/#work');
   await expect(page.locator('.world-featured-list')).toHaveCount(0);
   await expect(page.locator('.town-projects-link')).toHaveAttribute('href', '/projects');
-  await expect(page.locator('.town-projects-link')).toHaveText('All projects');
+  await expect(page.locator('.town-projects-link')).toHaveText(`All ${projects.length} projects`);
   await page.getByRole('button', { name: 'Explore All projects', exact: true }).click();
   await preview.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL('/projects');
@@ -95,6 +105,7 @@ test('Back from a project opened via View projects restores the town without rel
   await expect(page).toHaveURL('/#work');
   const project = page.locator('.town-case').first();
   await expect(project).toBeInViewport({ ratio: .99 });
+  await expect(page.locator('.town-case').last()).toBeInViewport({ ratio: .99 });
   const position = await page.evaluate(() => window.scrollY);
   await project.click();
   await expect(page.locator('#reader-renewable-energy-api-demo h2')).toBeInViewport();

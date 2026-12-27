@@ -47,6 +47,21 @@ test('homepage refresh clears a previous catalog anchor but explicit section lin
   await expect(page.locator('#skills').getByRole('heading', { name: 'Technologies', exact: true })).toBeInViewport();
 });
 
+test('a text fragment reveals a folded skill and stays on it after hydration', async ({ page }) => {
+  // Text fragments require a user-initiated navigation.
+  await page.route('/skill-link', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<a href="/#:~:text=IndexedDB">Find IndexedDB</a>',
+  }));
+  await page.goto('/skill-link');
+  await page.getByRole('link', { name: 'Find IndexedDB' }).click();
+  await page.locator('[data-framed]').waitFor();
+  await page.waitForLoadState('networkidle');
+  const details = page.locator('#skills details');
+  await expect(details).toHaveJSProperty('open', true);
+  await expect(details.getByText('IndexedDB', { exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('refresh preserves a project detail chapter link', async ({ page }) => {
   await page.goto('/projects#reader-isolarcloud-data-access');
   await expect(page.locator('#reader-isolarcloud-data-access')).toBeInViewport();

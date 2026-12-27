@@ -1,7 +1,7 @@
 export const siteUrl = 'https://yidan-builds.vercel.app';
 export const profileDescription = 'Senior Frontend Engineer in Munich, Germany. React, TypeScript, Vue and Three.js across finance, insurance payments, energy and education; full-stack personal projects and AI applications.';
 
-// Short introduction; the complete list remains visible in the skills section.
+// Short introduction in the town.
 export const coreTechnologies = ['React', 'TypeScript', 'Vue', 'Next.js', 'Three.js'];
 
 // Language levels supplied by Yidan; these do not imply exam certificates.
@@ -12,13 +12,65 @@ export const languages = [
   { name: 'Cantonese', code: 'yue', level: 'B2' },
 ];
 
-// Public skills shared by the visible skills section and the search profile.
-export const technologyGroups = [
-  { label: 'Frontend', skills: ['React', 'TypeScript', 'Next.js', 'Vue', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS'] },
-  { label: 'AI & automation', skills: ['LLM API integration', 'Agent development', 'n8n', 'Workflow automation', 'Codex', 'Claude', 'DeepSeek'] },
-  { label: 'Backend', skills: ['Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Supabase', 'Zod', 'Kotlin', 'Ktor'] },
-  { label: '3D & real-time', skills: ['Three.js', 'Canvas', 'WebSocket', 'Map APIs'] },
-  { label: 'Mobile & extensions', skills: ['React Native', 'uni-app', 'Chrome Extensions', 'Manifest V3'] },
-  { label: 'Design & testing', skills: ['UI/UX', 'Accessibility', 'Vitest', 'Playwright', 'GitHub Actions'],
-    note: 'I use Figma to turn design specifications into interactive web interfaces.' },
+type TechnologyGroup = {
+  label: string;
+  skills: string[];
+  example?: { label: string; href: string };
+};
+
+// The disclosure adds complementary groups without repeating the overview.
+export const featuredTechnologyGroups: TechnologyGroup[] = [
+  {
+    label: 'Frontend',
+    skills: ['React', 'TypeScript', 'Next.js', 'Vue'],
+  },
+  {
+    label: 'Architecture',
+    skills: ['Micro-frontends', 'Component libraries', 'Performance'],
+  },
+  {
+    label: 'AI & automation',
+    skills: ['OpenAI', 'LLM evaluation', 'n8n'],
+  },
+  {
+    label: 'Backend',
+    skills: ['Node.js', 'Kotlin', 'PostgreSQL'],
+  },
+  {
+    label: '3D & real-time',
+    skills: ['Three.js', 'WebGL', 'WebSocket'],
+  },
+  {
+    label: 'Quality',
+    skills: ['Playwright', 'Vitest', 'Accessibility', 'WCAG'],
+    example: {
+      label: 'Merged PR #3681 · 5 shortcut regression tests',
+      href: 'https://github.com/dreamshiftdev/dreamshift/pull/3681',
+    },
+  },
 ];
+
+export const additionalTechnologyGroups: TechnologyGroup[] = [
+  {
+    label: 'UI & design',
+    skills: ['JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Redux', 'Figma', 'UI/UX'],
+  },
+  {
+    label: 'APIs & data',
+    skills: ['Express', 'Java', 'REST APIs', 'OAuth 2.0', 'LLM API integration', 'Prisma', 'Supabase', 'Zod'],
+  },
+  {
+    label: 'Mobile & extensions',
+    skills: ['React Native', 'uni-app', 'Chrome Extensions', 'Manifest V3', 'Service Workers', 'IndexedDB'],
+  },
+  {
+    label: 'Graphics & maps',
+    skills: ['React Three Fiber', 'Canvas', 'ECharts', 'Leaflet'],
+  },
+  {
+    label: 'Delivery & monitoring',
+    skills: ['Git', 'GitHub Actions', 'CI/CD', 'Docker', 'Self-hosting', 'Vercel', 'Core Web Vitals'],
+  },
+];
+
+export const technologyGroups = [...featuredTechnologyGroups, ...additionalTechnologyGroups];

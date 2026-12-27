@@ -28,12 +28,15 @@ test('initial HTML exposes the public profile without running page scripts', asy
   expect(profile.portraitKeywords).toEqual(['Renewable Energy', 'FinTech', 'Smart Cities', 'AI & Education']);
   expect(profile.skills).toEqual(expect.arrayContaining(coreTechnologies));
   expect(profile.skills).toEqual(technologyGroups.flatMap(group => group.skills));
+  expect(new Set(profile.skills).size).toBe(profile.skills.length);
   expect(profile.profile['@type']).toBe('ProfilePage');
   expect(profile.profile.mainEntity['@type']).toBe('Person');
   expect(profile.profile.mainEntity.name).toBe('Yidan Shao');
   expect(profile.profile.mainEntity.jobTitle).toBe('Senior Frontend Engineer');
   expect(profile.profile.mainEntity.homeLocation.name).toBe('Munich, Germany');
   expect(profile.profile.mainEntity.knowsAbout).toContain('Payment reconciliation');
+  expect(profile.profile.mainEntity.knowsAbout).toEqual(expect.arrayContaining(profile.skills));
+  expect(new Set(profile.profile.mainEntity.knowsAbout).size).toBe(profile.profile.mainEntity.knowsAbout.length);
   expect(profile.profile.mainEntity.sameAs).toContain('https://github.com/Logic-syd');
   expect(profile.profile.mainEntity.sameAs).toContain('https://linkedin.com/in/yidanshao/');
   expect(profile.projectLinks).toEqual(expect.arrayContaining(projects.map(project => `/projects#${project.slug}`)));
@@ -54,8 +57,22 @@ test('robots and sitemap expose only the homepage, catalog and four featured cas
   ].sort());
 });
 
-test.describe('featured projects without JavaScript', () => {
+test.describe('public content without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('the complete tech stack is already in the page and opens without scripts', async ({ page }) => {
+    await page.goto('/#skills');
+    const skills = page.locator('#skills');
+    const extra = skills.locator('details');
+    const terms = technologyGroups.flatMap(group => group.skills);
+    await expect(skills.locator('li')).toHaveText(terms);
+    await expect(extra).toHaveJSProperty('open', false);
+    await extra.locator('summary').click();
+    await expect(skills.getByRole('listitem')).toHaveText(terms);
+    await extra.locator('summary').click();
+    await expect(extra).toHaveJSProperty('open', false);
+    await expect(skills.getByRole('listitem')).toHaveCount(20);
+  });
 
   test('each project has its own readable case and matching Article metadata', async ({ page }) => {
     const cases = highlights.map(({ slug }) => projects.find(project => project.slug === slug)!);
