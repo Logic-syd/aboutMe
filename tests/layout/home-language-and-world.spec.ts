@@ -132,6 +132,8 @@ test('Technologies opens in place by keyboard and keeps the painting accessible'
     expect(extra.y + extra.height).toBeLessThan(art.y);
   } else {
     expect(await paintingOffset()).toBeCloseTo(initialPaintingOffset, 0);
+    const frame = (await skills.locator('.skills-painting').boundingBox())!;
+    expect(frame.width, 'The desktop frame spans at least 32% of the index').toBeGreaterThanOrEqual(extra.width * .32);
     expect(extra.y).toBeGreaterThan(art.y + art.height);
     expect(extra.x + extra.width).toBeCloseTo(art.x + art.width, 0);
   }

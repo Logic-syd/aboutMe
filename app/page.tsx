@@ -100,7 +100,7 @@ export default function Home() {
             <figure>
               <GalleryViewer photo={weaver} className="skills-painting">
                 <Image src={weaver.src} alt="" width={weaver.width} height={weaver.height}
-                  sizes="(max-width: 430px) 86vw, (max-width: 800px) 370px, (max-width: 1550px) 30vw, 455px" />
+                  sizes="(max-width: 430px) 86vw, (max-width: 800px) 370px, (max-width: 1180px) 28vw, (max-width: 1440px) 32vw, 455px" />
               </GalleryViewer>
               <figcaption><cite><Text>{weaver.caption}</Text></cite><Text>{weaver.detail}</Text></figcaption>
             </figure>
